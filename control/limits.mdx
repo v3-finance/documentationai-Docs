@@ -1,0 +1,46 @@
+---
+title: "Limits"
+description: "Limits per transfer, per period and in total; hard limits and limits that ask for a signature."
+keywords: [spending limit, daily limit, cap, threshold, velocity]
+---
+
+A **limit** caps the amount. It is part of a [policy](/control/policies) and applies to everyone the policy applies to.
+
+## Three kinds
+
+| Kind | What it caps | Example |
+|---|---|---|
+| **Per transfer** | One transfer | No more than 5,000 USDT at once |
+| **Per period** | The sum over a sliding window | No more than 20,000 USDT in 24 hours |
+| **Total** | The sum over all time | No more than 100,000 USDT for this project |
+
+The transfer you are sending counts too. With a daily limit of 20,000 and 18,000 already sent, a transfer of 3,000 is over the limit.
+
+A limit per period closes an easy way around a limit per transfer: ten transfers of 999 do not get past a daily 5,000.
+
+## Each person, or everyone together
+
+A limit for a period or in total can count each member separately, or all members of the policy together. “Each operator up to 5,000 a day” and “the department up to 20,000 a day” are two different limits.
+
+## Hard limit or a signature
+
+What happens when a limit is exceeded is chosen for each limit:
+
+- **Refuse.** The transfer is not created. The message says by how much the limit is exceeded.
+- **Ask for a signature.** The transfer goes for signatures instead of being refused.
+
+“Up to 1,000 without questions, up to 10,000 with a signature, never more” is three steps of one policy.
+
+## A limit belongs to an asset
+
+A limit in USDT counts only USDT. Transfers in other assets do not use it up and are not capped by it.
+
+A limit can be set for one network, or for an asset in all its networks at once, such as “USDT on Tron and on Ethereum together”. In the second case the sums of all networks add up.
+
+<Callout kind="alert">
+  A limit set in USDT does not limit ETH. If a group may send several assets, each one needs its own limit.
+</Callout>
+
+## Signature thresholds
+
+“From 10,000 USDT a signature” is not a limit but a threshold for signatures. It is set the same way, in an asset and an amount, and it also applies only to that asset.

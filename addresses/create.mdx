@@ -1,0 +1,43 @@
+---
+title: "Create an address"
+description: "Create an address on the phone, on the web or on the Mac, and choose a name and a folder for it."
+keywords: [new wallet, add address]
+---
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797797435138-ua3umuowzb9-web-new-address.webp?fm=auto&auto=compress%2Cformat" alt="The form New Address with name, description, tags and appearance" caption="New Address in the web version" />
+
+<Steps>
+  <Step title="Open the form" icon="plus" title-type="h2">
+    Press **+** above the list of addresses.
+  </Step>
+  <Step title="Give it a name" icon="tag" title-type="h2">
+    Only the name is required. Choose one by which a colleague will know what it is for: “Rent, Berlin office” rather than “Address 4”. Add a description, tags, a color or an emoji if they help you tell addresses apart.
+  </Step>
+  <Step title="Choose the network and the parameters" icon="network" title-type="h2">
+    The network decides what the address can receive: see [Networks and assets](/addresses/assets). Below it are the parameters of your vault, such as a purpose or a project. They are part of the address and cannot be changed later.
+  </Step>
+  <Step title="Choose a folder" icon="folder" title-type="h2">
+    Optional. Everyone who has access to the folder will see the new address at once.
+  </Step>
+  <Step title="Check and create" icon="check" title-type="h2">
+    The preview shows what you will get. Press **Create** and confirm.
+  </Step>
+</Steps>
+
+If the rules of your vault want a signature for a new address, the button says **Send for Signatures**. You will find the request in **Approvals → Mine in Approval**, and the address appears as soon as everyone has signed.
+
+<Callout kind="alert">
+  An address cannot be deleted. If you only want to try things out, use [demo data](/get-started/demo).
+</Callout>
+
+## If it does not work
+
+| Message | What to do |
+|---|---|
+| **The policy doesn't let you create an address with these parameters** | Choose other parameters. Which ones are open to you is in **Settings → Vault → What You May Create** |
+| **Your group's policies don't allow creating addresses** | Ask the administrator to open this action to your group |
+| The network is not on the list | It is not switched on in your vault. Ask the administrator |
+
+## Many addresses at once
+
+If you need an address for every order or client, do not create them by hand. An [application](/applications/accept-payments) creates them through the API or in a scenario and tells your system when money arrives.

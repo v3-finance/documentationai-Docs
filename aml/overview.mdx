@@ -1,0 +1,52 @@
+---
+title: "Risk checks"
+description: "How V3 Custody checks the risk of addresses you send to and receive from, what the levels mean, and why “not checked” is not “clean”."
+keywords: [AML, KYT, compliance, sanctions, risk score, screening]
+---
+
+V3 Custody checks the addresses you deal with through an independent risk provider: has the address been seen with sanctioned parties, fraud, darknet markets, mixers and the like?
+
+## When an address is checked
+
+| When | Which address |
+|---|---|
+| Before a transfer | The recipient's |
+| After a deposit | The sender's |
+| When you ask | Any address on Tron or Ethereum |
+
+Your vault's own addresses are not checked, because a transfer between them is not a contact with anyone outside.
+
+## Risk levels
+
+| Level | What it suggests |
+|---|---|
+| **Critical risk** | Direct links to sanctioned parties, theft or fraud |
+| **High risk** | Strong links to risky activity |
+| **Medium risk** | Some risky links |
+| **Low risk** | Little to worry about |
+| **Minimal risk** | Nothing found |
+| **Risk not checked** | The check was not made or the provider did not answer |
+
+<Callout kind="danger">
+  **“Risk not checked” does not mean “no risk”.** It means that nothing is known. Your vault's rules never treat it as clean: at most they ask an AML officer to look.
+</Callout>
+
+## Risk then and risk now
+
+The level on an operation is what was known **when it happened**. It does not change afterwards, just like the dollar estimate. To see today's risk of the same address, check it again: the card shows both.
+
+## Check an address
+
+- **A counterparty's address:** open the counterparty and press **Check** next to the address.
+- **Your own address:** open it and press **Check Our Address**. An AML officer or an administrator does it at once; for others it may need an officer's signature.
+- **Any address:** AML officers use **AML Check…** in the section AML Operations.
+
+A check costs money, so it is confirmed before it is made, and each person can make up to 60 an hour. A recent check of the same address is reused for free.
+
+## How much of a check you see
+
+The vault decides: **level and categories**, **and the links** to other addresses, or **everything**, including the provider's full answer. AML officers and administrators always see everything.
+
+## What protects you
+
+Checks only inform. What happens to risky money is decided by the [AML rules](/aml/rules) of your vault: they can forbid a transfer, ask an AML officer to sign it, or hold a risky deposit until an officer decides.

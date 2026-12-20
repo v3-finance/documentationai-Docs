@@ -1,0 +1,37 @@
+---
+title: "Network fees"
+description: "Who pays the network for a transfer on Tron and on Ethereum, and what to do when there is not enough ETH."
+keywords: [gas, energy, TRX, ETH, commission, gas station]
+---
+
+Every transaction on a blockchain costs a fee, paid to the network and not to V3 Custody. Who pays it depends on the network.
+
+## Tron: you pay nothing
+
+On Tron, V3 Custody pays the network fee for you. An address does not need TRX to send USDT, and a new address can send money from its first deposit.
+
+## Ethereum: the address pays in ETH
+
+On Ethereum the address you send from pays the fee itself, in ETH. So every Ethereum address that sends anything needs a little ETH, even if it only sends USDT.
+
+- Before you send, you see the fee as **up to 0.0021 ETH**. This is the highest it can be; usually it is less. The exact amount appears in the details of the transfer.
+- The ETH needed for the fee is set aside when you confirm and is spent when the network processes the transaction. What was not needed becomes available again.
+- If a transaction is rejected by the network, the amount returns, but the fee has already been spent.
+
+The card of an Ethereum address shows how much ETH is left for fees.
+
+### Not enough ETH
+
+The form tells you: **Not enough ETH for the fee**. Send some ETH to this address, from another address of yours or from outside, and try again.
+
+<Callout kind="info">
+  ETH that is reserved for another transfer or held by an AML rule cannot pay a fee, even though it lies on the address. What counts is what is available.
+</Callout>
+
+### Why only one transfer at a time
+
+An Ethereum address sends one transfer at a time. If you send a second one before the first has been processed, you may see: **The previous transfer from this address isn't confirmed by the network yet. Try again in a minute.** It protects your money: two transactions at the same moment could replace each other on the network.
+
+## Fees in the books
+
+Fees paid in ETH are written to the ledger with the transfer they belong to, and you see them in statements.

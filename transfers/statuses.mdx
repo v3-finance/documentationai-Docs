@@ -1,0 +1,48 @@
+---
+title: "Transfer statuses"
+description: "What each status of a transfer means, where the money is, and what can still happen to it."
+keywords: [pending, confirmed, failed, rejected, withdrawn, lifecycle]
+---
+
+```mermaid
+flowchart LR
+  W["Waiting for signatures"] -->|"signed"| E["Executing"]
+  W -->|"rejected"| R["Rejected"]
+  W -->|"withdrawn"| X["Withdrawn"]
+  E --> C["Confirmed"]
+  E --> F["Failed"]
+```
+
+| Status | On the phone | Where the money is |
+|---|---|---|
+| **Waiting for signatures** | Awaiting approval | Reserved on the address |
+| **Executing** | Processing | Reserved; it is going to the network |
+| **Sent to the network** | Processing | The final result has not been recorded yet |
+| **Confirmed** | Completed | Gone to the recipient |
+| **Failed** | Failed | Back on the address, unless the card says otherwise |
+| **Rejected** | Rejected | Back on the address |
+| **Withdrawn** | Revoked | Back on the address |
+
+## Waiting for signatures
+
+Signers have got a notification. You can see who has signed and who has not on the card of the transfer and in **Approvals → Mine in Approval**. While it waits, you can withdraw it: the money becomes available again, and the signatures already given no longer count.
+
+## Confirmed
+
+The network has accepted the transfer. The card shows its **hash**: give it to the recipient, they can find the transaction in an explorer.
+
+## Failed
+
+The transfer did not go through. The card tells you why: see [Why a transfer failed](/transfers/failures). Usually the money is back on the address at once, and you can send again.
+
+<Callout kind="danger">
+  If a failed transfer has a hash and the card says it failed after reaching the network, **don't send it again**. Tell your administrator: the money may have gone, and only a check of the network will say.
+</Callout>
+
+## Rejected and withdrawn
+
+**Rejected** means that one of the signers said no. One rejection is enough. **Withdrawn** means that the person who sent it took it back. In both cases nothing was sent.
+
+## Executing for a long time
+
+Normally a transfer stays here for seconds. If it stays for many minutes, the result has not come back yet. Don't send the same transfer again: an administrator checks the network and finishes the transfer, either recording it as sent or returning the money.

@@ -1,0 +1,116 @@
+---
+title: "Pay out a list"
+description: "Pay hundreds of recipients from a file: validate the rows, save a key for each, send, and know the fate of every payout."
+keywords: [mass payout, batch payments, bulk transfer, payroll, CSV]
+---
+
+A file with recipients and amounts comes from your system or from a spreadsheet. This recipe pays everyone on it, can be stopped and started again at any moment, and never pays a row twice.
+
+## The file
+
+```text
+reference,toAddress,amountDecimal
+INV-2051,TPR5k5zoaaUJhzoEWz6bd6aRtFCHDMnMx4,1250.00
+INV-2052,TLYViUBci5H8tKaNGB5NrHfZkMNfy2vX22,87.5
+```
+
+`reference` is your id of the payout. It becomes part of the idempotency key, so it must be unique in your system.
+
+## Step 1. Check every row before paying anything
+
+Refuse the whole file if one row is wrong. Paying half of a file and then discovering a mistake is the worst outcome.
+
+```typescript
+interface Row { reference: string; toAddress: string; amountDecimal: string }
+
+const AMOUNT = /^(0|[1-9]\d{0,17})(\.\d{1,6})?$/ // USDT has 6 digits after the point
+const TRON_ADDRESS = /^T[1-9A-HJ-NP-Za-km-z]{33}$/
+const REFERENCE = /^[A-Za-z0-9_-]{1,80}$/
+
+export function parse(csv: string): Row[] {
+  const [header, ...lines] = csv.trim().split(/\r?\n/)
+  if (header !== 'reference,toAddress,amountDecimal') throw new Error('Unexpected header')
+  const seen = new Set<string>()
+  return lines.map((line, index) => {
+    const [reference = '', toAddress = '', amountDecimal = ''] = line.split(',').map((cell) => cell.trim())
+    const where = `line ${index + 2}`
+    if (!REFERENCE.test(reference)) throw new Error(`${where}: reference`)
+    if (seen.has(reference)) throw new Error(`${where}: the reference repeats`)
+    if (!TRON_ADDRESS.test(toAddress)) throw new Error(`${where}: address`)
+    if (!AMOUNT.test(amountDecimal) || /^0(\.0+)?$/.test(amountDecimal)) throw new Error(`${where}: amount`)
+    seen.add(reference)
+    return { reference, toAddress, amountDecimal }
+  })
+}
+```
+
+The address check here only catches typos of form. The API checks the address fully and refuses a wrong one with `INVALID_DESTINATION_ADDRESS`.
+
+## Step 2. Save the rows with their keys
+
+Write every row to your database with its key and the status `new`, in one transaction. Only after that start paying.
+
+```text
+payout-INV-2051   new
+payout-INV-2052   new
+```
+
+## Step 3. Pay
+
+```typescript
+import { ApiError, ApplicationClient, OutcomeUnknownError } from '@v3finance/applications-sdk'
+
+const app = new ApplicationClient({ apiKey: process.env.V3_API_KEY! })
+const FROM_ADDRESS_ID = process.env.V3_PAYOUT_ADDRESS_ID!
+
+type Status = 'sent' | 'waiting' | 'failed' | 'retry' | 'unknown'
+interface Payouts {
+  unfinished(): Promise<Array<{ key: string; toAddress: string; amountDecimal: string }>>
+  record(key: string, status: Status, detail: string): Promise<void>
+}
+declare const payouts: Payouts
+
+export async function payAll(): Promise<void> {
+  for (const payout of await payouts.unfinished()) {
+    try {
+      const result = await app.transfer.create(
+        { fromAddressId: FROM_ADDRESS_ID, toAddress: payout.toAddress, asset: 'usdt', amountDecimal: payout.amountDecimal },
+        { idempotencyKey: payout.key },
+      )
+      if (result.state === 'done') await payouts.record(payout.key, 'sent', result.output.transferId)
+      else await payouts.record(payout.key, 'waiting', result.requestId)
+    } catch (error) {
+      if (error instanceof OutcomeUnknownError) {
+        await payouts.record(payout.key, 'unknown', 'repeat later with the same key')
+      } else if (error instanceof ApiError && error.closedTransferId) {
+        await payouts.record(payout.key, 'failed', error.code)
+      } else if (error instanceof ApiError) {
+        await payouts.record(payout.key, 'retry', error.code)
+        if (error.code === 'INSUFFICIENT_BALANCE' || error.code === 'POLICY_DENIED') return // stop: the rest would fail too
+      } else {
+        throw error
+      }
+    }
+  }
+}
+```
+
+`unfinished()` returns the rows with the status `new`, `retry` or `unknown`. Run `payAll` again at any time: rows that are already paid answer from the journal and are not paid again.
+
+## What each status means
+
+| Status | What happened | What next |
+|---|---|---|
+| `sent` | In the network. `detail` is the id of the transfer | Done |
+| `waiting` | The policy asks people to sign | Wait for `approval.resolved`, then `transfer.settled` |
+| `retry` | Refused before anything was sent: not enough money, a limit, a wrong address | Fix the reason and run again. The same key |
+| `unknown` | No clear answer | Run again later. The same key |
+| `failed` | The transfer failed for good | Pay it with a **new** key, if you still want to |
+
+## Limits and signatures
+
+The policy of the application decides how much it may pay and to whom. A daily limit stops a file in the middle with `POLICY_DENIED`: the rest is paid the next day by running `payAll` again. Large payouts may need people to sign: they see each transfer on their phones.
+
+<Callout kind="alert">
+  A payout file is a favourite target of fraud: one changed address and the money is gone. Take the file only from a source you trust, and let a person look at the totals before you run it. For payouts to known suppliers, use a policy that allows only [counterparties of a group](/control/recipients).
+</Callout>

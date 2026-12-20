@@ -1,0 +1,74 @@
+---
+title: "Alert a chat about large deposits"
+description: "A scenario without code: when a large deposit arrives, post a message to Slack or to your own service, and tell the team on their phones."
+keywords: [Slack, notification, alert, no-code, automation]
+---
+
+When a deposit of 10,000 USDT or more arrives, the team should know at once. This scenario takes five minutes and needs no code.
+
+## The simplest: notifications on phones
+
+If the team uses the V3 Finance app, nothing outside is needed.
+
+<Steps>
+  <Step title="Trigger" icon="zap" title-type="h3">
+    **On event → Deposit credited**. Run condition: `asset` equals `usdt` **and** `amountDecimal` at least `10000`.
+  </Step>
+  <Step title="Notification" icon="bell" title-type="h3">
+    Whom: the people of the application. Text:
+
+    ```text
+    {{ event.amountDecimal }} USDT came to {{ event.address }}
+    ```
+  </Step>
+</Steps>
+
+Switch the scenario on. Deposits below the threshold start nothing and leave no run.
+
+## A message to Slack
+
+<Steps>
+  <Step title="Get a Slack token" icon="key-round" title-type="h3">
+    Create a Slack app with the `chat:write` permission, install it in your workspace and invite it to the channel. Copy the bot token, `xoxb-…`.
+  </Step>
+  <Step title="Save it as an access key" icon="lock" title-type="h3">
+    In the **Access keys** section of the application: name `SLACK_TOKEN`, host `slack.com`. See [Access keys](/applications/scenarios/access-keys).
+  </Step>
+  <Step title="Trigger" icon="zap" title-type="h3">
+    The same as above.
+  </Step>
+  <Step title="HTTP Request" icon="globe" title-type="h3">
+    | Setting | Value |
+    |---|---|
+    | Method | POST |
+    | Address | `https://slack.com/api/chat.postMessage` |
+    | Header | `Authorization: Bearer {{ secret("SLACK_TOKEN") }}` |
+    | Body, JSON | see below |
+
+    ```json
+    {
+      "channel": "C0123456789",
+      "text": "Deposit {{ event.amountDecimal }} USDT to {{ event.address }}. Hash: {{ event.txHash }}"
+    }
+    ```
+  </Step>
+  <Step title="Check the answer" icon="check" title-type="h3">
+    Slack answers 200 even when it refuses, with `"ok": false`. Add a **Condition**: with **Insert Data** take `ok` from the body of the answer of the request, and choose **is true**. On **No**, an **Outcome** “Slack refused the message”, needs attention.
+  </Step>
+</Steps>
+
+<Callout kind="info">
+  An access key goes only into a header or a password, never into an address. Services that put the token into the address, such as incoming webhooks of Slack or Telegram bots, cannot be called this way: use an API with a token in a header, or your own service in between.
+</Callout>
+
+A scenario that sends an access key is switched on by a vault administrator.
+
+## Your own service
+
+The same **HTTP Request** to your address, with your own token as an access key. Every request carries an `Idempotency-Key` header that stays the same on repeats: use it to post a message once.
+
+## Ideas for more
+
+- Below the threshold, no alert; above 100,000 USDT, **Request a decision** from the managers before anything else happens.
+- After the alert, **Categorize operation** to mark the deposit for accounting.
+- Instead of each deposit, a summary: a **Table** collects them, and a scenario run by a person posts the total.

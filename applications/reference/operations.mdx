@@ -328,7 +328,7 @@ curl https://connect.v3.finance/v1/actions/aml.check \
 
 ## rate.get
 
-The market rate of a token in dollars, euros or rubles, and an amount converted by it. An estimate at the moment of the call, not a deal price.
+The market rate of a token in dollars or euros, and an amount converted by it. An estimate at the moment of the call, not a deal price.
 
 `POST /actions/rate.get` · scope `read` · a read
 
@@ -370,7 +370,7 @@ curl https://connect.v3.finance/v1/actions/rate.get \
 <ParamField body="asset" param-type="string" required="true">
   Token code from `GET /me`, e.g. `usdt`; up to 40 characters
 </ParamField>
-<ParamField body="currency" param-type="string" enum="USD,EUR,RUB" required="true">
+<ParamField body="currency" param-type="string" enum="USD,EUR" required="true">
   Currency of the estimate
 </ParamField>
 <ParamField body="amountDecimal" param-type="string" required="false">

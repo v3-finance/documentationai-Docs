@@ -1,0 +1,66 @@
+---
+title: "Send a transfer"
+description: "Send money from the phone: choose the recipient, check the amount, the risk and the signatures, and confirm."
+keywords: [withdraw, pay, payout, outgoing, transaction]
+---
+
+Money is sent only from the V3 Finance app on the phone. On a computer you can [prepare a draft](/transfers/drafts) and send it from the phone with one tap.
+
+## Send
+
+<Steps>
+  <Step title="Open the address you send from" icon="wallet" title-type="h3">
+    And press **Send**. The button is there only if you own the address or have the **Manage** level on it.
+  </Step>
+  <Step title="Choose the recipient" icon="user" title-type="h3">
+    Paste an address, scan a QR code or pick from **Recent**, **Contacts** or **Internal**, which are your other addresses. If the address belongs to a counterparty, you see its name. Next to it you see the risk of the address.
+  </Step>
+  <Step title="Enter the amount" icon="hash" title-type="h3">
+    You see how much is available. **Max** fills in everything; on Ethereum it leaves enough ETH for the fee.
+  </Step>
+  <Step title="Check everything" icon="list-checks" title-type="h3">
+    The last screen shows the amount, the **full** address of the recipient, the network, the risk and what the rules say:
+
+    | What you see | What happens when you confirm |
+    |---|---|
+    | **Executes immediately** | The money goes to the network at once |
+    | **Approval needed: 2 signatures** | The money is reserved, and signers get a notification |
+    | **An AML officer's signature is required** | An AML rule wants the recipient checked by an officer |
+    | **Transfer will not execute** | The reason is given. The button is not active |
+
+    Add a **comment** of up to 500 characters: signers will see it. It cannot be changed afterwards.
+  </Step>
+  <Step title="Confirm" icon="fingerprint" title-type="h3">
+    With Face ID, a fingerprint or the passcode of the phone.
+  </Step>
+</Steps>
+
+<Callout kind="danger">
+  **A transfer on a blockchain cannot be taken back.** Compare the whole address with the one the recipient gave you, character by character. Fraudsters create addresses with the same beginning and end. Paying someone for the first time? Send a small amount first.
+</Callout>
+
+## High risk
+
+If the recipient's address has a high or critical risk, the app warns you once more and asks you to confirm with **I understand the risk — send**. If the AML rules of your vault forbid such transfers, you cannot send at all. More in [Risk checks](/aml/overview).
+
+## What you see after confirming
+
+| Result | What it means |
+|---|---|
+| **Sent** | The network has accepted the transfer |
+| **Processing** | The transfer is on its way, and the result will come soon |
+| **Awaiting approval** | The signatures are being collected. The money is reserved |
+| **Not sent** | The transfer was refused, and the reason is given. Nothing left the address |
+| **Status unknown** | The app did not get an answer. **Look at the history before you try again** |
+
+## Sending the same again
+
+If you send the same amount to the same address within a day, the app asks whether you want to repeat the transfer or retry the one that did not go through. A retry never sends the money twice.
+
+## Paying an expected payment
+
+Open the payment and press **Pay**. The amount and recipient are filled in, and the payment is settled when the money has gone. See [Expected payments](/payments/manage#pay).
+
+## Fees
+
+On Tron you pay no fee. On Ethereum the address pays in ETH. See [Network fees](/transfers/fees).

@@ -1,0 +1,40 @@
+---
+title: "Why a transfer did not go"
+description: "The reasons a transfer is refused or fails, in plain words, and what to do about each."
+keywords: [error, refused, declined, denied, insufficient funds, troubleshooting]
+---
+
+A transfer can stop in two places. **Before it is created**, the rules refuse it and nothing happens at all. **After it is created**, something fails on the way to the network, and the reserved money is returned.
+
+## Refused by the rules
+
+| Message | What it means | What to do |
+|---|---|---|
+| **Insufficient funds on this address** | There is less available than the amount | Look at what is reserved or under review: see [Balances](/addresses/balances) |
+| **No policy allows this transfer** | Your groups have no policy for transfers, or not for this case | Ask the administrator what you are allowed |
+| **The transfer is blocked by your group's policy** | A policy forbids exactly this, for example this asset or this amount | The card of the refusal names the policy |
+| **The recipient is not on the policy whitelist** | Your vault pays only known recipients | Add the address to a counterparty in the allowed group, which may need a signature, and try again |
+| Over a limit | The amount, or the sum for the period, is above the limit | Send less, wait for the period to end, or ask for a signature if the policy allows it |
+| **The transfer is blocked by an AML rule** | The recipient's address is too risky for your vault | Talk to your AML officer |
+| **No one can sign this transfer** | The policy wants more signers than there are, not counting you | Ask the administrator to add signers |
+| **You Can't Send from This Address** | You have only the View level on it | Ask the owner for Manage |
+
+## Failed on the way
+
+| Reason | What to do |
+|---|---|
+| Not enough ETH for the fee | Send some ETH to the address. See [Network fees](/transfers/fees) |
+| The previous transfer from this address isn't confirmed by the network yet | Wait a minute and send again |
+| The network could not be reached to check the balance | Try again in a few minutes |
+| The vault isn't set up for transfers on this network | Tell the administrator |
+| The signing service did not sign | Try again later. If it repeats, write to [support](/help-center/contact) |
+| The network rejected the transaction | The amount is back. On Ethereum the fee has been spent. Check the recipient's address |
+| The application is paused or archived | The transfer was from an application's address. An administrator can resume the application |
+
+## Status unknown
+
+Sometimes the app gets no answer: the connection broke, or the network took too long. The transfer may have been created all the same.
+
+1. Open the history of the address.
+2. If the transfer is there, follow its status. Don't send it again.
+3. If it is not there after a minute, send it again. If you use the same screen, the app recognizes the repeat and will not create a second transfer.

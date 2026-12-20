@@ -1,0 +1,113 @@
+---
+title: "Collect money on one address"
+description: "Move every deposit from the addresses of orders to one main address, exactly once, and catch up with what is left."
+keywords: [sweep, consolidate, collect funds, treasury address]
+---
+
+You give every order its own address ([Accept payments](/applications/accept-payments)). The money then lies on hundreds of addresses. This recipe moves each deposit to one main address as soon as it is available.
+
+## How it works
+
+- Every `deposit.credited` event is a sum that is already available to spend. It comes only after a deposit has passed the AML rules of the vault.
+- One deposit gives one transfer, and its idempotency key is made from the deposit id: `sweep-<depositId>`. However often the event comes, the money moves once.
+- On Tron the addresses need no TRX for the fee, so there is nothing to top up.
+
+## Before you start
+
+- The application has a policy that allows transfers to the main address. The simplest is a policy that allows transfers inside the vault; see [Rights and policies](/applications/manage/rights-and-policies).
+- The key has the `read` and `transfers` scopes, and transfers are [signed](/applications/keys#transfers-need-a-signature).
+- The main address is an address of the application, or any address of the vault.
+
+## The code
+
+```typescript
+import { ApiError, ApplicationClient, OutcomeUnknownError, type ApplicationEvent } from '@v3finance/applications-sdk'
+
+const app = new ApplicationClient({ apiKey: process.env.V3_API_KEY! })
+const MAIN_ADDRESS_ID = process.env.V3_MAIN_ADDRESS_ID! // id of the address the money goes to
+const MAIN_ADDRESS = process.env.V3_MAIN_ADDRESS! // the same address in the network
+
+// Your table: one row per deposit. `depositId` is unique.
+interface Sweeps {
+  start(depositId: string): Promise<'new' | 'open' | 'finished'>
+  finish(depositId: string, result: string): Promise<void>
+}
+declare const sweeps: Sweeps
+
+export async function onEvent(event: ApplicationEvent): Promise<void> {
+  if (event.kind !== 'deposit.credited') return
+  const { depositId, addressId, asset, amountDecimal } = event.payload
+  if (addressId === MAIN_ADDRESS_ID) return // money that came to the main address stays there
+
+  // 1. Write the sweep down before the call. A repeated event finds it.
+  if ((await sweeps.start(depositId)) === 'finished') return
+
+  try {
+    // 2. The key comes from the deposit, so a repeat never moves the money twice.
+    const result = await app.transfer.create(
+      { fromAddressId: addressId, toAddress: MAIN_ADDRESS, asset, amountDecimal, note: `Sweep of ${depositId}` },
+      { idempotencyKey: `sweep-${depositId}` },
+    )
+    // 3. Write the answer down.
+    await sweeps.finish(depositId, result.state === 'done' ? `sent ${result.output.transferId}` : `waiting ${result.requestId}`)
+  } catch (error) {
+    if (error instanceof ApiError && error.closedTransferId) {
+      await sweeps.finish(depositId, `failed ${error.code}`) // the catch-up below picks the money up later
+      return
+    }
+    if (error instanceof ApiError || error instanceof OutcomeUnknownError) {
+      throw error // leave the sweep open: the event comes again, and the same key is used
+    }
+    throw error
+  }
+}
+```
+
+Run `onEvent` from your [webhook handler or the feed of events](/applications/receive-events). When it throws, answer the webhook with 5xx or do not save the cursor: the event comes again, and the same key makes it safe.
+
+## When a policy asks people to sign
+
+If the transfer needs signatures, the answer is `awaiting_approval`. The amount is reserved on the order address, and the outcome comes as an `approval.resolved` event. Nothing more to do: a declined sweep leaves the money where it is, for the catch-up below.
+
+## Catch up with what is left
+
+Some money never comes as a separate event: what was left after a failed sweep, or what lay on the addresses before you started. Once a day, find the addresses that still hold something and move it:
+
+```typescript
+import { ApplicationClient } from '@v3finance/applications-sdk'
+
+const app = new ApplicationClient({ apiKey: process.env.V3_API_KEY! })
+const MAIN_ADDRESS_ID = process.env.V3_MAIN_ADDRESS_ID!
+const MAIN_ADDRESS = process.env.V3_MAIN_ADDRESS!
+
+// Your table: one row per catch-up of an address, with the key saved before the call.
+interface CatchUps {
+  // The open catch-up of this address, or a new one with a fresh key and this amount.
+  openOrCreate(addressId: string, amountDecimal: string): Promise<{ key: string; amountDecimal: string }>
+  close(key: string, result: string): Promise<void>
+}
+declare const catchUps: CatchUps
+
+export async function catchUp(asset: string): Promise<void> {
+  const found = await app.address.find({ asset, minAmountDecimal: '1', exceptAddressId: MAIN_ADDRESS_ID })
+  for (const item of found.items) {
+    const { key, amountDecimal } = await catchUps.openOrCreate(item.addressId, item.availableDecimal)
+    const result = await app.transfer.create(
+      { fromAddressId: item.addressId, toAddress: MAIN_ADDRESS, asset, amountDecimal, note: 'Catch-up' },
+      { idempotencyKey: key },
+    )
+    await catchUps.close(key, result.state)
+  }
+  // found.truncated: more than 100 addresses hold money. Run it again after these transfers.
+}
+```
+
+`openOrCreate` must return the **same** key and amount while a catch-up of the address is not closed. Close it when the answer is `done` or `awaiting_approval`, or when an error carries `closedTransferId`. Handle errors as in [Send transfers](/applications/send-transfers#every-answer-and-what-to-do).
+
+<Callout kind="tip">
+  `minAmountDecimal` skips dust that is not worth a transfer. On Ethereum a transfer costs a fee in ETH, so set it higher there.
+</Callout>
+
+## Without code
+
+The same can be a [scenario](/applications/scenarios/overview): the trigger **Deposit credited**, a **Condition** that the address is not the main one, and a **Transfer** of `event.amountDecimal` to the main address. A scenario keeps the idempotency of every step by itself.

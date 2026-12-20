@@ -1,0 +1,85 @@
+---
+title: "Glossary"
+description: "Short definitions of every term used in V3 Custody and in this documentation."
+keywords: [terms, definitions, dictionary]
+---
+
+## Money
+
+**Available.** What can be spent right now.
+
+**On account.** Everything that lies on an address: available, reserved and held money together.
+
+**Reserved.** Money set aside for a transfer that is waiting for signatures or for the network, or for an [expected payment](/payments/manage#set-money-aside).
+
+**Under review.** A deposit that has arrived and is waiting for an AML officer's decision. It cannot be spent yet.
+
+**Not released.** A deposit that an AML officer has rejected. It stays on the address but cannot be spent.
+
+**Asset.** What the money is: USDT, USDC, ETH. One asset can exist on several networks.
+
+**Token.** An asset on a particular network, for example USDT on Tron.
+
+**Network.** The blockchain on which money moves: Tron, Ethereum.
+
+**Network fee.** The payment to the network for processing a transaction. See [Network fees](/transfers/fees).
+
+**Estimate.** The value in dollars or euros by the market rate. Marked with “≈”.
+
+## People and rules
+
+**Vault.** The boundary of people, addresses, rules and books.
+
+**Member.** A person who has been added to the vault.
+
+**Group.** Members with the same rights. Policies are given to groups.
+
+**Policy.** A rule about an action: allow or forbid, up to what amount, to whom, with whose signature.
+
+**Limit.** The largest amount in one transfer, over a period or in total.
+
+**Approval request.** An action that is waiting for signatures.
+
+**Signer.** A person whose signature a request needs.
+
+**Vault administrator.** A member who sees the whole vault and manages applications, invitations and AML officers.
+
+**AML officer.** A member who decides on risky money and keeps the AML rules.
+
+**Platform administrator.** The person who sets up vaults: people, groups, policies, networks and categories.
+
+## Objects
+
+**Address.** An account on a network. “Our address” belongs to your vault.
+
+**Folder.** A set of addresses you can share as a whole.
+
+**Counterparty.** Someone you deal with, together with their addresses.
+
+**Operation.** A transfer (money out) or a deposit (money in).
+
+**Internal transfer.** A transfer between two addresses of your own vault.
+
+**Category.** A label with fields that you define yourself, such as a contract number or a manager.
+
+**Draft.** A transfer prepared on a computer or by an application. It becomes a transfer when a person sends it from the phone.
+
+**Expected payment.** A plan: who will pay you or whom you will pay. Moves no money by itself.
+
+**Deal.** A folder for expected payments of both sides.
+
+**Payment request.** A form filled in by someone outside, asking you to pay.
+
+**Ledger.** The books in which every movement is a pair of entries.
+
+**Hash.** The number of a transaction on the network. Anyone can look it up in a blockchain explorer.
+
+## Automation
+
+**Application.** A participant of the vault that is not a person.
+
+**Scenario.** A chain of steps that an application goes through by itself.
+
+**Key.** What your software uses to act in the name of an application.
+
+**Webhook.** A request that one system sends to another when something has happened.

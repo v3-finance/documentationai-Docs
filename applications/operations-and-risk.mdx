@@ -69,7 +69,7 @@ const rate = await app.rate.get({ asset: 'usdt', currency: 'EUR', amountDecimal:
 console.log(rate.assetAmountDecimal, 'USDT for 100 EUR at', rate.rateDecimal, 'as of', rate.asOf)
 ```
 
-Currencies are `USD`, `EUR` and `RUB`. A token without a rate answers `RATE_NOT_SUPPORTED`, and a rate that cannot be had right now answers `RATES_UNAVAILABLE`. It is never zero.
+Currencies are `USD` and `EUR`. A token without a rate answers `RATE_NOT_SUPPORTED`, and a rate that cannot be had right now answers `RATES_UNAVAILABLE`. It is never zero.
 
 Operations and events carry `usdValue`, the estimate in dollars at the time of the operation. `null` means that there was no estimate.
 

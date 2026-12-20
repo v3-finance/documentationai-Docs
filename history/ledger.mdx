@@ -1,0 +1,30 @@
+---
+title: "Ledger"
+description: "The double-entry books behind every balance: what an entry is, why entries are never changed, and how to read them."
+keywords: [double-entry, accounting, bookkeeping, audit, entries, postings]
+---
+
+Every movement of money in V3 Custody is written to the **ledger** as entries, in the way accountants keep books: at least two entries that balance each other. A balance is the sum of the entries.
+
+## Why it matters
+
+- **Every number is explained.** From a balance you go down to the entries, and from each entry to its operation.
+- **Nothing is rewritten.** Entries are never edited or deleted. A mistake is corrected with a new entry, so the past always reads the same.
+- **Nothing is counted twice.** A repeated request finds the entry that already exists instead of writing a second one.
+- **The books check themselves.** Rules in the database refuse any entry that does not balance or would make a balance negative.
+
+## What entries there are
+
+| Entry | When |
+|---|---|
+| Deposit | Money came to an address |
+| Reserve | A transfer has been created; the money is set aside |
+| Sent | The network has accepted the transfer |
+| Released reserve | The transfer was rejected or failed; the money is free again |
+| Fee | The network took a fee from the address |
+| Hold and release | An AML officer's decision on a deposit |
+| Adjustment | A correction, always with a reason |
+
+## See the entries of an operation
+
+Open the operation: its entries are at the bottom of the card. For a statement over a period with opening and closing balances, use the report **Statement**: [Reports](/reports/types).

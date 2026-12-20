@@ -1,0 +1,47 @@
+---
+title: "Security"
+description: "How V3 Custody protects your money: keys nobody sees, money that moves only from a phone, rules before signing, and what you can do yourself."
+keywords: [security model, keys, phishing, 2FA, protection]
+---
+
+## Keys nobody sees
+
+The keys of your addresses are kept by a separate signing service. Nobody sees them: not the apps, not the people in your vault, not applications and not the API. There is no seed phrase to write down, so there is none to lose or to have stolen. The signing service signs a transaction only after it has passed every check.
+
+## Money moves only from the phone
+
+Sending and signing happen only in the V3 Finance app on the phone, and each time with Face ID, a fingerprint or the passcode. The server enforces this, not just the screen: a session from a browser or a computer is refused, whatever someone does with it.
+
+What this means in practice: if someone takes over your browser, they can at most prepare a draft. You will see it on your phone and delete it.
+
+## Rules before the signature
+
+Every transfer is checked before it is signed: policies, limits, allowed recipients, signatures and AML rules. A refused transfer never reaches the network, so there is nothing to undo.
+
+## No passwords
+
+You sign in with a link from your e-mail on the phone and with the phone on a computer. There is no password to guess, reuse or phish.
+
+## Signatures that cannot be changed on the way
+
+The signers of a request are fixed when it is created. The counterparty of a transfer cannot be changed while it waits for signatures. One rejection stops it.
+
+## Books nobody can rewrite
+
+Ledger entries are never changed or deleted. Corrections are new entries, so the past always reads the same.
+
+## What you can do
+
+- **Approve sign-ins only when you started them.** A QR code sent to you is an attempt to get into your account.
+- **Never share the sign-in e-mail.** Its QR code is the same as the link.
+- **Compare addresses in full.** Fraudsters make addresses that look alike at the beginning and the end.
+- **Distrust new payment details sent by e-mail.** Call the person you know.
+- **Use [allowed recipients](/control/recipients)** and a daily limit.
+- **Turn on the app lock** and keep your phone's software up to date.
+- **Look at your sessions** from time to time: [Devices and sessions](/security/sessions).
+
+Nobody from V3 Finance will ever ask you for a code, for a sign-in link or to approve a sign-in.
+
+## Report a problem
+
+If you think somebody has access to your account, tell your administrator and write to [support](/help-center/contact) at once.

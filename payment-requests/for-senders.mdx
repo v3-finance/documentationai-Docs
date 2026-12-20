@@ -1,0 +1,105 @@
+---
+title: "Send a payment request"
+description: "For people outside the organization: fill in the form, pass the link on and follow the payment."
+keywords: [invoice, get paid, payments.v3.finance, sender]
+---
+
+This page is for you if an organization that uses V3 Finance asked you to send it a payment request. You don't need a V3 Finance account or a crypto wallet app to do it.
+
+## With a link, without signing in
+
+<Steps>
+  <Step title="Open the link the organization gave you" icon="link" title-type="h3">
+    The address starts with `payments.v3.finance`. At the top of the page you see which organization will receive the payment request.
+  </Step>
+  <Step title="Fill in the form" icon="list" title-type="h3">
+    | Field | What to write |
+    |---|---|
+    | **What for** | Required. For example, “Invoice 1042”. Up to 200 characters |
+    | **Amount** | Required. Write `1500` or `1500.50`. An amount like `1,500` is not accepted, because it can be read in two ways |
+    | **Asset and network** | Required. What you want to receive and on which network, for example USDT on Tron |
+    | **Recipient address** | Required. Your address **on that same network** |
+    | **Preferred date** | When you would like to receive the money |
+    | **Comment** | Anything the employee needs to know. Up to 2,000 characters |
+    | **Your name** | Required |
+    | **E-mail** | Where to write about the decision and the payment |
+  </Step>
+  <Step title="Create the payment request" icon="check" title-type="h3">
+    You get the link of your payment request, with a **Copy** button, a **Share** button and a QR code.
+  </Step>
+  <Step title="Pass the link on" icon="send" title-type="h3">
+    Send the link to the employee you are dealing with, the way you usually talk to them.
+  </Step>
+</Steps>
+
+<Callout kind="alert">
+  **The organization does not see your payment request until you pass the link on.** Creating it notifies nobody.
+</Callout>
+
+Leave an e-mail. Without it you will only learn the decision from the organization itself: for a payment request made without signing in, the page shows neither its details nor its status, not even to you. That protects you, because such a link can be forwarded to anyone.
+
+## With an invitation
+
+If the organization works with you regularly, it can invite you by e-mail. Then you get an account where you see every payment request you have sent and what has happened to it.
+
+<Steps>
+  <Step title="Open the invitation from the e-mail" icon="mail" title-type="h3">
+    It is valid for 14 days. Press **Get a sign-in link**: the link comes to the same e-mail address.
+  </Step>
+  <Step title="Open the sign-in link" icon="log-in" title-type="h3">
+    It works once and for 15 minutes. Press **Sign In**. There is no password to think up or to lose.
+  </Step>
+  <Step title="Create payment requests from your account" icon="plus" title-type="h3">
+    For each organization there are two buttons: **Create payment request** for one and **Create a Payment Request Group** for [several at once](/payment-requests/groups).
+  </Step>
+</Steps>
+
+You still pass the link on yourself, exactly as without an account.
+
+**To sign in again**, open the same invitation from your mailbox, or ask the organization to send you a sign-in link. You stay signed in until 30 days pass without a visit, and no longer than 90 days.
+
+## What the statuses mean
+
+| Status | What has happened |
+|---|---|
+| **Awaiting decision** | Nobody has decided yet. The organization has 30 days |
+| **Accepted** | An employee has created a payment. The money has not been sent yet |
+| **Rejected** | The organization will not pay this. If a reason was given, you see it |
+| **Sent 400 of 1,000** | Part of the amount has been sent |
+| **Payment sent** | The whole amount has been sent |
+| **Cancelled** | The organization closed the payment before sending it in full |
+| **Expired** | 30 days passed without a decision. Send a new payment request |
+
+An employee may correct something before accepting, such as the amount. Corrected fields carry the mark **Changed by the organization**.
+
+## Check that the money has arrived
+
+“Payment sent” means that the organization has sent the money to the network. Each transfer shows its **hash**, the number under which anyone can find it in a blockchain explorer: [tronscan.org](https://tronscan.org) for Tron, [etherscan.io](https://etherscan.io) for Ethereum.
+
+## E-mails you receive
+
+We write when the payment request is accepted, when it is rejected, and on each transfer. For a group there is one e-mail per event and not one per row. All of them come from `noreply@payments.v3.finance`.
+
+<Callout kind="tip">
+  If an expected e-mail is not there, look in the spam folder. Nobody from V3 Finance or from the organization will ever ask you for a seed phrase, a private key or a code.
+</Callout>
+
+## If something does not work
+
+<ExpandableGroup>
+  <Expandable title="“Payment requests are not accepted through this link”">
+    The link has been switched off or has a typo in it. Ask the organization for the current one.
+  </Expandable>
+  <Expandable title="“No more payment requests are accepted through this link today”">
+    Each link takes a limited number a day. Try tomorrow, or ask the organization to raise the limit.
+  </Expandable>
+  <Expandable title="The address is not accepted">
+    Most often it belongs to another network. A Tron address starts with `T`, an Ethereum address with `0x`. Copy the address from your wallet instead of typing it.
+  </Expandable>
+  <Expandable title="The page says there was no answer from the server">
+    The payment request may have been created all the same. Wait a minute and check your account, if you have one, before sending it again.
+  </Expandable>
+  <Expandable title="I made a mistake in a payment request">
+    It cannot be edited after it is created. Tell the employee: they can correct the amount and other details before accepting, or reject it, and you send a new one.
+  </Expandable>
+</ExpandableGroup>

@@ -1,0 +1,26 @@
+---
+title: "Money has not arrived"
+description: "The payer says the money is sent, but it is not in V3 Custody. How to find out what happened."
+---
+
+<Steps>
+  <Step title="Ask for the hash" icon="hash" title-type="h3">
+    The payer's wallet or exchange shows the hash of the transaction.
+  </Step>
+  <Step title="Find it in the explorer" icon="search" title-type="h3">
+    [tronscan.org](https://tronscan.org) for Tron, [etherscan.io](https://etherscan.io) for Ethereum.
+  </Step>
+  <Step title="Compare" icon="list-checks" title-type="h3">
+    The network, the recipient address, the asset and the status. The table in [Receive money](/addresses/receive#the-money-has-been-sent-but-is-not-here) says what each difference means.
+  </Step>
+</Steps>
+
+## Common causes
+
+- **Another network.** USDT was sent on Ethereum to an address you gave for Tron, or the other way round.
+- **Another address.** A mistake in one character. Only the owner of that address can return the money.
+- **Not processed yet.** The status in the explorer is pending.
+- **Under review.** The deposit is in your history but marked **Under review**: it is there and will become available after a decision.
+- **A token your vault does not work with.** It is not shown.
+
+If the transaction is successful, to your address, in the right asset and network, and still not in V3 Custody, write to [support](/help-center/contact) with the hash.

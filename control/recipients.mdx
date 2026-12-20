@@ -1,0 +1,31 @@
+---
+title: "Allowed recipients"
+description: "Let money go only to known counterparties, and protect the list itself."
+keywords: [whitelist, allowlist, trusted recipients, address book]
+---
+
+The best protection against a mistaken address and against fraud is to pay only addresses you know. In V3 Custody such a list is a group of [counterparties](/counterparties/overview): “Suppliers”, “Exchanges”, “Payroll”.
+
+## How it works
+
+Your vault has a **forbidding** policy: forbid transfers to anyone who is not in the group. Because a forbidding policy wins over every allowing one, nothing gets around it.
+
+- A new supplier is added to the group with their addresses, and transfers to them become possible.
+- A counterparty taken out of the group or archived can no longer be paid.
+- An archived group stops letting transfers through at all.
+
+When somebody tries to pay an address that is not on the list, they see **The recipient is not on the policy whitelist**.
+
+## Protect the list
+
+The list is exactly as reliable as the directory of counterparties. Whoever can add an address to a counterparty in the group can add a recipient.
+
+That is why such changes usually need a signature. A request to add an address shows the signers which counterparty and which address it is, and the AML rules of your vault can check the new address as well.
+
+<Callout kind="tip">
+  Agree with each counterparty how you learn about a new address of theirs: from a known person and not from an e-mail that “changes the payment details”. Changing details by e-mail is the most common fraud in payments.
+</Callout>
+
+## Your own addresses
+
+Your own addresses are never counterparties. Transfers between them are allowed or forbidden by a separate condition, “inside the vault”.

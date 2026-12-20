@@ -1,0 +1,37 @@
+---
+title: "Balances"
+description: "What Available, On account, Reserved, Under review and Not released mean, and why the total can be marked with ≈."
+keywords: [reserved funds, held, total balance, estimate, USD]
+---
+
+The balance of an address is not a single number. Some of the money may be promised to a transfer that is still waiting for signatures, some may have just arrived and be under review.
+
+| | What it means | Can you spend it? |
+|---|---|---|
+| **Available** | Free money | Yes |
+| **Reserved** | Set aside for a transfer that is waiting for signatures or for the network, or for an expected payment | No, it is already promised |
+| **Under review** | A deposit an AML officer has to decide on | Not yet |
+| **Not released** | A deposit an AML officer has rejected | No |
+| **On account** | All of the above together | |
+
+**Example.** There are 1,057 USDT on the address. A transfer of 400 USDT is waiting for a signature. You see: on account 1,057, reserved 400, available 657. If the request is rejected, the 400 become available again.
+
+<Callout kind="info">
+  “No deposits yet” is not the same as zero. It means that nothing has ever come to this address. Zero means that money came and has all gone.
+</Callout>
+
+## The total
+
+Above the list of addresses there is one total for everything you can see, including what others have shared with you. Open it to see what it consists of, by asset and by address.
+
+Different assets are never added up as they are: 100 USDT and 1 ETH have no common sum. The total is an **estimate** in dollars or euros at the market rate. Choose the currency in **Settings → General → Estimates In**.
+
+The sign **≈** means that the estimate is not complete, because one of the assets has no rate. The line below says which one. The amounts of the assets themselves are always exact.
+
+## If there are applications in the vault
+
+The money on addresses of [applications](/applications/manage/addresses-and-money) is shown separately and is not part of your total: it is spent by scenarios and software, not by people.
+
+## Why a balance is never typed in by hand
+
+A balance is the sum of [ledger entries](/history/ledger), and each entry belongs to an operation. So there is always an answer to “why is this number here”: open the history of the address and go through it. Nobody, not even an administrator, can simply put in another number.

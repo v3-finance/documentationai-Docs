@@ -1,0 +1,64 @@
+---
+title: "Refund"
+description: "Return an overpayment or the money of a cancelled order: where to send it, how much, and how to do it exactly once."
+keywords: [return funds, overpayment, cancelled order, chargeback]
+---
+
+A customer paid too much, paid twice, or cancelled the order. The money has to go back.
+
+## Ask where to send it
+
+The sender's address of a deposit is in the event, `payload.fromAddress`. It is tempting to send the money back there. Often that is wrong:
+
+- **Money from an exchange** comes from the exchange's shared address. Money sent back there may never reach the customer.
+- **`fromAddress` can be `null`** when the network does not tell.
+
+<Callout kind="alert">
+  Return money to the sender's address only if you know it is the customer's own wallet. Otherwise ask the customer for an address, in the same network.
+</Callout>
+
+## Refund once
+
+The key comes from what you refund: `refund-<depositId>` for a whole deposit, `refund-<orderId>` for an order. The amount is fixed when the refund is created and saved together with the key.
+
+```typescript
+import { ApiError, ApplicationClient, OutcomeUnknownError } from '@v3finance/applications-sdk'
+
+const app = new ApplicationClient({ apiKey: process.env.V3_API_KEY! })
+
+interface Refund {
+  key: string // refund-<orderId>, saved together with the rest before the call
+  fromAddressId: string // where the money lies now: the order address, or your main one after a sweep
+  toAddress: string // the address the customer gave you
+  asset: string
+  amountDecimal: string
+}
+
+export async function sendRefund(refund: Refund): Promise<'sent' | 'waiting' | 'failed' | 'repeat'> {
+  try {
+    const result = await app.transfer.create(
+      { fromAddressId: refund.fromAddressId, toAddress: refund.toAddress, asset: refund.asset, amountDecimal: refund.amountDecimal, note: `Refund ${refund.key}` },
+      { idempotencyKey: refund.key },
+    )
+    return result.state === 'done' ? 'sent' : 'waiting'
+  } catch (error) {
+    if (error instanceof ApiError && error.closedTransferId) return 'failed'
+    if (error instanceof ApiError || error instanceof OutcomeUnknownError) return 'repeat' // later, with the same key
+    throw error
+  }
+}
+```
+
+## How much
+
+- **An overpayment**: the difference between what came and what was due. Count it with a decimal library or in the smallest units with `BigInt`, never with `number`.
+- **A cancelled order**: what came, all of it.
+- **The fee**: on Tron the platform pays it, so the customer gets the whole amount. On Ethereum the fee is paid by the address in ETH, on top of the amount.
+
+## Let people sign refunds
+
+A refund is money leaving to an address you did not know before. A good policy for the application: refunds up to a small amount go by themselves, larger ones need a signature. People see the note on their phones, so write in it what is being refunded.
+
+## In the books
+
+Link the refund to the deposit it returns: in the card of the operation, **Link to an Operation… → Refund**. In reports the two then cancel out.

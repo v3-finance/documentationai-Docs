@@ -1,0 +1,47 @@
+---
+title: "Create and settle payments"
+description: "Create an expected payment, pay it or receive it, set money aside and close it."
+---
+
+## Create a payment
+
+Press **+** in Payments, or **New Payment** in the card of a counterparty.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797797438318-0fqy9469iit-web-new-payment.webp?fm=auto&auto=compress%2Cformat" alt="The form New Payment: direction, name, amount, asset, due date, the other side and our address" caption="New Payment" />
+
+| Field | |
+|---|---|
+| **Direction** | To receive or to pay. Cannot be changed later |
+| **Name** | Required. “Invoice 2051” |
+| **Amount** and **Asset** | Required. The asset cannot be changed later |
+| **Due** | The date by which it should be paid |
+| **Counterparty** | Who pays or receives |
+| **Their address** | Where to pay, or where the money will come from |
+| **Our address** | Which of your addresses receives or pays |
+| **Category**, **Deal**, **Note** | For the books |
+
+If you name the recipient's address, the payment can be paid only to it. If you name your address, it can be paid only from it.
+
+## Let it settle by itself
+
+**Settle by itself when the money arrives** works for incoming payments with your address set. When money arrives on that address, it is linked to the payment. It works only if exactly one such payment is expected on the address, so that money is never linked to the wrong one.
+
+## Pay
+
+Open the payment and press **Pay** on the phone, or **Prepare Transfer** on a computer, which creates a draft. The amount and the recipient are filled in. The transfer follows the same policies, limits and signatures as any other.
+
+## Link an operation
+
+If money has come or gone without the payment, link it by hand: **Link an Operation**. One operation can be split between several payments, and one payment can be settled by several operations. Unlinking moves no money.
+
+## Set money aside
+
+**Set Money Aside** reserves money on your address for a payment you will make. Other transfers cannot spend it, so the money is there on the due date. **Change the Reserve** and **Take the Reserve Off…** adjust it. A hold by an AML rule is stronger than a reserve.
+
+## Close or cancel
+
+- **Close Payment…** when nothing more will be paid, for example the client paid less and the rest is forgiven.
+- **Cancel Payment…** when it was a mistake. Possible only while no operations are linked.
+- **Open Again** reopens it.
+
+Its author or an administrator can change a payment.

@@ -1,0 +1,36 @@
+---
+title: "Recipes"
+description: "Complete solutions for common tasks: collect money, pay out a list, refund, reconcile, alert a chat, check webhooks in any language, test."
+---
+
+Each recipe is a whole solution you can copy: what to store, what to call, what to do with every answer. The TypeScript examples use the [SDK](/applications/typescript-sdk); the same calls work over [HTTP](/applications/http-api).
+
+<Columns cols="2">
+  <Card title="Collect money on one address" href="/applications/recipes/sweep" icon="merge">
+    Move every deposit from order addresses to your main address.
+  </Card>
+  <Card title="Pay out a list" href="/applications/recipes/payouts" icon="list-ordered">
+    Hundreds of payouts from a file, none of them twice.
+  </Card>
+  <Card title="Refund" href="/applications/recipes/refunds" icon="undo-2">
+    Return an overpayment or the money of a cancelled order.
+  </Card>
+  <Card title="Reconcile" href="/applications/recipes/reconcile" icon="scale">
+    Compare the deposits with your orders every day.
+  </Card>
+  <Card title="Alert a chat about large deposits" href="/applications/recipes/chat-alerts" icon="message-square">
+    A scenario without code.
+  </Card>
+  <Card title="Check webhooks without the SDK" href="/applications/recipes/webhooks-without-sdk" icon="shield-check">
+    Node.js, Python, Go, Ruby and Java.
+  </Card>
+  <Card title="Test your integration" href="/applications/recipes/testing" icon="flask-conical">
+    Unit tests, a test key and the first real money.
+  </Card>
+</Columns>
+
+## Three rules all of them follow
+
+1. **Save the idempotency key before the call**, and take it from your own data: `payout-0042`, `sweep-dep_8f2c`. Then a crash is followed by a repeat, not by a second payment. See [Idempotency](/applications/idempotency).
+2. **Amounts are decimal strings.** Never put them in a `number`. See [Amounts and limits](/applications/amounts-and-limits).
+3. **An event may come twice.** Recognize a repeat by its id before you act on it.

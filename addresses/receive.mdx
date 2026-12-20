@@ -1,0 +1,50 @@
+---
+title: "Receive money"
+description: "Show an address or a QR code to the payer and find out what happens after the money is sent."
+keywords: [deposit, incoming, top up, QR]
+---
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797797391587-ccjpuzcok2g-web-receive.webp?fm=auto&auto=compress%2Cformat" alt="A window with the QR code and the full address" caption="The QR code and the full address, with the assets this address accepts" />
+
+1. Open the address.
+2. Press **Receive** on the phone or **Show QR** on a computer.
+3. Let the payer scan the code, or copy the address and send it to them. On a computer you can also download the QR code as a picture.
+
+<Callout kind="danger">
+  **Tell the payer the network, not only the asset.** “USDT on Tron” and not “USDT”. Money sent on another network can be lost for good.
+</Callout>
+
+## What happens next
+
+<Steps>
+  <Step title="The network includes the transaction in a block" icon="box" title-type="h3">
+    Usually within a minute. Until then the deposit is not in V3 Custody.
+  </Step>
+  <Step title="The deposit appears" icon="arrow-down-to-line" title-type="h3">
+    The balance grows, and the owner of the address gets a notification.
+  </Step>
+  <Step title="The sender is recognized" icon="contact" title-type="h3">
+    If the sender's address is in the directory, the counterparty's name appears on the operation.
+  </Step>
+  <Step title="The risk is checked" icon="shield-check" title-type="h3">
+    If your vault has a rule for risky deposits, the money may go [under review](/aml/deposits).
+  </Step>
+</Steps>
+
+## The money has been sent but is not here
+
+Ask the payer for the **hash** of the transaction and find it in the explorer of the network: [tronscan.org](https://tronscan.org) or [etherscan.io](https://etherscan.io). Then go through the list:
+
+| What you see in the explorer | What it means |
+|---|---|
+| There is no such transaction | It has not been sent, or on another network. Ask the payer to check |
+| The status is “pending” | Wait: the network has not processed it yet |
+| The status is “failed” | The money has stayed with the payer. They need to send again |
+| The recipient is another address | The payer made a mistake in the address. Only the owner of that address can return the money |
+| Everything is right: your address, the right asset, “success” | Write to [support](/help-center/contact) with the hash |
+
+Check the asset as well: the address shows only the tokens your vault works with. A tiny amount below the minimum for the asset is not recorded either.
+
+## Ask for an exact amount
+
+If you are expecting a particular sum, create an [expected payment](/payments/overview). You will see whether it has come in full, in part or is overdue, and it can settle by itself when the money arrives.

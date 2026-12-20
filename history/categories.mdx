@@ -1,0 +1,39 @@
+---
+title: "Categories"
+description: "Label operations with your own fields, build reports on them and control who sees and changes them."
+keywords: [tags, labels, accounting fields, metadata, custom fields]
+---
+
+A **category** is a label with fields you define yourself: “Sale” with a contract number, a manager and a margin; “Payroll” with a period and a department. Categories turn operations into records accounting can use.
+
+## Fields
+
+| Type | Example |
+|---|---|
+| Text | Contract number |
+| Number | Exchange rate |
+| Money | Margin in EUR. Linked to a field with the currency, so that EUR and USD are never added together |
+| Date, date and time | Date of the act |
+| Yes or no | Documents received |
+| Choice | Department: Sales, Purchasing, Office |
+| Link | A document in your system |
+
+A field can be marked **sensitive**, such as a margin. Only those who may change labels on the operation see its value; others see that it is hidden.
+
+## Put a category on an operation
+
+Open the operation, press **Add Category**, fill in the fields and save. You may add a comment to the change. In the [Operations Journal](/history/journal) you can put one category on many operations at once.
+
+The history of each change is kept: who changed what and when.
+
+## Who can see and change
+
+Each category has its own rules: whether only the people dealing with the operation see its values or everybody in the vault; who may put it on; and whether a change needs signatures, for example for fields that affect the books.
+
+## Reports by categories
+
+Filter history and reports by a category and by the values of its fields, for example “Sale, payment method: bank”. A money field is summed per currency.
+
+## Who creates categories
+
+The platform administrator creates categories and their fields. Fields cannot be renamed or removed once they hold values, only archived, so that old records keep their meaning. Plan them with [Plan your vault](/vault/set-up#7-books).

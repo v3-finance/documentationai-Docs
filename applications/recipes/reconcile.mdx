@@ -1,0 +1,73 @@
+---
+title: "Reconcile"
+description: "Compare the deposits in V3 Custody with your orders once a day and find what is missing on either side."
+keywords: [reconciliation, accounting, audit, matching, daily check]
+---
+
+Events can be missed: a handler that was down for a day, a bug that dropped some. A daily reconciliation finds what went wrong before your customers do.
+
+## What to compare
+
+For every deposit to the addresses of the application in a period, your system should have a matching order. And for every order paid in that period, V3 Custody should have deposits. Match by the id of the deposit: `operationId` in `operation.find` and `depositId` in the `deposit.credited` event are the same id.
+
+## Read all deposits of a day
+
+`operation.find` returns up to 50 operations, newest first. When there are more, `truncated` is `true`: split the period in two and read each half.
+
+```typescript
+import { ApplicationClient, type OperationFindOutput } from '@v3finance/applications-sdk'
+
+const app = new ApplicationClient({ apiKey: process.env.V3_API_KEY! })
+type Operation = OperationFindOutput['items'][number]
+
+export async function depositsBetween(since: Date, until: Date): Promise<Operation[]> {
+  const page = await app.operation.find({ direction: 'in', since: since.toISOString(), until: until.toISOString() })
+  if (!page.truncated) return page.items
+  const middle = new Date((since.getTime() + until.getTime()) / 2)
+  if (middle.getTime() === since.getTime()) throw new Error('Too many operations in one millisecond')
+  const both = [...(await depositsBetween(since, middle)), ...(await depositsBetween(middle, until))]
+  return [...new Map(both.map((op) => [op.operationId, op])).values()] // the border may come twice
+}
+```
+
+Take the day with a margin, for example from midnight to midnight plus an hour. A deposit near the border then appears in two days, and matching by id counts it once.
+
+## Compare
+
+```typescript
+import type { OperationFindOutput } from '@v3finance/applications-sdk'
+
+type Operation = OperationFindOutput['items'][number]
+interface Credited { depositId: string; amountDecimal: string }
+
+// Exact decimal strings in the smallest units: never compare amounts as numbers.
+function units(decimal: string, digits = 18): bigint {
+  const [whole = '0', fraction = ''] = decimal.split('.')
+  return BigInt(whole + fraction.padEnd(digits, '0').slice(0, digits))
+}
+
+export function compare(theirs: Operation[], ours: Credited[]) {
+  const credited = new Map(ours.map((row) => [row.depositId, row]))
+  const missing = theirs.filter((op) => !credited.has(op.operationId))
+  const differ = theirs.filter((op) => {
+    const row = credited.get(op.operationId)
+    return row !== undefined && units(row.amountDecimal) !== units(op.amountDecimal)
+  })
+  const unknown = ours.filter((row) => !theirs.some((op) => op.operationId === row.depositId))
+  return { missing, differ, unknown }
+}
+```
+
+| Result | What it means | What to do |
+|---|---|---|
+| `missing` | A deposit you did not credit | Credit it now: the handler missed the event |
+| `differ` | Amounts differ | A bug in your code. Look at what you saved |
+| `unknown` | You credited something that is not there | Check the period. If it is really not there, stop and look into it |
+
+## What the application can read
+
+`operation.find` sees the addresses of the application and the addresses an administrator [opened to it](/applications/manage/data-access). To reconcile deposits of people's addresses, ask for access to them.
+
+## Held deposits
+
+A deposit is in the list as soon as it is credited, with the status `credited`. Deposits held by the AML rules of the vault are among them, but the `deposit.credited` event comes only when they are released. So a fresh `missing` row may simply be under review: look at it again the next day before you act.

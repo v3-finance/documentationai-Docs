@@ -1,0 +1,37 @@
+---
+title: "Money: questions"
+description: "Common questions about balances, deposits, transfers, fees and estimates."
+---
+
+<ExpandableGroup>
+  <Expandable title="Why is “available” less than what is on the address?">
+    Part of the money is reserved for transfers waiting for signatures, or set aside for expected payments, or is under review after a deposit. See [Balances](/addresses/balances).
+  </Expandable>
+  <Expandable title="How long does a deposit take?">
+    It appears as soon as the network includes the transaction in a block, usually within a minute. If your vault holds risky deposits for review, it may stay under review until an AML officer decides.
+  </Expandable>
+  <Expandable title="Can a transfer be cancelled?">
+    While it is waiting for signatures, yes: withdraw it, or a signer rejects it. Once it is in the network, no. Nobody can take a transfer back from a blockchain.
+  </Expandable>
+  <Expandable title="I sent money to a wrong address. What now?">
+    Only the owner of that address can return it. If it is a known counterparty, contact them. If it is one of your own addresses on another network, write to [support](/help-center/contact).
+  </Expandable>
+  <Expandable title="Who pays the network fee?">
+    On Tron, V3 Custody. On Ethereum, the address you send from, in ETH. See [Network fees](/transfers/fees).
+  </Expandable>
+  <Expandable title="Why does the total have a “≈” sign?">
+    Different assets cannot be added up, so the total is an estimate at market rates. “≈” means that one of the assets has no rate and is left out of the estimate. The amounts of each asset are always exact.
+  </Expandable>
+  <Expandable title="Is there a limit on how much I can send?">
+    Only the limits your vault sets in its [policies](/control/limits). Ask your administrator what yours are.
+  </Expandable>
+  <Expandable title="Can I send USDT from Tron to an Ethereum address?">
+    No. A transfer stays in its network. USDT on Tron is sent to a Tron address.
+  </Expandable>
+  <Expandable title="Someone sent me a token I don't see.">
+    V3 Custody shows only the tokens your vault works with and recognizes them by contract. Unknown tokens are not shown, which protects you from fakes named like real ones.
+  </Expandable>
+  <Expandable title="Can I export the history?">
+    Reports and snapshots are built on the phone. Expected payments have their reports on the web and the Mac. See [Reports](/reports/overview).
+  </Expandable>
+</ExpandableGroup>

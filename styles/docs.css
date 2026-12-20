@@ -1,0 +1,15 @@
+/* Let table columns share the content width instead of scrolling sideways. */
+.mdx-container .table-container table {
+  width: 100% !important;
+}
+.mdx-container .table-container th,
+.mdx-container .table-container td {
+  max-width: none !important;
+}
+/* Wrap code only at spaces, never inside a word. */
+.mdx-container .table-container td code,
+.mdx-container .table-container th code {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+}

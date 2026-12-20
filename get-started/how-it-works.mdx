@@ -1,0 +1,86 @@
+---
+title: "How it works"
+description: "The parts of V3 Custody and how money passes through them: vault, address, policy, signature, ledger."
+keywords: [concepts, architecture, vault]
+---
+
+Ten minutes here will save you hours later: the rest of the documentation uses these few words.
+
+## The parts
+
+| Part | What it is |
+|---|---|
+| **Vault** | The boundary of everything: its people, addresses, rules, counterparties and books. Usually one per company or per set of books |
+| **Member** | A person in the vault. Has a name, a username and rights |
+| **Group** | A set of members with the same rights, such as operators or signers. Policies are given to groups |
+| **Address** | An account on a blockchain network where money is kept. Belongs to a person or to an application |
+| **Policy** | A rule that allows or forbids an action, sets limits and says whose signature is needed |
+| **Approval request** | An action that is waiting for signatures |
+| **Counterparty** | A person or company you deal with, and their addresses |
+| **Operation** | A transfer or a deposit, with everything known about it |
+| **Ledger** | The books. Every movement is written as a pair of entries, and balances are their sum |
+| **Application** | A participant of the vault that is not a person: a scenario or your own software acts through it |
+
+## The way of a transfer
+
+```mermaid
+flowchart LR
+  A["Prepare"] --> B["Checks"]
+  B -->|"not allowed"| X["Refused"]
+  B -->|"allowed"| D["Network"]
+  B -->|"needs signatures"| C["Signers"]
+  C -->|"all signed"| D
+  C -->|"one rejects"| Y["Money returns"]
+```
+
+<Steps>
+  <Step title="Someone prepares a transfer" icon="pencil" title-type="h3">
+    On the phone, or as a draft on a computer. They need access to the address they send from.
+  </Step>
+  <Step title="It is checked" icon="shield-check" title-type="h3">
+    Is there a policy that allows it? Is it within the limits? Is the recipient allowed? What is the risk of the recipient's address? You see the answer before you press the button.
+  </Step>
+  <Step title="The money is reserved" icon="lock" title-type="h3">
+    The amount stays on the address but can no longer be spent on something else.
+  </Step>
+  <Step title="People sign, if the rules ask for it" icon="pen-line" title-type="h3">
+    Signers get a notification. They see the amount, the recipient, the risk and the reason they are being asked. One rejection stops the transfer.
+  </Step>
+  <Step title="It goes to the network" icon="send" title-type="h3">
+    Only now is the transaction signed with the key of the address and sent to the blockchain.
+  </Step>
+  <Step title="It is on the books" icon="book-open" title-type="h3">
+    The ledger gets its entries, the operation appears in the history, and the counterparty is matched by address.
+  </Step>
+</Steps>
+
+If anything fails before the network has accepted the transfer, the reserved money becomes available again.
+
+## The way of a deposit
+
+Someone sends money to your address. As soon as the network has included the transaction in a block, the deposit appears in the history, the balance grows, and you get a notification. After that the risk of the sender is checked. If your vault has a rule for it, a risky deposit is [held until an AML officer decides](/aml/deposits).
+
+## Two questions, two answers
+
+People often mix these up, so it is worth knowing the difference:
+
+- **Can you reach this object?** *Access* answers: your own addresses, those shared with you, folders. See [Share access](/addresses/sharing).
+- **May you do this action?** A *policy* answers: what you may do, how much and with whose signature. See [Policies](/control/policies).
+
+You need both. Access to an address without a policy for transfers lets you look but not send. A policy without access to the address gives you nothing to send from.
+
+## Who holds the keys
+
+The keys of your addresses are kept by a separate signing service. Neither the apps nor the people, the API or applications ever see them, and there is no seed phrase to copy, lose or leak. The signing service is asked to sign only after a transfer has passed every check.
+
+## Where you work
+
+| | Phone | Web and Mac |
+|---|---|---|
+| Look at balances, history and reports | Yes | Yes |
+| Create addresses, counterparties and payments | Yes | Yes |
+| Prepare a transfer | Yes | Yes, as a draft |
+| **Send money** | **Yes** | No |
+| **Sign and reject** | **Yes** | No |
+
+More in [Which app to use](/apps/overview).

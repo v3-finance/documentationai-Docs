@@ -1,0 +1,45 @@
+---
+title: "AML rules"
+description: "Vault-wide rules that forbid risky transfers, call in an AML officer, hold risky deposits and keep a stop list."
+keywords: [compliance rules, stop list, blocklist, sanctions screening]
+---
+
+**AML rules** apply to the whole vault, whoever acts. They sit on top of [policies](/control/policies) and can only add protection: forbid what a policy allows, or ask an AML officer to sign. They never allow what a policy forbids.
+
+AML officers keep the rules in **Settings → AML** on the web and on the Mac.
+
+## What a rule applies to
+
+| What | What a rule can do |
+|---|---|
+| **Transfers** | Forbid, or ask an AML officer to sign |
+| **Deposits** | [Hold the money](/aml/deposits) until an officer decides |
+| **Changes of the counterparty directory** | Check a new address before it can become a recipient |
+
+## Conditions
+
+- **The risk level**: for example high and critical.
+- **Risk categories**: sanctions lists, fraud, mixers, darknet and others, as the provider names them.
+- **The stop list**: addresses your officers have marked.
+- **Where the money came from**: the risk of the sources of the money on the address you send from, followed back through your own addresses.
+- **Amount, asset, inside or outside the vault.**
+
+## When risk is unknown
+
+If the provider did not answer, a rule never lets the money pass silently and never forbids it blindly: it asks an AML officer to look.
+
+## The stop list
+
+Addresses you never want to deal with. Add one with a reason in **Settings → AML → Stop List**; removed addresses stay in the history of the list.
+
+## Try a rule before switching it on
+
+**Try the Rule on an Example** shows what the rule would decide for an address and an amount.
+
+## Changes that weaken protection
+
+A change that makes the rules weaker, such as switching a rule off or raising a threshold, made on the web or on the Mac becomes a draft. It takes effect only when the officer confirms it on the phone, within 24 hours. A change that makes the rules stronger takes effect at once.
+
+## History
+
+Every version of a rule is kept: what changed, when and by whom.

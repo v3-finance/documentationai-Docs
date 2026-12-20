@@ -1,5 +1,12 @@
 {
   "name": "V3 Custody",
+  "favicon": "https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797797455879-l717fdbczdr-favicon.png",
+  "customCss": [
+    {
+      "src": "styles/docs.css"
+    }
+  ],
+  "initialRoute": "introduction",
   "colors": {
     "light": {
       "brand": "#04449c"
@@ -15,176 +22,345 @@
         "icon": "book",
         "groups": [
           {
-            "group": "Getting Started",
+            "group": "Get started",
             "icon": "rocket",
             "pages": [
               {
-                "title": "Introduction",
+                "title": "What is V3 Custody",
                 "path": "introduction",
                 "icon": "home"
               },
               {
-                "title": "Quickstart",
-                "path": "quickstart",
+                "title": "How it works",
+                "path": "get-started/how-it-works",
+                "icon": "workflow"
+              },
+              {
+                "title": "Your first day",
+                "path": "get-started/quickstart",
                 "icon": "zap"
               },
               {
-                "title": "Authentication",
-                "path": "authentication",
-                "icon": "lock"
+                "title": "Sign in",
+                "path": "get-started/sign-in",
+                "icon": "log-in"
+              },
+              {
+                "title": "Demo data",
+                "path": "get-started/demo",
+                "icon": "flask-conical"
+              },
+              {
+                "title": "Glossary",
+                "path": "get-started/glossary",
+                "icon": "book-a"
               }
             ]
           },
           {
-            "group": "Core Concepts",
-            "icon": "layers",
+            "group": "Vault and team",
+            "icon": "building-2",
             "pages": [
               {
-                "title": "Overview",
-                "path": "concepts/overview",
-                "icon": "compass"
+                "title": "Vaults",
+                "path": "vault/overview",
+                "icon": "vault"
               },
               {
-                "title": "Vaults and derivation",
-                "path": "concepts/vaults",
-                "icon": "folder-tree"
+                "title": "Plan your vault",
+                "path": "vault/set-up",
+                "icon": "clipboard-list"
               },
               {
-                "title": "Addresses, folders, and access",
-                "path": "concepts/addresses",
+                "title": "Members and roles",
+                "path": "vault/members",
+                "icon": "users"
+              },
+              {
+                "title": "Groups",
+                "path": "vault/groups",
+                "icon": "users-round"
+              }
+            ]
+          },
+          {
+            "group": "Addresses",
+            "icon": "wallet",
+            "pages": [
+              {
+                "title": "Addresses",
+                "path": "addresses/overview",
                 "icon": "wallet"
               },
               {
-                "title": "Ledger (double-entry)",
-                "path": "concepts/ledger",
+                "title": "Balances",
+                "path": "addresses/balances",
                 "icon": "scale"
               },
               {
-                "title": "Policy Engine",
-                "path": "concepts/policy-engine",
-                "icon": "shield-check"
+                "title": "Create an address",
+                "path": "addresses/create",
+                "icon": "plus"
               },
               {
-                "title": "Approvals",
-                "path": "concepts/approvals",
-                "icon": "check-check"
-              },
-              {
-                "title": "Counterparties and context",
-                "path": "concepts/counterparties",
-                "icon": "handshake"
-              },
-              {
-                "title": "Gas Station",
-                "path": "concepts/gas-station",
-                "icon": "fuel"
-              }
-            ]
-          },
-          {
-            "group": "Guides",
-            "icon": "list-checks",
-            "pages": [
-              {
-                "title": "Overview",
-                "path": "guides/overview",
-                "icon": "compass"
-              },
-              {
-                "title": "Create a Vault",
-                "path": "guides/create-vault",
-                "icon": "folder-plus"
-              },
-              {
-                "title": "Generate addresses",
-                "path": "guides/generate-addresses",
-                "icon": "copy-plus"
-              },
-              {
-                "title": "Send a transfer",
-                "path": "guides/send-transfer",
-                "icon": "send"
-              },
-              {
-                "title": "Evaluate a transfer",
-                "path": "guides/evaluate-transfer",
-                "icon": "search-check"
-              },
-              {
-                "title": "Handle a deposit",
-                "path": "guides/handle-deposit",
+                "title": "Receive money",
+                "path": "addresses/receive",
                 "icon": "arrow-down-to-line"
               },
               {
-                "title": "Invite your team",
-                "path": "guides/invite-team",
-                "icon": "user-plus"
+                "title": "Folders",
+                "path": "addresses/folders",
+                "icon": "folder"
               },
               {
-                "title": "Share and revoke access",
-                "path": "guides/share-access",
+                "title": "Share access",
+                "path": "addresses/sharing",
                 "icon": "share-2"
               },
               {
-                "title": "Reports and snapshots",
-                "path": "guides/reports-snapshots",
-                "icon": "chart-column"
+                "title": "Networks and assets",
+                "path": "addresses/assets",
+                "icon": "coins"
               }
             ]
           },
           {
-            "group": "Platform",
-            "icon": "plug",
+            "group": "Transfers",
+            "icon": "send",
             "pages": [
               {
-                "title": "Overview",
-                "path": "platform/overview",
-                "icon": "compass"
+                "title": "Send a transfer",
+                "path": "transfers/send",
+                "icon": "send"
               },
               {
-                "title": "Environments and base URLs",
-                "path": "platform/environments",
-                "icon": "server"
+                "title": "Drafts",
+                "path": "transfers/drafts",
+                "icon": "file-pen"
               },
               {
-                "title": "Authentication in depth",
-                "path": "platform/authentication",
-                "icon": "key-round"
+                "title": "Network fees",
+                "path": "transfers/fees",
+                "icon": "fuel"
               },
               {
-                "title": "Amounts and precision",
-                "path": "platform/amounts-precision",
-                "icon": "calculator"
+                "title": "Statuses",
+                "path": "transfers/statuses",
+                "icon": "activity"
               },
               {
-                "title": "Pagination and filters",
-                "path": "platform/pagination-filtering",
-                "icon": "chevrons-right"
+                "title": "Why a transfer did not go",
+                "path": "transfers/failures",
+                "icon": "circle-alert"
+              }
+            ]
+          },
+          {
+            "group": "Policies and approvals",
+            "icon": "shield-check",
+            "pages": [
+              {
+                "title": "Policies",
+                "path": "control/policies",
+                "icon": "shield-check"
               },
               {
-                "title": "Idempotency",
-                "path": "platform/idempotency",
-                "icon": "repeat"
+                "title": "Limits",
+                "path": "control/limits",
+                "icon": "gauge"
               },
               {
-                "title": "Error model",
-                "path": "platform/errors",
-                "icon": "alert-circle"
+                "title": "Allowed recipients",
+                "path": "control/recipients",
+                "icon": "list-checks"
               },
               {
-                "title": "Webhooks",
-                "path": "platform/webhooks",
-                "icon": "webhook"
+                "title": "Approvals",
+                "path": "control/approvals",
+                "icon": "pen-line"
+              }
+            ]
+          },
+          {
+            "group": "Risk checks (AML)",
+            "icon": "scan-search",
+            "pages": [
+              {
+                "title": "Risk checks",
+                "path": "aml/overview",
+                "icon": "scan-search"
               },
               {
-                "title": "Access model",
-                "path": "platform/access-model",
-                "icon": "shield"
+                "title": "AML rules",
+                "path": "aml/rules",
+                "icon": "list-filter"
               },
               {
-                "title": "Assets and networks",
-                "path": "platform/assets-networks",
-                "icon": "coins"
+                "title": "Held deposits",
+                "path": "aml/deposits",
+                "icon": "hand"
+              },
+              {
+                "title": "For AML officers",
+                "path": "aml/officer",
+                "icon": "badge-check"
+              }
+            ]
+          },
+          {
+            "group": "Counterparties",
+            "icon": "contact",
+            "pages": [
+              {
+                "title": "Counterparties",
+                "path": "counterparties/overview",
+                "icon": "contact"
+              }
+            ]
+          },
+          {
+            "group": "History and books",
+            "icon": "book-open",
+            "pages": [
+              {
+                "title": "History",
+                "path": "history/overview",
+                "icon": "history"
+              },
+              {
+                "title": "The card of an operation",
+                "path": "history/operation",
+                "icon": "file-text"
+              },
+              {
+                "title": "Categories",
+                "path": "history/categories",
+                "icon": "tags"
+              },
+              {
+                "title": "Operations Journal",
+                "path": "history/journal",
+                "icon": "table"
+              },
+              {
+                "title": "Ledger",
+                "path": "history/ledger",
+                "icon": "book-open"
+              }
+            ]
+          },
+          {
+            "group": "Expected payments",
+            "icon": "calendar",
+            "pages": [
+              {
+                "title": "Expected payments",
+                "path": "payments/overview",
+                "icon": "calendar"
+              },
+              {
+                "title": "Create and settle",
+                "path": "payments/manage",
+                "icon": "calendar-check"
+              },
+              {
+                "title": "Deals",
+                "path": "payments/deals",
+                "icon": "briefcase"
+              },
+              {
+                "title": "Payment reports",
+                "path": "payments/reports",
+                "icon": "chart-line"
+              }
+            ]
+          },
+          {
+            "group": "Payment requests",
+            "icon": "inbox",
+            "pages": [
+              {
+                "title": "Payment requests",
+                "path": "payment-requests/overview",
+                "icon": "inbox"
+              },
+              {
+                "title": "Set up accepting",
+                "path": "payment-requests/set-up",
+                "icon": "settings"
+              },
+              {
+                "title": "Decide on a request",
+                "path": "payment-requests/decide",
+                "icon": "gavel"
+              },
+              {
+                "title": "For senders",
+                "path": "payment-requests/for-senders",
+                "icon": "send"
+              },
+              {
+                "title": "Groups and Excel",
+                "path": "payment-requests/groups",
+                "icon": "table"
+              }
+            ]
+          },
+          {
+            "group": "Reports",
+            "icon": "chart-column",
+            "pages": [
+              {
+                "title": "Reports",
+                "path": "reports/overview",
+                "icon": "chart-column"
+              },
+              {
+                "title": "Kinds of reports",
+                "path": "reports/types",
+                "icon": "list"
+              }
+            ]
+          },
+          {
+            "group": "Apps",
+            "icon": "monitor-smartphone",
+            "pages": [
+              {
+                "title": "Which app to use",
+                "path": "apps/overview",
+                "icon": "monitor-smartphone"
+              },
+              {
+                "title": "Phone app",
+                "path": "apps/phone",
+                "icon": "smartphone"
+              },
+              {
+                "title": "Web version",
+                "path": "apps/web",
+                "icon": "globe"
+              },
+              {
+                "title": "Mac app",
+                "path": "apps/mac",
+                "icon": "laptop"
+              }
+            ]
+          },
+          {
+            "group": "Security",
+            "icon": "lock",
+            "pages": [
+              {
+                "title": "Security",
+                "path": "security/overview",
+                "icon": "lock"
+              },
+              {
+                "title": "Devices and sessions",
+                "path": "security/sessions",
+                "icon": "monitor-check"
               }
             ]
           }
@@ -294,6 +470,52 @@
                 "title": "Counterparties",
                 "path": "applications/counterparties",
                 "icon": "handshake"
+              }
+            ]
+          },
+          {
+            "group": "Recipes",
+            "icon": "chef-hat",
+            "pages": [
+              {
+                "title": "All recipes",
+                "path": "applications/recipes/overview",
+                "icon": "layout-grid"
+              },
+              {
+                "title": "Collect money on one address",
+                "path": "applications/recipes/sweep",
+                "icon": "merge"
+              },
+              {
+                "title": "Pay out a list",
+                "path": "applications/recipes/payouts",
+                "icon": "list-ordered"
+              },
+              {
+                "title": "Refund",
+                "path": "applications/recipes/refunds",
+                "icon": "undo-2"
+              },
+              {
+                "title": "Reconcile",
+                "path": "applications/recipes/reconcile",
+                "icon": "scale"
+              },
+              {
+                "title": "Alert a chat",
+                "path": "applications/recipes/chat-alerts",
+                "icon": "message-square"
+              },
+              {
+                "title": "Webhooks without the SDK",
+                "path": "applications/recipes/webhooks-without-sdk",
+                "icon": "shield-check"
+              },
+              {
+                "title": "Test your integration",
+                "path": "applications/recipes/testing",
+                "icon": "flask-conical"
               }
             ]
           },
@@ -464,20 +686,8 @@
         ]
       },
       {
-        "tab": "API Reference",
-        "icon": "code",
-        "groups": [
-          {
-            "group": "Endpoints",
-            "icon": "terminal",
-            "pages": [],
-            "openapi": "api-reference/api.yaml"
-          }
-        ]
-      },
-      {
         "tab": "Help Center",
-        "icon": "help-circle",
+        "icon": "life-buoy",
         "pages": [
           {
             "title": "Help Center",
@@ -485,40 +695,63 @@
             "icon": "home"
           },
           {
-            "group": "FAQs",
-            "icon": "help-circle",
+            "group": "Questions",
+            "icon": "circle-help",
             "expandable": false,
             "pages": [
               {
-                "title": "How to Access Wallet",
-                "path": "help-center/faq/how-to-access-wallet",
-                "icon": "help-circle"
+                "title": "Getting started",
+                "path": "help-center/faq/getting-started",
+                "icon": "rocket"
+              },
+              {
+                "title": "Money",
+                "path": "help-center/faq/money",
+                "icon": "wallet"
+              },
+              {
+                "title": "Team and rules",
+                "path": "help-center/faq/team-and-rules",
+                "icon": "users"
               }
             ]
           },
           {
             "group": "Troubleshooting",
-            "icon": "alert-triangle",
+            "icon": "wrench",
             "expandable": false,
             "pages": [
               {
-                "title": "Cannot Sign Transaction",
-                "path": "help-center/troubleshooting/cannot-sign-transaction",
-                "icon": "alert-circle"
+                "title": "I cannot sign in",
+                "path": "help-center/troubleshooting/cannot-sign-in",
+                "icon": "log-in"
+              },
+              {
+                "title": "A transfer did not go",
+                "path": "help-center/troubleshooting/transfer-not-sent",
+                "icon": "send"
+              },
+              {
+                "title": "Money has not arrived",
+                "path": "help-center/troubleshooting/deposit-missing",
+                "icon": "arrow-down-to-line"
+              },
+              {
+                "title": "I cannot sign",
+                "path": "help-center/troubleshooting/cannot-sign",
+                "icon": "pen-line"
+              },
+              {
+                "title": "I cannot see something",
+                "path": "help-center/troubleshooting/cannot-see",
+                "icon": "eye-off"
               }
             ]
           },
           {
-            "group": "Guides",
-            "icon": "book-open",
-            "expandable": false,
-            "pages": [
-              {
-                "title": "Add New Custody Account",
-                "path": "help-center/guides/add-new-custody-account",
-                "icon": "book-open"
-              }
-            ]
+            "title": "Contact support",
+            "path": "help-center/contact",
+            "icon": "mail"
           }
         ]
       },
@@ -527,12 +760,271 @@
         "icon": "clock",
         "pages": [
           {
-            "title": "Release History",
+            "title": "Changelog",
             "path": "changelog",
             "icon": "history"
           }
         ]
       }
     ]
+  },
+  "footer": {
+    "links": [
+      {
+        "header": "Product",
+        "items": [
+          {
+            "label": "What is V3 Custody",
+            "href": "introduction"
+          },
+          {
+            "label": "Your first day",
+            "href": "get-started/quickstart"
+          },
+          {
+            "label": "Security",
+            "href": "security/overview"
+          }
+        ]
+      },
+      {
+        "header": "Developers",
+        "items": [
+          {
+            "label": "Applications",
+            "href": "applications/overview"
+          },
+          {
+            "label": "API quickstart",
+            "href": "applications/quickstart"
+          },
+          {
+            "label": "SDK on npm",
+            "href": "https://www.npmjs.com/package/@v3finance/applications-sdk"
+          }
+        ]
+      },
+      {
+        "header": "Help",
+        "items": [
+          {
+            "label": "Help Center",
+            "href": "help-center"
+          },
+          {
+            "label": "Support",
+            "href": "https://support.v3.finance"
+          },
+          {
+            "label": "Changelog",
+            "href": "changelog"
+          }
+        ]
+      }
+    ],
+    "copyright": "© 2026 V3 Finance"
+  },
+  "related-pages": {
+    "enabled": true,
+    "mode": "automatic",
+    "limit": 4
+  },
+  "redirects": [
+    {
+      "source": "/quickstart",
+      "destination": "/get-started/quickstart",
+      "statusCode": 301
+    },
+    {
+      "source": "/authentication",
+      "destination": "/get-started/sign-in",
+      "statusCode": 301
+    },
+    {
+      "source": "/concepts/overview",
+      "destination": "/get-started/how-it-works",
+      "statusCode": 301
+    },
+    {
+      "source": "/concepts/vaults",
+      "destination": "/vault/overview",
+      "statusCode": 301
+    },
+    {
+      "source": "/concepts/addresses",
+      "destination": "/addresses/overview",
+      "statusCode": 301
+    },
+    {
+      "source": "/concepts/ledger",
+      "destination": "/history/ledger",
+      "statusCode": 301
+    },
+    {
+      "source": "/concepts/policy-engine",
+      "destination": "/control/policies",
+      "statusCode": 301
+    },
+    {
+      "source": "/concepts/approvals",
+      "destination": "/control/approvals",
+      "statusCode": 301
+    },
+    {
+      "source": "/concepts/counterparties",
+      "destination": "/counterparties/overview",
+      "statusCode": 301
+    },
+    {
+      "source": "/concepts/gas-station",
+      "destination": "/transfers/fees",
+      "statusCode": 301
+    },
+    {
+      "source": "/guides/overview",
+      "destination": "/get-started/quickstart",
+      "statusCode": 301
+    },
+    {
+      "source": "/guides/create-vault",
+      "destination": "/vault/set-up",
+      "statusCode": 301
+    },
+    {
+      "source": "/guides/generate-addresses",
+      "destination": "/addresses/create",
+      "statusCode": 301
+    },
+    {
+      "source": "/guides/send-transfer",
+      "destination": "/transfers/send",
+      "statusCode": 301
+    },
+    {
+      "source": "/guides/evaluate-transfer",
+      "destination": "/control/policies",
+      "statusCode": 301
+    },
+    {
+      "source": "/guides/handle-deposit",
+      "destination": "/addresses/receive",
+      "statusCode": 301
+    },
+    {
+      "source": "/guides/invite-team",
+      "destination": "/vault/members",
+      "statusCode": 301
+    },
+    {
+      "source": "/guides/share-access",
+      "destination": "/addresses/sharing",
+      "statusCode": 301
+    },
+    {
+      "source": "/guides/reports-snapshots",
+      "destination": "/reports/overview",
+      "statusCode": 301
+    },
+    {
+      "source": "/guides/configure-policies",
+      "destination": "/control/policies",
+      "statusCode": 301
+    },
+    {
+      "source": "/guides/fund-gas-station",
+      "destination": "/transfers/fees",
+      "statusCode": 301
+    },
+    {
+      "source": "/platform/overview",
+      "destination": "/applications/overview",
+      "statusCode": 301
+    },
+    {
+      "source": "/platform/environments",
+      "destination": "/applications/http-api",
+      "statusCode": 301
+    },
+    {
+      "source": "/platform/authentication",
+      "destination": "/applications/keys",
+      "statusCode": 301
+    },
+    {
+      "source": "/platform/amounts-precision",
+      "destination": "/applications/amounts-and-limits",
+      "statusCode": 301
+    },
+    {
+      "source": "/platform/pagination-filtering",
+      "destination": "/applications/reference/requests",
+      "statusCode": 301
+    },
+    {
+      "source": "/platform/idempotency",
+      "destination": "/applications/idempotency",
+      "statusCode": 301
+    },
+    {
+      "source": "/platform/errors",
+      "destination": "/applications/errors",
+      "statusCode": 301
+    },
+    {
+      "source": "/platform/webhooks",
+      "destination": "/applications/receive-events",
+      "statusCode": 301
+    },
+    {
+      "source": "/platform/access-model",
+      "destination": "/applications/manage/rights-and-policies",
+      "statusCode": 301
+    },
+    {
+      "source": "/platform/assets-networks",
+      "destination": "/addresses/assets",
+      "statusCode": 301
+    },
+    {
+      "source": "/help-center/faq/how-to-access-wallet",
+      "destination": "/get-started/sign-in",
+      "statusCode": 301
+    },
+    {
+      "source": "/help-center/guides/add-new-custody-account",
+      "destination": "/addresses/create",
+      "statusCode": 301
+    },
+    {
+      "source": "/help-center/troubleshooting/cannot-sign-transaction",
+      "destination": "/help-center/troubleshooting/cannot-sign",
+      "statusCode": 301
+    },
+    {
+      "source": "/api-reference",
+      "destination": "/applications/reference/actions",
+      "statusCode": 301
+    },
+    {
+      "source": "/api-reference/:slug*",
+      "destination": "/applications/reference/actions",
+      "statusCode": 301
+    }
+  ],
+  "seo": {
+    "siteUrl": "https://docs.v3.finance",
+    "siteName": "V3 Custody",
+    "defaultDescription": "Run your company's digital money as a team: addresses, rules, signatures and books in one place. Product guides, the Application API and the TypeScript SDK.",
+    "defaultImage": "https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797797452886-v0g10numu2-og.png",
+    "llms-txt:enabled": true,
+    "llms-full-txt:enabled": true
+  },
+  "ai": {
+    "ai-assistant:starter-questions": [
+      "How do I send a transfer?",
+      "Why is part of my balance reserved?",
+      "How do I accept payments through the API?"
+    ],
+    "ai-assistant:placeholder": "Ask about V3 Custody"
   }
 }

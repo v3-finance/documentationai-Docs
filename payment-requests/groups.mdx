@@ -1,0 +1,61 @@
+---
+title: "Payment request groups and Excel"
+description: "Send from 2 to 100 payment requests with one link, by hand or from an Excel file."
+keywords: [xlsx, import, bulk, mass payout, payroll]
+---
+
+A group is several payment requests sent together. It has one link, and the organization decides on it in one go. Groups are available to people [invited by the organization](/payment-requests/for-senders#with-an-invitation).
+
+## Create a group by hand
+
+Sign in, find the organization and press **Create a Payment Request Group**. Give the group a name if you like and fill in the rows: **Add Row** adds one. Every row has the same fields as a single payment request: what for, amount, asset and network, recipient address, preferred date and comment.
+
+Press **Send Group** and pass the link on to the employee.
+
+## Create a group from Excel
+
+<Steps>
+  <Step title="Download the template" icon="download" title-type="h3">
+    Press **Download Template**. The file is made for this organization: its **Help** sheet lists the assets and networks the organization accepts.
+  </Step>
+  <Step title="Fill in the rows" icon="table" title-type="h3">
+    One row is one payment request. Keep the order of the columns.
+  </Step>
+  <Step title="Import the file" icon="upload" title-type="h3">
+    Press **Import from Excel**. The rows replace what was in the form. Those with a mistake are marked, and you can correct them right on the page.
+  </Step>
+  <Step title="Check the totals and send" icon="send" title-type="h3">
+    Above the rows you see the total for each asset. Compare it with your own file, then press **Send Group**.
+  </Step>
+</Steps>
+
+### Columns
+
+| Column | Required | Example |
+|---|---|---|
+| What for | yes | Invoice 1042 |
+| Amount | yes | 1500.50 |
+| Asset | yes | USDT |
+| Network | if the asset is accepted on several networks | Tron |
+| Recipient address | yes | `TXYZ…` |
+| Preferred date | no | 31.12.2026, 2026-12-31 or an Excel date |
+| Comment | no | For November |
+
+### Limits
+
+| | |
+|---|---|
+| File format | `.xlsx` |
+| File size | up to 1 MB |
+| Rows | from 2 to 100 |
+| What is read | the first sheet, the first seven columns |
+
+<Callout kind="info">
+  Formulas are not recalculated: the value saved in the file is used. If an amount comes from a formula, open the file in Excel and save it before importing.
+</Callout>
+
+## How a group is decided
+
+The organization accepts or rejects the group as a whole, and it may leave individual rows out. Each accepted row becomes a payment of its own, so the money can come in several transfers on different days. On the page of the group you see how many payments have been sent: **Payments sent: 3 of 12**.
+
+If two rows have the same asset, address and amount, the page warns you. It is only a warning: two equal payments are sometimes right.

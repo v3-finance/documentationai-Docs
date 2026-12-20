@@ -1,0 +1,52 @@
+---
+title: "Payment requests"
+description: "Let people outside your organization ask you to pay through a simple form, and turn their request into a payment in one step."
+keywords: [invoice, vendor payments, contractor payouts, intake form, accounts payable]
+---
+
+Contractors, suppliers and partners often need to tell you what to pay and where. Instead of an e-mail with an address you have to copy by hand, they fill in a form at `payments.v3.finance`. You open their request, check it and create a payment from it in one step.
+
+```mermaid
+flowchart LR
+  A["The sender fills in the form"] --> B["Gets a link"]
+  B -->|"passes it on"| C["An employee opens it"]
+  C -->|"Create Payment"| D["Expected payment"]
+  C -->|"Reject"| E["Rejected"]
+  D -->|"you pay"| F["Payment sent"]
+```
+
+## Why this way
+
+- **No typing of addresses.** The address comes from the sender, the network is checked by the form, and nobody copies it from an e-mail.
+- **Nothing reaches your vault uninvited.** A payment request is not visible in V3 Custody until someone with its link opens it. Spam bothers nobody.
+- **The sender knows where things stand.** They see the decision and every transfer with its hash, and get e-mails.
+- **Paying is the usual transfer.** A payment created from a request follows your policies, limits and signatures.
+
+## Two ways to receive them
+
+| | Request link | Invitation |
+|---|---|---|
+| Who can send | Anyone with the link | Only the invited person, after signing in |
+| Account of the sender | No | Yes, with a history of all their requests |
+| Groups and Excel | No | Yes, up to 100 rows |
+| Status on the page | No: only in e-mails | Yes |
+| Suits | Occasional payees | Regular contractors and suppliers |
+
+Both are set up in [Accepting payments](/payment-requests/set-up).
+
+## What the parts are
+
+<Columns cols="2">
+  <Card title="Set up accepting" href="/payment-requests/set-up" icon="settings">
+    Request links and invitations, for administrators.
+  </Card>
+  <Card title="Decide on a request" href="/payment-requests/decide" icon="gavel">
+    Open it, correct it, create a payment or reject it.
+  </Card>
+  <Card title="Send a payment request" href="/payment-requests/for-senders" icon="send">
+    The guide for people outside. Share it with them.
+  </Card>
+  <Card title="Groups and Excel" href="/payment-requests/groups" icon="table">
+    Up to 100 payment requests with one link.
+  </Card>
+</Columns>

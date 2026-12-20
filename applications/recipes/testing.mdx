@@ -1,0 +1,196 @@
+---
+title: "Test your integration"
+description: "Unit-test the webhook handler and every answer of a transfer without a network, try the API with a test key, then move the first real money."
+keywords: [unit tests, vitest, jest, mock, sandbox, test key, staging]
+---
+
+Testing goes in three steps, from the cheapest to the real thing. Every example on this page runs as it is with [Vitest](https://vitest.dev); with Jest only the import line changes.
+
+## 1. Unit tests: no network, no key
+
+### The webhook handler
+
+Keep the handler a function of a request and a store, then a test can deliver signed events to it. `signWebhook` signs them exactly as V3 does.
+
+```typescript
+import { verifyWebhook, WebhookError, type ApplicationEvent } from '@v3finance/applications-sdk'
+
+// Your storage. In production it is a table with a unique `eventId`.
+export interface Store {
+  remember(eventId: string): Promise<boolean> // false: this event has already been handled
+  creditOrder(addressId: string, amountDecimal: string): Promise<void>
+}
+
+export function createHandler(store: Store, secret: string) {
+  return async function handle(request: Request): Promise<Response> {
+    let event: ApplicationEvent
+    try {
+      event = await verifyWebhook({ headers: request.headers, body: await request.text(), secret })
+    } catch (error) {
+      if (error instanceof WebhookError) return new Response(null, { status: 400 })
+      throw error
+    }
+    if (!(await store.remember(event.id))) return new Response(null, { status: 204 }) // a repeat
+    if (event.kind === 'deposit.credited') await store.creditOrder(event.payload.addressId, event.payload.amountDecimal)
+    return new Response(null, { status: 204 }) // any other kind: accepted and ignored
+  }
+}
+```
+
+```typescript
+import { describe, expect, it } from 'vitest'
+import { signWebhook, type ApplicationEvent } from '@v3finance/applications-sdk'
+import { createHandler, type Store } from './handler'
+
+const secret = 'whsec_' + Buffer.from('a secret for tests only, 32 byte').toString('base64')
+
+const deposit: ApplicationEvent = {
+  id: 'deposit.credited:dep_test_1',
+  kind: 'deposit.credited',
+  occurredAt: '2026-12-20T10:00:00.000Z',
+  callId: null,
+  payload: {
+    depositId: 'dep_test_1',
+    addressId: 'adr_order_1001',
+    address: 'TPR5k5zoaaUJhzoEWz6bd6aRtFCHDMnMx4',
+    network: 'tron',
+    asset: 'usdt',
+    amountDecimal: '12.5',
+    usdValue: '12.50',
+    txHash: '7c1e0a5d',
+    fromAddress: null,
+  },
+}
+
+function memoryStore() {
+  const seen = new Set<string>()
+  const credited: Array<[string, string]> = []
+  const store: Store = {
+    remember: async (id) => !seen.has(id) && Boolean(seen.add(id)),
+    creditOrder: async (addressId, amount) => void credited.push([addressId, amount]),
+  }
+  return { store, credited }
+}
+
+async function deliver(handle: (r: Request) => Promise<Response>, event: ApplicationEvent, key = secret) {
+  const { headers, body } = await signWebhook({ event, secret: key })
+  return handle(new Request('http://localhost/v3-events', { method: 'POST', headers, body }))
+}
+
+describe('the webhook handler', () => {
+  it('credits a deposit once, however often it comes', async () => {
+    const { store, credited } = memoryStore()
+    const handle = createHandler(store, secret)
+    expect((await deliver(handle, deposit)).status).toBe(204)
+    expect((await deliver(handle, deposit)).status).toBe(204)
+    expect(credited).toEqual([['adr_order_1001', '12.5']])
+  })
+
+  it('refuses a forged request', async () => {
+    const { store, credited } = memoryStore()
+    const forged = 'whsec_' + Buffer.from('not our secret, not our secret!!').toString('base64')
+    expect((await deliver(createHandler(store, secret), deposit, forged)).status).toBe(400)
+    expect(credited).toEqual([])
+  })
+
+  it('accepts a kind it does not know', async () => {
+    const { store } = memoryStore()
+    const unknown = { ...deposit, id: 'something.new:1', kind: 'something.new' } as unknown as ApplicationEvent
+    expect((await deliver(createHandler(store, secret), unknown)).status).toBe(204)
+  })
+})
+```
+
+### Every answer of a transfer
+
+The client takes your own `fetch`. Give it the answer you want to see and check what your code does with it. `maxRetries: 0` makes an unclear answer come back at once.
+
+```typescript
+import { ApiError, ApplicationClient, OutcomeUnknownError } from '@v3finance/applications-sdk'
+
+export async function pay(app: ApplicationClient, key: string): Promise<string> {
+  try {
+    const result = await app.transfer.create(
+      { fromAddressId: 'adr_payouts', toAddress: 'TPR5k5zoaaUJhzoEWz6bd6aRtFCHDMnMx4', asset: 'usdt', amountDecimal: '87.5' },
+      { idempotencyKey: key },
+    )
+    return result.state === 'done' ? 'sent' : 'waiting'
+  } catch (error) {
+    if (error instanceof OutcomeUnknownError) return 'repeat with the same key'
+    if (error instanceof ApiError && error.closedTransferId) return 'failed for good'
+    if (error instanceof ApiError) return `not sent: ${error.code}`
+    throw error
+  }
+}
+```
+
+```typescript
+import { describe, expect, it } from 'vitest'
+import { ApplicationClient } from '@v3finance/applications-sdk'
+import { pay } from './payout'
+
+// A client whose `fetch` gives the answer you want to test.
+function answering(status: number, body: unknown) {
+  return new ApplicationClient({
+    apiKey: 'v3app_test_for_unit_tests',
+    maxRetries: 0,
+    fetch: async () => new Response(JSON.stringify(body), { status }),
+  })
+}
+
+const refusal = (code: string, links: object[] = []) => ({ error: { code, message: code, details: { links } } })
+
+describe('every answer of a payout', () => {
+  it('sent', async () => {
+    const app = answering(200, { callId: 'call_1', state: 'done', output: { transferId: 'tr_1', status: 'confirmed', txHash: 'ab' }, requestId: null, links: [], replayed: false, test: false })
+    expect(await pay(app, 'payout-0042')).toBe('sent')
+  })
+  it('waiting for signatures', async () => {
+    const app = answering(202, { callId: 'call_1', state: 'awaiting_approval', output: null, requestId: 'req_1', links: [], replayed: false, test: false })
+    expect(await pay(app, 'payout-0042')).toBe('waiting')
+  })
+  it('refused before anything was sent', async () => {
+    expect(await pay(answering(409, refusal('INSUFFICIENT_BALANCE')), 'payout-0042')).toBe('not sent: INSUFFICIENT_BALANCE')
+  })
+  it('failed for good', async () => {
+    const app = answering(409, refusal('TRANSFER_FAILED', [{ kind: 'transfer', id: 'tr_1' }]))
+    expect(await pay(app, 'payout-0042')).toBe('failed for good')
+  })
+  it('no clear answer', async () => {
+    expect(await pay(answering(502, refusal('OUTCOME_UNKNOWN')), 'payout-0042')).toBe('repeat with the same key')
+  })
+})
+```
+
+All the answers are in [Requests and answers](/applications/reference/requests). The codes worth a test of their own: `INSUFFICIENT_BALANCE`, `POLICY_DENIED`, `INVALID_DESTINATION_ADDRESS`, `APPLICATION_PAUSED`, `KEY_TRANSFERS_NOT_SIGNED`.
+
+## 2. A test key: the real API, nothing done
+
+A `v3app_test_…` key checks every request exactly as a live one does and answers with a sample marked `test: true`. Nothing is created and no money moves. Use it in your staging environment and in CI.
+
+```typescript
+import { ApplicationClient } from '@v3finance/applications-sdk'
+
+const app = new ApplicationClient({ apiKey: process.env.V3_TEST_KEY! })
+
+const me = await app.me()
+if (me.key.mode !== 'test') throw new Error('This check must run with a test key')
+
+const result = await app.address.create({ network: 'tron' }, { idempotencyKey: 'ci-check-address' })
+console.log(result.state, result.state === 'done' && result.test) // done true
+```
+
+What a test key does not show: policies, balances, AML rules and signatures. Those appear only with a live key.
+
+## 3. The first real money
+
+Follow [Go live](/applications/go-live): a small deposit to a new address, then a small transfer to an address of your own, then the same call again to see `replayed: true`.
+
+## Checklist
+
+- [ ] A forged webhook gets 400; a repeated one changes nothing.
+- [ ] An unfamiliar kind of event gets 2xx.
+- [ ] Each of the five answers of a transfer leads where it should.
+- [ ] An idempotency key is saved before the call and comes from your data.
+- [ ] Amounts never pass through a `number`.
+- [ ] The key is read from a secrets manager, and the test key and the live key are never mixed up.

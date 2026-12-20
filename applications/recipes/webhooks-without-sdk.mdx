@@ -1,0 +1,229 @@
+---
+title: "Check webhooks without the SDK"
+description: "Verify the signature of V3 webhooks in Node.js, Python, Go, Ruby and Java with nothing but the standard library."
+keywords: [webhook signature, HMAC, Standard Webhooks, verify, Python, Go, Ruby, Java, PHP]
+---
+
+The signature follows the open [Standard Webhooks](https://www.standardwebhooks.com) specification, so a ready-made library exists for most languages. If you would rather not add one, the check fits in thirty lines. Every example below is tested against webhooks signed by V3: a genuine one, a changed body, an old timestamp, a wrong secret and a secret being changed.
+
+## What to check
+
+<Steps>
+  <Step title="Take the raw body" icon="file-code" title-type="h3">
+    The exact bytes, before any JSON parser. The signature covers them.
+  </Step>
+  <Step title="Check the time" icon="clock" title-type="h3">
+    `webhook-timestamp` is in seconds. Drop requests older or newer than five minutes: this stops a recorded request from being sent again later.
+  </Step>
+  <Step title="Compute the signature" icon="key-round" title-type="h3">
+    The key is the secret without `whsec_`, decoded from base64. Sign `id.timestamp.body` with HMAC-SHA256 and encode the result in base64.
+  </Step>
+  <Step title="Compare" icon="equal" title-type="h3">
+    `webhook-signature` holds one or more signatures separated by spaces, each `v1,<base64>`. One match is enough. Compare in constant time.
+  </Step>
+  <Step title="Read the event" icon="check" title-type="h3">
+    Only now parse the body. Its `id` equals `webhook-id`.
+  </Step>
+</Steps>
+
+## The code
+
+<Tabs>
+  <Tab title="Node.js" icon="hexagon">
+```javascript
+import { createHmac, timingSafeEqual } from 'node:crypto'
+
+// Returns the event, or null when the request cannot be trusted (answer 400).
+export function verifyV3Webhook(headers, rawBody, secret) {
+  const id = headers['webhook-id']
+  const timestamp = headers['webhook-timestamp']
+  const signatures = headers['webhook-signature']
+  if (!id || !timestamp || !signatures) return null
+  if (!/^\d+$/.test(timestamp) || Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return null
+
+  const key = Buffer.from(secret.replace(/^whsec_/, ''), 'base64')
+  const expected = createHmac('sha256', key).update(`${id}.${timestamp}.`).update(rawBody).digest()
+  const genuine = signatures.split(' ').some((part) => {
+    if (!part.startsWith('v1,')) return false
+    const given = Buffer.from(part.slice(3), 'base64')
+    return given.length === expected.length && timingSafeEqual(given, expected)
+  })
+  if (!genuine) return null
+
+  const event = JSON.parse(rawBody.toString('utf8'))
+  return event.id === id ? event : null
+}
+```
+
+With Express, give this route the raw body: `express.raw({ type: 'application/json' })`, then `verifyV3Webhook(req.headers, req.body, process.env.V3_WEBHOOK_SECRET)`.
+  </Tab>
+  <Tab title="Python" icon="code">
+```python
+import base64
+import hashlib
+import hmac
+import json
+import time
+
+
+def verify_v3_webhook(headers: dict, raw_body: bytes, secret: str):
+    """Returns the event, or None when the request cannot be trusted (answer 400)."""
+    headers = {k.lower(): v for k, v in headers.items()}
+    msg_id = headers.get("webhook-id")
+    timestamp = headers.get("webhook-timestamp")
+    signatures = headers.get("webhook-signature")
+    if not msg_id or not timestamp or not signatures:
+        return None
+    if not timestamp.isdigit() or abs(time.time() - int(timestamp)) > 300:
+        return None
+
+    key = base64.b64decode(secret.removeprefix("whsec_"))
+    signed = f"{msg_id}.{timestamp}.".encode() + raw_body
+    expected = base64.b64encode(hmac.new(key, signed, hashlib.sha256).digest()).decode()
+    if not any(
+        part.startswith("v1,") and hmac.compare_digest(part[3:], expected)
+        for part in signatures.split(" ")
+    ):
+        return None
+
+    event = json.loads(raw_body)
+    return event if event.get("id") == msg_id else None
+```
+
+With Flask: `verify_v3_webhook(request.headers, request.get_data(), os.environ["V3_WEBHOOK_SECRET"])`. With Django: `request.body`.
+  </Tab>
+  <Tab title="Go" icon="code">
+```go
+package v3webhook
+
+import (
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/json"
+	"math"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// Verify returns the event, or false when the request cannot be trusted (answer 400).
+func Verify(header http.Header, rawBody []byte, secret string) (map[string]any, bool) {
+	id := header.Get("webhook-id")
+	timestamp := header.Get("webhook-timestamp")
+	signatures := header.Get("webhook-signature")
+	if id == "" || timestamp == "" || signatures == "" {
+		return nil, false
+	}
+	sentAt, err := strconv.ParseInt(timestamp, 10, 64)
+	if err != nil || math.Abs(float64(time.Now().Unix()-sentAt)) > 300 {
+		return nil, false
+	}
+
+	key, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(secret, "whsec_"))
+	if err != nil {
+		return nil, false
+	}
+	mac := hmac.New(sha256.New, key)
+	mac.Write([]byte(id + "." + timestamp + "."))
+	mac.Write(rawBody)
+	expected := mac.Sum(nil)
+
+	genuine := false
+	for _, part := range strings.Split(signatures, " ") {
+		given, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(part, "v1,"))
+		if strings.HasPrefix(part, "v1,") && err == nil && hmac.Equal(given, expected) {
+			genuine = true
+		}
+	}
+	if !genuine {
+		return nil, false
+	}
+
+	var event map[string]any
+	if json.Unmarshal(rawBody, &event) != nil || event["id"] != id {
+		return nil, false
+	}
+	return event, true
+}
+```
+
+In a handler: `body, _ := io.ReadAll(r.Body)`, then `v3webhook.Verify(r.Header, body, os.Getenv("V3_WEBHOOK_SECRET"))`.
+  </Tab>
+  <Tab title="Ruby" icon="gem">
+```ruby
+require "base64"
+require "json"
+require "openssl"
+
+# Returns the event, or nil when the request cannot be trusted (answer 400).
+def verify_v3_webhook(headers, raw_body, secret)
+  headers = headers.transform_keys { |k| k.to_s.downcase }
+  id = headers["webhook-id"]
+  timestamp = headers["webhook-timestamp"]
+  signatures = headers["webhook-signature"]
+  return nil if [id, timestamp, signatures].any? { |v| v.nil? || v.empty? }
+  return nil unless timestamp.match?(/\A\d+\z/) && (Time.now.to_i - timestamp.to_i).abs <= 300
+
+  key = Base64.strict_decode64(secret.delete_prefix("whsec_"))
+  expected = Base64.strict_encode64(OpenSSL::HMAC.digest("SHA256", key, "#{id}.#{timestamp}.#{raw_body}"))
+  genuine = signatures.split(" ").any? do |part|
+    part.start_with?("v1,") && OpenSSL.secure_compare(part.delete_prefix("v1,"), expected)
+  end
+  return nil unless genuine
+
+  event = JSON.parse(raw_body)
+  event["id"] == id ? event : nil
+end
+```
+
+With Rails: `verify_v3_webhook(request.headers.to_h.slice("webhook-id", "webhook-timestamp", "webhook-signature"), request.raw_post, ENV["V3_WEBHOOK_SECRET"])`.
+  </Tab>
+  <Tab title="Java" icon="coffee">
+```java
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Base64;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+
+public final class V3Webhook {
+  /** True when the request is genuine and fresh. Read the body only after that. */
+  public static boolean verify(String id, String timestamp, String signatures, byte[] rawBody, String secret)
+      throws Exception {
+    if (id == null || timestamp == null || signatures == null || !timestamp.matches("\\d+")) return false;
+    if (Math.abs(System.currentTimeMillis() / 1000 - Long.parseLong(timestamp)) > 300) return false;
+
+    byte[] key = Base64.getDecoder().decode(secret.replaceFirst("^whsec_", ""));
+    Mac mac = Mac.getInstance("HmacSHA256");
+    mac.init(new SecretKeySpec(key, "HmacSHA256"));
+    mac.update((id + "." + timestamp + ".").getBytes(StandardCharsets.UTF_8));
+    byte[] expected = mac.doFinal(rawBody);
+
+    for (String part : signatures.split(" ")) {
+      if (!part.startsWith("v1,")) continue;
+      try {
+        if (MessageDigest.isEqual(Base64.getDecoder().decode(part.substring(3)), expected)) return true;
+      } catch (IllegalArgumentException notBase64) {
+        // not a signature
+      }
+    }
+    return false;
+  }
+}
+```
+
+Read the three headers and the body as bytes, then parse the body with your JSON library and check that its `id` equals `webhook-id`.
+  </Tab>
+</Tabs>
+
+For PHP and other languages, take a library from [standardwebhooks.com](https://www.standardwebhooks.com/#libraries).
+
+## Answer
+
+- **The check failed:** 400, and do not read the body.
+- **It passed:** write the event down and answer 2xx within ten seconds. Do the work afterwards.
+- **An unfamiliar kind of event:** 2xx as well. An error would hold up every event after it.
+
+How delivery, repeats and the change of a secret work is in [Receive events](/applications/receive-events#receive-webhooks).

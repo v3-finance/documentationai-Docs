@@ -1,152 +1,127 @@
 ---
-title: Changelog
-description: Track version history, recent updates, breaking changes, and new features in V3 Custody.
+title: "Changelog"
+description: "What is new in V3 Custody, the apps and the Application API."
 ---
 
-## Recent Releases
+<Update label="2026-12-20" description="Application API and SDK" tags={["Applications", "API", "SDK"]}>
 
-Stay informed about the latest improvements to V3 Custody, your MPC custody solution built on infrastructure you own. Review changes by version to understand impacts on your integration.
-
-<Update label="2024-12-05" description="v1.3.0" tags={["feature", "improvement"]}>
-
-## New Features
-
-- Added support for 5 additional blockchain networks, bringing total to 25+ chains.
-- Introduced Policy Engine v2 with dynamic rule evaluation for multi-party approvals.
-
-## Improvements
-
-- Enhanced Ledger reporting with historical balance reconstruction API endpoint.
-- Optimized signing uptime to 99.999% through improved retry mechanisms.
-
-## Bug Fixes
-
-- Fixed reserved funds unlocking issue during approval workflows.
-- Resolved mobile app signature verification edge cases.
+- **Application API.** Your own software can act in the name of an application at `connect.v3.finance`: create addresses, send transfers, read operations, manage expected payments and counterparties. See [Applications](/applications/overview).
+- **Keys with scopes.** Live and test keys, each with only the rights it needs. Transfers by key work after an administrator signs once on the phone.
+- **Webhooks and an event feed.** Signed deliveries by the Standard Webhooks specification, with repeats; or read the feed with a cursor.
+- **TypeScript SDK.** `npm install @v3finance/applications-sdk`: typed actions, safe repeats, webhook checks.
+- **Rights and policies of an application.** What an application may do is decided by its own switches and policies, like for a group of people.
+- **Find Addresses** for scenarios: collect money from many addresses in one step.
+- **This documentation**, rewritten from scratch.
 
 </Update>
 
-<Update label="2024-11-15" description="v1.2.0" tags={["feature", "bugfix"]}>
+<Update label="2026-12-19" description="Market rates and asset pages" tags={["Web", "Balances"]}>
 
-## New Features
-
-- Launched mobile app for on-the-go transaction approvals.
-- Added REST API endpoints for Reports generation and export.
-
-## Bug Fixes
-
-- Patched double-entry posting duplication in high-volume scenarios.
-- Fixed API retry-safe behavior for idempotent transaction submissions.
+- Estimates in dollars and euros come from market rates. The estimate of an operation is made once, at the rate of its time.
+- A page for every asset: the rate with a chart, the amount on each network and address, recent operations.
 
 </Update>
 
-<Update label="2024-10-10" description="v1.1.0" tags={["breaking", "feature"]}>
+<Update label="2026-12-18" description="Support site" tags={["Help"]}>
 
-## Breaking Changes
-
-- Updated authentication to require JWT tokens instead of API keys. Migrate using the new `/auth/token` endpoint.
-
-## New Features
-
-- Introduced Reserved Funds mechanism for pre-approval locking.
-- Added Web app dashboard for Ledger visualization and Policy Engine configuration.
-
-## Improvements
-
-- Every transaction now traceable to source postings.
+- [support.v3.finance](https://support.v3.finance): write to support from any device.
 
 </Update>
 
-## Upgrading to the Latest Version
+<Update label="2026-12-16" description="More for scenarios" tags={["Applications"]}>
 
-Follow these steps to upgrade your V3 Custody integration safely. Always test in staging before production.
+- Scenarios can change the counterparty directory, with people's signatures.
+- A scenario can prepare a transfer from a person's address as a draft, which the person sends from the phone.
+- New triggers: a deposit to or a transfer from an address opened to the application, an expected payment settled.
+- Money of applications in reports, on request.
+- **Respond to webhook**, notifications about failed runs, and search when choosing an address.
 
-<Callout kind="alert">
-  Review breaking changes in each release. Backup your Policy Engine configurations before upgrading.
-</Callout>
+</Update>
 
-<Steps>
-  <Step title="Update SDK" icon="download">
+<Update label="2026-12-15" description="Scenarios work with the books" tags={["Applications"]}>
 
-    Install the latest version of the V3 Custody SDK.
+- **Categorize operation**: categories and counterparties on operations of the application.
+- **Request a decision**: a scenario asks people and waits for their answer on the phone.
+- Link operations to expected payments, create payments and deals.
+- Read operations and balances of addresses an administrator opens to the application.
 
-````typescript
-npm install @v3/custody-sdk@latest
-````
+</Update>
 
-````python
-pip install v3-custody-sdk==1.3.0
-````
+<Update label="2026-12-13" description="Applications and scenarios" tags={["Applications", "New"]}>
 
-  </Step>
-  <Step title="Migrate Auth" icon="shield">
+- **Applications**: participants of the vault that are not people, with their own addresses and the people responsible for them.
+- **Scenarios** at applications.v3.finance: chains of steps that run by themselves on events, on a click or by a webhook.
+- Scenarios send money from the addresses of their application.
 
-    Switch to JWT authentication.
+</Update>
 
-<CodeGroup tabs="JavaScript,Python">
-````javascript
-const sdk = new V3CustodySDK({
-  apiUrl: 'https://api.example.com/v1',
-  token: 'YOUR_JWT_TOKEN'  // From /auth/token
-});
-````
-````python
-sdk = V3CustodySDK(
-    api_url='https://api.example.com/v1',
-    token='YOUR_JWT_TOKEN'
-)
-````
-</CodeGroup>
+<Update label="2026-12-10" description="Groups of payment requests" tags={["Payment requests"]}>
 
-  </Step>
-  <Step title="Test Transactions" icon="play">
+- Invited senders can send up to 100 payment requests at once, by hand or from an Excel file, with one link.
+- One decision for a whole group, with an optional deal for all its payments.
 
-    Verify a test transaction.
+</Update>
 
-<ParamField path="transactionId" param-type="string" required="true">
-  Unique transaction identifier.
-</ParamField>
+<Update label="2026-12-09" description="Invitations" tags={["Payment requests"]}>
 
-  </Step>
-  <Step title="Deploy" icon="rocket">
-    Deploy to production and monitor signing uptime.
-  </Step>
-</Steps>
+- Invite regular payees by e-mail: they sign in and follow all their payment requests.
+- Vault administrators manage request links, invitations and AML officers.
 
-## Upcoming Features
+</Update>
 
-Track planned enhancements in our development pipeline.
+<Update label="2026-12-08" description="Payment requests" tags={["Payment requests", "New"]}>
 
-<Board title="Q1 2025 Roadmap">
-  <BoardColumn title="Planned" color="0" icon="calendar">
-    <BoardCard title="Multi-sig Thresholds" description="Configurable approval thresholds" icon="lock" dueDate="2025-01-31" />
-    <BoardCard title="Webhook Integrations" description="Real-time event notifications" icon="zap" />
-  </BoardColumn>
-  <BoardColumn title="In Progress" color="1" icon="loader-circle">
-    <BoardCard title="Advanced Reports" description="Custom financial statements" icon="bar-chart-3" author="Engineering" />
-  </BoardColumn>
-  <BoardColumn title="Completed" color="2" icon="check-circle">
-    <BoardCard title="Mobile Approvals" description="iOS/Android transaction signing" createdAt="2024-11-15" />
-  </BoardColumn>
-</Board>
+- People outside your organization ask you to pay through a form at `payments.v3.finance`.
+- An employee turns a payment request into an expected payment in one step, or rejects it with a reason.
+- E-mails to the sender about the decision and the payment.
 
-## Resources
+</Update>
 
-<Columns cols={2}>
-  <Card title="Introduction" icon="book-open" href="/introduction">
-    Get started with V3 Custody fundamentals.
-  </Card>
-  <Card title="Quickstart" icon="zap" href="/quickstart" horizontal>
-    Set up your first MPC wallet.
-  </Card>
-  <Card title="API Reference" icon="code" href="/authentication">
-    Full API documentation and examples.
-  </Card>
-  <Card title="Support" icon="help-circle" href="/faq" horizontal>
-    FAQs and troubleshooting guides.
-  </Card>
-</Columns>
+<Update label="2026-12-07" description="ETH in the books" tags={["Ethereum", "Ledger"]}>
 
-<Callout kind="tip">
-  Subscribe to our RSS feed or join the Discord for instant update notifications.
-</Callout>
+- ETH is an asset of the books: Ethereum network fees are written to the ledger with their transfers.
+
+</Update>
+
+<Update label="2026-12-06" description="Assets across networks" tags={["Balances", "Policies"]}>
+
+- Totals by asset over all networks: how much USDT you have, wherever it is.
+- Policy rules by asset: one limit for USDT on Tron and Ethereum together.
+- Tokens with up to 18 digits after the point.
+- The books check themselves: entries that don't balance are refused by the database.
+
+</Update>
+
+<Update label="2026-12-05" description="Ethereum" tags={["Ethereum", "New"]}>
+
+- Ethereum addresses, deposits and transfers of USDT and USDC. Networks are switched on for each vault.
+
+</Update>
+
+<Update label="2026-12-02" description="AML decisions on the phone" tags={["AML"]}>
+
+- Decisions and weakening changes of AML rules made on a computer become drafts that the officer confirms on the phone.
+
+</Update>
+
+<Update label="2026-11-25" description="Expected payments and AML holds" tags={["Payments", "AML", "Web"]}>
+
+- **Expected payments and deals**: plan what comes in and goes out, link operations, see what is overdue.
+- **Held deposits**: risky money is credited at once and held until an AML officer decides.
+- **AML rules** for the whole vault, a stop list and an officer's queue.
+- The web version covers payments, reports and the work of AML officers.
+
+</Update>
+
+<Update label="2026-11-23" description="Vault administrators" tags={["Access"]}>
+
+- A vault administrator sees the whole vault: addresses, operations, requests and reports. Rights to act stay those of a member.
+
+</Update>
+
+<Update label="2026-11-13" description="Web and Mac sign-in with the phone" tags={["Web", "Mac", "Security"]}>
+
+- Sign in on a computer by scanning a code with the phone.
+- Prepare transfers on a computer as drafts; send them from the phone. Money moves and signatures are given only on the phone.
+
+</Update>

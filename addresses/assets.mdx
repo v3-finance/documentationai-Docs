@@ -1,0 +1,40 @@
+---
+title: "Networks and assets"
+description: "Tron and Ethereum, USDT on different networks, rates, and why the network matters more than the name of the coin."
+keywords: [TRC20, ERC-20, USDT, USDC, ETH, TRX, blockchain, stablecoin]
+---
+
+V3 Custody works with **Tron** and **Ethereum**. Which of them are on in your vault and which tokens you can hold is set for each vault: see **Settings → Organization → Vault**.
+
+| | Tron | Ethereum |
+|---|---|---|
+| What its addresses look like | `T…`, 34 characters | `0x…`, 42 characters |
+| Name of the token standard | TRC-20 | ERC-20 |
+| Who pays the [network fee](/transfers/fees) | V3 Custody | The address you send from, in ETH |
+| Explorer | [tronscan.org](https://tronscan.org) | [etherscan.io](https://etherscan.io) |
+
+## One asset on two networks
+
+USDT on Tron and USDT on Ethereum are both worth a dollar, but they are different tokens. They live on different addresses, cannot be sent from one network to the other and have different fees.
+
+That is why V3 Custody names the network wherever it matters, and adds an asset up over all networks only where you ask “how much do I have”.
+
+<Callout kind="alert">
+  When you send, look at the network of the address you are sending **from**. The recipient must have an address on the same network.
+</Callout>
+
+## The page of an asset
+
+Click an asset in the balance to open its page: the rate with a chart for a day, a week, a month, a year or all time, how much of it you have, on which networks and addresses, and the latest operations.
+
+## Rates and estimates
+
+Rates are used for estimates only, never for the transfers themselves. The estimate next to an operation is made at the rate of the day it happened and does not change afterwards: an invoice paid in March keeps the value it had in March.
+
+## Coins of the network
+
+To send anything on Ethereum an address needs some **ETH** for the fee. On Tron it needs no TRX.
+
+## Tokens we do not recognize
+
+If somebody sends a token your vault does not work with, it does not appear in the balance. This is deliberate: anyone can issue a token called “USDT”, and such fakes are a known trick. V3 Custody recognizes a token by its contract and not by its name.

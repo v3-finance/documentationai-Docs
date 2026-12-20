@@ -1,0 +1,67 @@
+---
+title: "Approvals"
+description: "How signatures are collected, what a signer sees, how to approve, reject or withdraw, and who signs what."
+keywords: [approve, sign, reject, veto, m-of-n, multisig, quorum, request]
+---
+
+When a policy wants signatures, the action becomes an **approval request**. It waits until enough people have signed, then it is carried out by itself.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797797403619-bfhbamueymg-web-approval.webp?fm=auto&auto=compress%2Cformat" alt="A transfer waiting for signatures in the section Approvals" caption="A request in Approvals: who has signed, who is still expected, and why a signature is needed" />
+
+## What can need signatures
+
+Transfers, new addresses, changes in the counterparty directory, changes of categories on operations, checks of your own addresses, and the decisions on risky deposits. Several changes can travel as one chain, and then they are approved together.
+
+## Sign or reject
+
+Signing happens only on the phone. You get a notification; everything that waits for you is in **Organization → Actions → Waiting for me**.
+
+<Steps>
+  <Step title="Read the request" icon="file-text" title-type="h3">
+    For a transfer: the amount, the full addresses, the recipient's risk, the comment of the person who sent it and **why a signature is needed**, for example “above 10,000 USDT”. If the risk of the recipient has grown since the request was made, you see that too.
+  </Step>
+  <Step title="Decide" icon="pen-line" title-type="h3">
+    **Approve**, or **Reject** with a reason. Then confirm with Face ID, a fingerprint or the passcode.
+  </Step>
+</Steps>
+
+When the last signature is given, the transfer goes to the network at once.
+
+## One rejection is enough
+
+A single **Reject** closes the request, whatever others have signed. A reserved transfer's money becomes available again. The reason you give is seen by the person who sent it, so write it the way you would say it to them.
+
+## Who signs
+
+The signers are fixed **when the request is created**. If somebody joins the signing group later, they do not sign this request; if somebody leaves it, their signature is still expected. That way nobody can change who signs a transfer while it waits.
+
+The person who sent a transfer normally cannot sign it.
+
+**Settings → Organization → Approvers** on the web and the Mac, or **Organization → Actions → Signers** on the phone, shows who signs your actions and whose actions you sign.
+
+## Withdraw your own request
+
+While a request waits, the person who made it can withdraw it: **Withdraw Request** or **Withdraw Transfer**. The signatures already given stop counting, and the money is no longer reserved. Withdrawing cannot be undone.
+
+## Find requests
+
+| Where | What is there |
+|---|---|
+| **Waiting for Me** | What you have to decide |
+| **Mine in Approval** | What you have sent and is still waiting |
+| **All Requests** | Everything you are allowed to see, with filters |
+| **Drafts** | Transfers prepared on a computer or by an application |
+
+## Request statuses
+
+| Status | Meaning |
+|---|---|
+| **Waiting for signatures** | Still collecting |
+| **Waiting for your signature** | Your turn |
+| **Approved** | Enough signatures; the action has been carried out |
+| **Declined** | Somebody rejected it |
+| **Withdrawn** | The author took it back |
+
+## If nobody can finish a request
+
+If a signer has left and the rest are not enough, the request cannot be approved. Withdraw it, ask the administrator to fix the signers, and send it again.

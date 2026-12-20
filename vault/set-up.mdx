@@ -1,0 +1,91 @@
+---
+title: "Plan your vault"
+description: "The questions to answer before a vault is set up: people, rights, limits, recipients, addresses and books."
+keywords: [implementation, configuration, rollout, checklist]
+---
+
+Most trouble at the start comes not from difficult settings but from a question nobody asked. Go through this page with the people who will work in the vault, write the answers down, and the set-up itself becomes simple.
+
+## 1. People
+
+**Who will work in the vault, and what different sets of rights do they need?** Count sets of rights and not departments. A typical small treasury needs three groups:
+
+| Group | What its members do |
+|---|---|
+| Operators | Daily transfers up to a limit, receiving money, keeping counterparties |
+| Signers | Sign what exceeds the limit |
+| Observers | Look, take reports, never send |
+
+One person can be in several groups: the rights add up. For someone who only looks, such as an accountant or an auditor, no group is needed at all: a member without a group can do nothing but see what has been shared with them.
+
+**Who should see whom?** At first a member sees only themselves. Until this is opened, they cannot share an address with anybody. The usual choice is to let everyone see everyone.
+
+## 2. What is allowed
+
+For each group go down the list of actions and say yes or no:
+
+- send transfers;
+- create addresses;
+- create and change counterparties;
+- manage counterparty groups;
+- check our own addresses for risk.
+
+<Callout kind="info">
+  Everything without a “yes” is forbidden. The most common thing people forget is creating addresses: transfers are allowed, and yet an operator cannot accept a payment from a new client.
+</Callout>
+
+## 3. How much, and with whose signature
+
+- **Up to what amount does a transfer need no signature?** For example, up to 1,000 USDT.
+- **Is there an amount nobody may exceed?** That is a hard limit: the transfer is refused and not sent for signature.
+- **What is the limit for a day?** Without one, a limit on a single transfer is easy to get around: ten transfers instead of one.
+- **How many signatures, and whose?** “Any two of five” and “the finance director *and* the compliance officer” are set up differently. Say which you mean.
+- **Will there be enough signers?** The person who started the transfer normally cannot sign it. If two signatures are needed and there are two signers, then as soon as one of them sends something, nobody can finish it. Have at least one signer to spare.
+
+## 4. To whom
+
+- **May you pay anyone, or only known recipients?** A closed list protects best against mistakes and fraud: [Allowed recipients](/control/recipients).
+- **Who may add a recipient's address?** Whoever can do this extends the list. Let such changes need a signature.
+- **Are transfers between your own addresses easier?** Often they are allowed without a signature while transfers outside need one.
+
+## 5. Addresses
+
+- **How will you tell them apart?** By department, client, project, purpose. Agree on names before there are a hundred of them.
+- **Whose are they?** The person who creates an address owns it and decides who else can see it. Addresses the whole team needs are best created by one person and shared through a [folder](/addresses/folders).
+- **Do you need addresses for individual orders or clients?** This is better left to an [application](/applications/accept-payments), which creates them by itself.
+
+## 6. Risk
+
+- **What happens to a transfer to a risky address?** Forbid it or ask an AML officer.
+- **What happens to risky money that comes in?** It can be held until an officer decides.
+- **Who are the officers?** At least two, because an officer does not decide on their own deposit.
+
+Details are in [Risk checks](/aml/overview).
+
+## 7. Books
+
+- **What does accounting need to know about an operation** beyond the amount and the address? The contract, the project, the rate, the person in charge. These become fields of [categories](/history/categories).
+- **Are there fields not everyone should see**, such as the margin? They can be marked sensitive.
+- **Which reports will you need every month?** Check that they can be built from the fields you have listed.
+
+## 8. Automation
+
+- **Does something have to happen without a person?** Accepting payments on a site, collecting money on one address, telling a chat about a large deposit.
+- **Who will be responsible for it?** Every [application](/applications/overview) needs people who see its money and answer its questions.
+
+## Before you start working
+
+<Steps>
+  <Step title="Try every role" icon="users" title-type="h3">
+    Let one person from each group sign in, create an address and send the smallest amount.
+  </Step>
+  <Step title="Try what should be refused" icon="ban" title-type="h3">
+    Send more than the limit and to a recipient who is not on the list. Make sure the refusal says what you expect.
+  </Step>
+  <Step title="Reject something" icon="x" title-type="h3">
+    See how a rejection looks to the person who sent the transfer, and that the money has become available again.
+  </Step>
+  <Step title="Agree what to do in trouble" icon="life-buoy" title-type="h3">
+    Who to call when a phone is lost, and who can sign while somebody is on holiday.
+  </Step>
+</Steps>
