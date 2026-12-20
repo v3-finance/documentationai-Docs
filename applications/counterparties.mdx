@@ -1,0 +1,69 @@
+---
+title: "Counterparties"
+description: "Keep the vault's directory of counterparties, their addresses and groups, and know who signs the changes."
+---
+
+A **counterparty** is someone the vault deals with: a supplier, a customer, an exchange. It has a name and addresses. **Groups** put counterparties together, for example “Suppliers”.
+
+The directory is common to the whole vault. People use it in their apps, and policies use it to decide where money may go.
+
+## Find out who it is
+
+```typescript
+const found = await app.counterparty.find({ address: fromAddress, network: 'tron' })
+if (found.found) console.log(found.name)
+```
+
+`counterparty.get` gives the groups and all the addresses of one counterparty, `group.get` gives the members of a group.
+
+## Add a counterparty
+
+```typescript
+const result = await app.counterparty.create(
+  { name: 'Northwind Ltd', network: 'tron', address: supplierAddress, addressLabel: 'Main' },
+  { idempotencyKey: 'supplier-42' },
+)
+
+if (result.state === 'done') await saveSupplier(42, result.output.counterpartyId)
+else await saveRequest('supplier-42', result.requestId) // people have to sign
+```
+
+One address belongs to one counterparty. An address that is already in the directory answers `ADDRESS_TAKEN`, and an address of the vault itself answers `ADDRESS_IS_VAULT_ADDRESS`.
+
+## Why people sign these changes
+
+A policy may allow transfers only to counterparties of a certain group. Then whoever adds an address to such a counterparty adds a new place where money can go. So the application's policy usually asks for signatures when you:
+
+- create a counterparty with an address or add an address to it;
+- put a counterparty into a group;
+- restore a counterparty or a group from the archive.
+
+The answer is then `awaiting_approval` with a `requestId`, and nothing has changed yet. The outcome comes as an [`approval.resolved`](/applications/reference/events) event:
+
+```typescript
+if (event.kind === 'approval.resolved') {
+  const { requestId, status } = event.payload
+  if (status === 'approved') await markSigned(requestId)
+  else await markRefused(requestId, status) // rejected, cancelled or failed
+}
+```
+
+`failed` means that people signed, but the change could not be applied: the address was taken meanwhile, for example.
+
+Up to 100 undecided requests may wait at once. After that new ones answer `DIRECTORY_REQUESTS_LIMIT`.
+
+## Pay a new supplier
+
+The usual order is this:
+
+1. `counterparty.create` with the address. People sign.
+2. `group.add` into the group that the payout policy allows. People sign.
+3. `transfer.create` as often as you need, within the limits and without asking anybody.
+
+People decide once whom you may pay, and your service pays.
+
+## Archive instead of deleting
+
+Counterparties and groups are archived, not deleted, because operations refer to them. Transfers that a policy allowed through an archived group stop being allowed.
+
+All actions and fields are in [Counterparties and groups](/applications/reference/counterparties).

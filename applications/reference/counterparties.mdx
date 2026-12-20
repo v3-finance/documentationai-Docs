@@ -1,0 +1,958 @@
+---
+title: "Counterparties and groups"
+description: "Read and keep the vault directory of counterparties, their addresses and groups."
+---
+
+{/* Generated from the API description by npm run site in applications-sdk. Do not edit by hand. */}
+
+The directory decides more than names: a policy may allow transfers only to counterparties of a certain group. So the application's policy can ask people to sign a change here, and the answer is then `awaiting_approval`.
+
+## counterparty.find
+
+Find a counterparty by its address.
+
+`POST /actions/counterparty.find` · scope `read` · a read
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.counterparty.find({ address: 'TExampleAddressOfTheCustomer', network: 'tron' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/counterparty.find \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"address":"TExampleAddressOfTheCustomer","network":"tron"}'
+```
+
+```json
+{
+  "callId": null,
+  "state": "done",
+  "output": {
+    "found": true,
+    "counterpartyId": "cp_5f21",
+    "name": "Northwind Ltd"
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="address" param-type="string" required="true">
+  The address in the network; up to 200 characters
+</ParamField>
+<ParamField body="network" param-type="string" required="true">
+  Short name of the network, e.g. `tron`; up to 40 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="found" field-type="boolean" required="true">
+    Whether such a counterparty exists
+  </ResponseField>
+  <ResponseField name="counterpartyId" field-type="string | null" required="true">
+    Id of the counterparty
+  </ResponseField>
+  <ResponseField name="name" field-type="string | null" required="true">
+    Name of the counterparty; null — not found
+  </ResponseField>
+</Expandable>
+
+## counterparty.get
+
+A counterparty by id.
+
+`POST /actions/counterparty.get` · scope `read` · a read
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.counterparty.get({ counterpartyId: 'cp_5f21' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/counterparty.get \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"counterpartyId":"cp_5f21"}'
+```
+
+```json
+{
+  "callId": null,
+  "state": "done",
+  "output": {
+    "counterpartyId": "cp_5f21",
+    "name": "Northwind Ltd",
+    "archived": false,
+    "groups": [
+      {
+        "id": "cpg_77e0",
+        "name": "Suppliers"
+      }
+    ],
+    "addresses": [
+      {
+        "address": "TExampleAddressOfTheCustomer",
+        "network": "tron",
+        "label": "Main"
+      }
+    ],
+    "addressesTruncated": false
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="counterpartyId" param-type="string" required="true">
+  Id of the counterparty; up to 100 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="counterpartyId" field-type="string" required="true">
+    Id of the counterparty
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    Name
+  </ResponseField>
+  <ResponseField name="archived" field-type="boolean" required="true">
+    Archived or not
+  </ResponseField>
+  <ResponseField name="groups" field-type="array" required="true">
+    Groups the counterparty is in
+
+    <ResponseField name="id" field-type="string" required="true">
+      Id
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="addresses" field-type="array" required="true">
+    Addresses of the counterparty
+
+    <ResponseField name="address" field-type="string" required="true">
+      The address in the network
+    </ResponseField>
+    <ResponseField name="network" field-type="string" required="true">
+      Short name of the network, e.g. `tron`
+    </ResponseField>
+    <ResponseField name="label" field-type="string | null" required="true">
+      Name of the address; null — none
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="addressesTruncated" field-type="boolean" required="true">
+    There are more addresses than returned
+  </ResponseField>
+</Expandable>
+
+## counterparty.create
+
+Create a counterparty in the vault. Whether people sign is decided by the application's policy.
+
+`POST /actions/counterparty.create` · scope `directory` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.counterparty.create({
+  name: 'Northwind Ltd',
+  type: 'Customer',
+  network: 'tron',
+  address: 'TExampleAddressOfTheCustomer',
+  addressLabel: 'Main',
+}, { idempotencyKey: 'customer-501' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/counterparty.create \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: customer-501" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Northwind Ltd","type":"Customer","network":"tron","address":"TExampleAddressOfTheCustomer","addressLabel":"Main"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "counterpartyId": "cp_5f21",
+    "name": "Northwind Ltd",
+    "archived": false,
+    "unchanged": false,
+    "address": "TExampleAddressOfTheCustomer",
+    "network": "tron"
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="name" param-type="string" required="true">
+  Name; up to 200 characters
+</ParamField>
+<ParamField body="type" param-type="string" required="false">
+  Type, in your own words; up to 60 characters
+</ParamField>
+<ParamField body="description" param-type="string" required="false">
+  Description; up to 1000 characters
+</ParamField>
+<ParamField body="network" param-type="string" required="false">
+  Short name of the network, e.g. `tron`; up to 40 characters
+</ParamField>
+<ParamField body="address" param-type="string" required="false">
+  The address in the network; up to 200 characters
+</ParamField>
+<ParamField body="addressLabel" param-type="string" required="false">
+  Name of the address in the directory; up to 120 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="counterpartyId" field-type="string" required="true">
+    Id of the counterparty
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    Name
+  </ResponseField>
+  <ResponseField name="archived" field-type="boolean" required="true">
+    Archived or not
+  </ResponseField>
+  <ResponseField name="unchanged" field-type="boolean" required="true">
+    It was already so: nothing was written
+  </ResponseField>
+  <ResponseField name="address" field-type="string | null" required="true">
+    The address in the network
+  </ResponseField>
+  <ResponseField name="network" field-type="string | null" required="true">
+    Short name of the network, e.g. `tron`
+  </ResponseField>
+</Expandable>
+
+## counterparty.update
+
+Change a counterparty: name, type, description.
+
+`POST /actions/counterparty.update` · scope `directory` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.counterparty.update({ counterpartyId: 'cp_5f21', description: 'Wholesale' }, { idempotencyKey: 'customer-501-description' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/counterparty.update \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: customer-501-description" \
+  -H "Content-Type: application/json" \
+  -d '{"counterpartyId":"cp_5f21","description":"Wholesale"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "counterpartyId": "cp_5f21",
+    "name": "Northwind Ltd",
+    "archived": false,
+    "unchanged": false
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="counterpartyId" param-type="string" required="true">
+  Id of the counterparty; up to 100 characters
+</ParamField>
+<ParamField body="name" param-type="string" required="false">
+  Name; up to 200 characters
+</ParamField>
+<ParamField body="type" param-type="string | null" required="false">
+  Type, in your own words; up to 60 characters
+</ParamField>
+<ParamField body="description" param-type="string | null" required="false">
+  Description; up to 1000 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="counterpartyId" field-type="string" required="true">
+    Id of the counterparty
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    Name
+  </ResponseField>
+  <ResponseField name="archived" field-type="boolean" required="true">
+    Archived or not
+  </ResponseField>
+  <ResponseField name="unchanged" field-type="boolean" required="true">
+    It was already so: nothing was written
+  </ResponseField>
+</Expandable>
+
+## counterparty.addAddress
+
+Add an address to a counterparty. Whether people sign is decided by the application's policy.
+
+`POST /actions/counterparty.addAddress` · scope `directory` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.counterparty.addAddress({
+  counterpartyId: 'cp_5f21',
+  network: 'tron',
+  address: 'TExampleAddressOfTheCustomer',
+  addressLabel: 'Main',
+}, { idempotencyKey: 'customer-501-address-2' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/counterparty.addAddress \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: customer-501-address-2" \
+  -H "Content-Type: application/json" \
+  -d '{"counterpartyId":"cp_5f21","network":"tron","address":"TExampleAddressOfTheCustomer","addressLabel":"Main"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "counterpartyId": "cp_5f21",
+    "name": "Northwind Ltd",
+    "archived": false,
+    "unchanged": false,
+    "address": "TExampleAddressOfTheCustomer",
+    "network": "tron"
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="counterpartyId" param-type="string" required="true">
+  Id of the counterparty; up to 100 characters
+</ParamField>
+<ParamField body="network" param-type="string" required="true">
+  Short name of the network, e.g. `tron`; up to 40 characters
+</ParamField>
+<ParamField body="address" param-type="string" required="true">
+  The address in the network; up to 200 characters
+</ParamField>
+<ParamField body="addressLabel" param-type="string" required="false">
+  Name of the address in the directory; up to 120 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="counterpartyId" field-type="string" required="true">
+    Id of the counterparty
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    Name
+  </ResponseField>
+  <ResponseField name="archived" field-type="boolean" required="true">
+    Archived or not
+  </ResponseField>
+  <ResponseField name="unchanged" field-type="boolean" required="true">
+    It was already so: nothing was written
+  </ResponseField>
+  <ResponseField name="address" field-type="string" required="true">
+    The address in the network
+  </ResponseField>
+  <ResponseField name="network" field-type="string" required="true">
+    Short name of the network, e.g. `tron`
+  </ResponseField>
+</Expandable>
+
+## counterparty.removeAddress
+
+Remove an address from a counterparty.
+
+`POST /actions/counterparty.removeAddress` · scope `directory` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.counterparty.removeAddress({ counterpartyId: 'cp_5f21', network: 'tron', address: 'TExampleAddressOfTheCustomer' }, { idempotencyKey: 'customer-501-address-2-remove' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/counterparty.removeAddress \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: customer-501-address-2-remove" \
+  -H "Content-Type: application/json" \
+  -d '{"counterpartyId":"cp_5f21","network":"tron","address":"TExampleAddressOfTheCustomer"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "counterpartyId": "cp_5f21",
+    "name": "Northwind Ltd",
+    "archived": false,
+    "unchanged": false,
+    "address": "TExampleAddressOfTheCustomer",
+    "network": "tron"
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="counterpartyId" param-type="string" required="true">
+  Id of the counterparty; up to 100 characters
+</ParamField>
+<ParamField body="network" param-type="string" required="true">
+  Short name of the network, e.g. `tron`; up to 40 characters
+</ParamField>
+<ParamField body="address" param-type="string" required="true">
+  The address in the network; up to 200 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="counterpartyId" field-type="string" required="true">
+    Id of the counterparty
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    Name
+  </ResponseField>
+  <ResponseField name="archived" field-type="boolean" required="true">
+    Archived or not
+  </ResponseField>
+  <ResponseField name="unchanged" field-type="boolean" required="true">
+    It was already so: nothing was written
+  </ResponseField>
+  <ResponseField name="address" field-type="string" required="true">
+    The address in the network
+  </ResponseField>
+  <ResponseField name="network" field-type="string" required="true">
+    Short name of the network, e.g. `tron`
+  </ResponseField>
+</Expandable>
+
+## counterparty.archive
+
+Archive a counterparty or bring it back.
+
+`POST /actions/counterparty.archive` · scope `directory` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.counterparty.archive({ counterpartyId: 'cp_5f21' }, { idempotencyKey: 'customer-501-archive' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/counterparty.archive \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: customer-501-archive" \
+  -H "Content-Type: application/json" \
+  -d '{"counterpartyId":"cp_5f21"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "counterpartyId": "cp_5f21",
+    "name": "Northwind Ltd",
+    "archived": true,
+    "unchanged": false
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="counterpartyId" param-type="string" required="true">
+  Id of the counterparty; up to 100 characters
+</ParamField>
+<ParamField body="archived" param-type="boolean" required="false">
+  `false` brings it back from the archive; `true` by default
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="counterpartyId" field-type="string" required="true">
+    Id of the counterparty
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    Name
+  </ResponseField>
+  <ResponseField name="archived" field-type="boolean" required="true">
+    Archived or not
+  </ResponseField>
+  <ResponseField name="unchanged" field-type="boolean" required="true">
+    It was already so: nothing was written
+  </ResponseField>
+</Expandable>
+
+## group.get
+
+A counterparty group with its members.
+
+`POST /actions/group.get` · scope `read` · a read
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.group.get({ groupId: 'cpg_77e0' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/group.get \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"groupId":"cpg_77e0"}'
+```
+
+```json
+{
+  "callId": null,
+  "state": "done",
+  "output": {
+    "groupId": "cpg_77e0",
+    "name": "Suppliers",
+    "archived": false,
+    "total": "1",
+    "truncated": false,
+    "items": [
+      {
+        "counterpartyId": "cp_5f21",
+        "name": "Northwind Ltd",
+        "archived": false
+      }
+    ]
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="groupId" param-type="string" required="true">
+  Id of the counterparty group; up to 100 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="groupId" field-type="string" required="true">
+    Id of the counterparty group
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    Name
+  </ResponseField>
+  <ResponseField name="archived" field-type="boolean" required="true">
+    Archived or not
+  </ResponseField>
+  <ResponseField name="total" field-type="string" required="true">
+    How many were found, a string of digits
+  </ResponseField>
+  <ResponseField name="truncated" field-type="boolean" required="true">
+    There are more than returned
+  </ResponseField>
+  <ResponseField name="items" field-type="array" required="true">
+    What was found
+
+    <ResponseField name="counterpartyId" field-type="string" required="true">
+      Id of the counterparty
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+    <ResponseField name="archived" field-type="boolean" required="true">
+      Archived or not
+    </ResponseField>
+  </ResponseField>
+</Expandable>
+
+## group.create
+
+Create a counterparty group.
+
+`POST /actions/group.create` · scope `directory` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.group.create({ name: 'Suppliers', code: 'suppliers' }, { idempotencyKey: 'group-suppliers' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/group.create \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: group-suppliers" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Suppliers","code":"suppliers"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "groupId": "cpg_77e0",
+    "name": "Suppliers",
+    "archived": false,
+    "unchanged": false
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="name" param-type="string" required="true">
+  Name; up to 200 characters
+</ParamField>
+<ParamField body="code" param-type="string" required="false">
+  A short code of the group, unique in the vault. Generated when omitted; up to 60 characters
+</ParamField>
+<ParamField body="description" param-type="string" required="false">
+  Description; up to 1000 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="groupId" field-type="string" required="true">
+    Id of the counterparty group
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    Name
+  </ResponseField>
+  <ResponseField name="archived" field-type="boolean" required="true">
+    Archived or not
+  </ResponseField>
+  <ResponseField name="unchanged" field-type="boolean" required="true">
+    It was already so: nothing was written
+  </ResponseField>
+</Expandable>
+
+## group.update
+
+Change a counterparty group: name, description.
+
+`POST /actions/group.update` · scope `directory` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.group.update({ groupId: 'cpg_77e0', description: 'Paid every Friday' }, { idempotencyKey: 'group-suppliers-description' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/group.update \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: group-suppliers-description" \
+  -H "Content-Type: application/json" \
+  -d '{"groupId":"cpg_77e0","description":"Paid every Friday"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "groupId": "cpg_77e0",
+    "name": "Suppliers",
+    "archived": false,
+    "unchanged": false
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="groupId" param-type="string" required="true">
+  Id of the counterparty group; up to 100 characters
+</ParamField>
+<ParamField body="name" param-type="string" required="false">
+  Name; up to 200 characters
+</ParamField>
+<ParamField body="description" param-type="string | null" required="false">
+  Description; up to 1000 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="groupId" field-type="string" required="true">
+    Id of the counterparty group
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    Name
+  </ResponseField>
+  <ResponseField name="archived" field-type="boolean" required="true">
+    Archived or not
+  </ResponseField>
+  <ResponseField name="unchanged" field-type="boolean" required="true">
+    It was already so: nothing was written
+  </ResponseField>
+</Expandable>
+
+## group.archive
+
+Archive a counterparty group or bring it back.
+
+`POST /actions/group.archive` · scope `directory` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.group.archive({ groupId: 'cpg_77e0' }, { idempotencyKey: 'group-suppliers-archive' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/group.archive \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: group-suppliers-archive" \
+  -H "Content-Type: application/json" \
+  -d '{"groupId":"cpg_77e0"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "groupId": "cpg_77e0",
+    "name": "Suppliers",
+    "archived": true,
+    "unchanged": false
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="groupId" param-type="string" required="true">
+  Id of the counterparty group; up to 100 characters
+</ParamField>
+<ParamField body="archived" param-type="boolean" required="false">
+  `false` brings it back from the archive; `true` by default
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="groupId" field-type="string" required="true">
+    Id of the counterparty group
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    Name
+  </ResponseField>
+  <ResponseField name="archived" field-type="boolean" required="true">
+    Archived or not
+  </ResponseField>
+  <ResponseField name="unchanged" field-type="boolean" required="true">
+    It was already so: nothing was written
+  </ResponseField>
+</Expandable>
+
+## group.add
+
+Add a counterparty to a group. Whether people sign is decided by the application's policy.
+
+`POST /actions/group.add` · scope `directory` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.group.add({ groupId: 'cpg_77e0', counterpartyId: 'cp_5f21' }, { idempotencyKey: 'group-suppliers-add-501' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/group.add \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: group-suppliers-add-501" \
+  -H "Content-Type: application/json" \
+  -d '{"groupId":"cpg_77e0","counterpartyId":"cp_5f21"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "groupId": "cpg_77e0",
+    "name": "Suppliers",
+    "archived": false,
+    "unchanged": false,
+    "counterpartyId": "cp_5f21",
+    "counterpartyName": "Northwind Ltd"
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="groupId" param-type="string" required="true">
+  Id of the counterparty group; up to 100 characters
+</ParamField>
+<ParamField body="counterpartyId" param-type="string" required="true">
+  Id of the counterparty; up to 100 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="groupId" field-type="string" required="true">
+    Id of the counterparty group
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    Name
+  </ResponseField>
+  <ResponseField name="archived" field-type="boolean" required="true">
+    Archived or not
+  </ResponseField>
+  <ResponseField name="unchanged" field-type="boolean" required="true">
+    It was already so: nothing was written
+  </ResponseField>
+  <ResponseField name="counterpartyId" field-type="string" required="true">
+    Id of the counterparty
+  </ResponseField>
+  <ResponseField name="counterpartyName" field-type="string" required="true">
+    Name of the counterparty
+  </ResponseField>
+</Expandable>
+
+## group.remove
+
+Remove a counterparty from a group.
+
+`POST /actions/group.remove` · scope `directory` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.group.remove({ groupId: 'cpg_77e0', counterpartyId: 'cp_5f21' }, { idempotencyKey: 'group-suppliers-remove-501' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/group.remove \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: group-suppliers-remove-501" \
+  -H "Content-Type: application/json" \
+  -d '{"groupId":"cpg_77e0","counterpartyId":"cp_5f21"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "groupId": "cpg_77e0",
+    "name": "Suppliers",
+    "archived": false,
+    "unchanged": false,
+    "counterpartyId": "cp_5f21",
+    "counterpartyName": "Northwind Ltd"
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="groupId" param-type="string" required="true">
+  Id of the counterparty group; up to 100 characters
+</ParamField>
+<ParamField body="counterpartyId" param-type="string" required="true">
+  Id of the counterparty; up to 100 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="groupId" field-type="string" required="true">
+    Id of the counterparty group
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    Name
+  </ResponseField>
+  <ResponseField name="archived" field-type="boolean" required="true">
+    Archived or not
+  </ResponseField>
+  <ResponseField name="unchanged" field-type="boolean" required="true">
+    It was already so: nothing was written
+  </ResponseField>
+  <ResponseField name="counterpartyId" field-type="string" required="true">
+    Id of the counterparty
+  </ResponseField>
+  <ResponseField name="counterpartyName" field-type="string" required="true">
+    Name of the counterparty
+  </ResponseField>
+</Expandable>

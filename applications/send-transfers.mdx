@@ -1,0 +1,102 @@
+---
+title: "Send transfers"
+description: "Pay out from addresses of the application: every possible answer, what to do with it, and the one rule that prevents a double payment."
+---
+
+```typescript
+const result = await app.transfer.create(
+  { fromAddressId, toAddress, asset: 'usdt', amountDecimal: '12.5', note: 'Payout 0042' },
+  { idempotencyKey: 'payout-0042' },
+)
+```
+
+The sender is always an address of the application. It does not need TRX for the network fee.
+
+## Before the first transfer
+
+1. The application has the right to transfer, and a policy that allows it.
+2. The key has the `transfers` scope, and the administrator who issued it [signed on their phone](/applications/keys#transfers-need-a-signature).
+3. The address holds enough of the token.
+
+Without a policy that allows it, a transfer is refused with `POLICY_DENIED`.
+
+## Every answer and what to do
+
+| Answer | What it means and what to do |
+|---|---|
+| `done` | The transfer is in the network. Save `txHash`: finished |
+| `awaiting_approval` | The policy asks people to sign. Save `requestId` and wait for the event |
+| `ApiError` with `closedTransferId` | This transfer failed for good. To pay anyway, use a **new** idempotency key |
+| `ApiError` without it | Nothing was sent. Deal with `code`, then repeat with the **same** key |
+| `OutcomeUnknownError` | There is no clear answer, the money may have left. Repeat later with the **same** key |
+
+<Callout kind="danger">
+  **One rule keeps you safe.** Take a new idempotency key only when `closedTransferId` is set or people declined the request. In every other case repeat with the old one. A new key after an unclear answer may pay twice.
+</Callout>
+
+In code:
+
+```typescript
+import { ApiError, OutcomeUnknownError } from '@v3finance/applications-sdk'
+
+async function send(payout: { key: string; fromAddressId: string; toAddress: string; amountDecimal: string }) {
+  const { key, ...transfer } = payout
+  try {
+    const result = await app.transfer.create({ ...transfer, asset: 'usdt' }, { idempotencyKey: key })
+    return result.state === 'done'
+      ? { status: 'sent', txHash: result.output.txHash }
+      : { status: 'waiting', requestId: result.requestId }
+  } catch (error) {
+    if (error instanceof OutcomeUnknownError) return { status: 'unknown' } // the same key, later
+    if (error instanceof ApiError && error.closedTransferId) return { status: 'failed', code: error.code }
+    if (error instanceof ApiError) return { status: 'not_sent', code: error.code } // the same key, once the reason is gone
+    throw error
+  }
+}
+```
+
+A transfer is answered when it is in the network. That may take more than a minute, so the client waits up to two.
+
+## Save the key first
+
+The order matters:
+
+<Steps>
+  <Step title="Write the payout down">
+    Save it in your database together with its idempotency key, before any call.
+  </Step>
+  <Step title="Call">
+    Pass exactly that key.
+  </Step>
+  <Step title="Write the answer down">
+    If your service stops between the second and the third step, start it again and repeat the call. The key is the same, so the money leaves once.
+  </Step>
+</Steps>
+
+A key made up right before the call protects nothing: after a crash there is nothing to repeat with.
+
+## When people have to sign
+
+With `awaiting_approval` the amount is reserved and people get a request on their phones. The outcome comes as an [`approval.resolved`](/applications/reference/events) event with the same `requestId`:
+
+| `status` | What it means |
+|---|---|
+| `approved` | People signed. Look at `output.status`: `confirmed` — sent, `failed` — it did not go through |
+| `rejected` | People declined. Nothing was sent |
+| `cancelled` | The request was withdrawn. Nothing was sent |
+
+## Refusals you will meet
+
+| Code | What it means |
+|---|---|
+| `POLICY_DENIED` | No policy of the application allows this transfer, or a limit is exceeded |
+| `AML_BLOCKED` | An AML rule of the vault denies it |
+| `INSUFFICIENT_BALANCE` | The address does not hold enough |
+| `INVALID_DESTINATION_ADDRESS` | `toAddress` is not an address of that network |
+| `DESTINATION_IS_SENDER` | The recipient is the sender itself |
+| `TOKEN_NOT_IN_NETWORK` | The token is not in the network of the address |
+| `TRANSFER_CONCURRENT` | Several transfers went out at once and together exceed a limit. Nothing was sent: repeat |
+| `KEY_TRANSFERS_NOT_SIGNED` | The key is not signed, or the one who signed is no longer an administrator |
+| `APPLICATION_PAUSED` | An administrator paused the application |
+
+The message never says which policy stopped the transfer. An administrator sees it in the journal of calls, in the **API** section.

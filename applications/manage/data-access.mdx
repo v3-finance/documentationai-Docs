@@ -1,0 +1,37 @@
+---
+title: "Data access"
+description: "Which balances and operations an application can read, and how an administrator opens addresses of people to it."
+---
+
+An application always reads its own addresses. Addresses of people are closed to it until an administrator opens them.
+
+## Open an address or a folder
+
+In **Settings → Vault Applications**, open the application and choose an address or a folder. A folder opens every address that is in it now and later; an address taken out of the folder closes.
+
+What becomes available:
+
+- the balance: [`address.balance`](/applications/reference/addresses#addressbalance);
+- deposits and transfers: [`operation.find`](/applications/reference/operations#operationfind);
+- the events `address.deposit` and `address.transfer`, for what happens from that moment on;
+- drafts from this address for a person to send, if the application may prepare drafts.
+
+What does **not** become available: sending. From an address of a person money is sent only by a person.
+
+<Callout kind="alert">
+  What a scenario has read is written in its run, and everyone with access to the application sees it. Open only what those people may see.
+</Callout>
+
+Access is closed at once. What was already written in runs stays there.
+
+## What needs no opening
+
+- **Counterparties, their addresses and groups** — the directory is common to the vault.
+- **Open expected payments and deals** of the vault.
+- **Rates** of the tokens.
+
+Addresses of other applications are never available, and there is no way to open them.
+
+## When something is closed
+
+The answer is the same as for an address that does not exist: `ADDRESS_NOT_FOUND`. It is never an empty list, so “no operations” always means that there are none.

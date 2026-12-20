@@ -1,0 +1,143 @@
+---
+title: "HTTP API"
+description: "Use the Application API from any language: requests, answers, events and checking a webhook."
+---
+
+The base address is `https://connect.v3.finance/v1`. Requests and answers are JSON. The machine-readable description is at [`/openapi.json`](https://connect.v3.finance/v1/openapi.json): most languages have a generator that makes a client out of it.
+
+| Request | What it does |
+|---|---|
+| `GET /me` | Whose key this is, which actions work, networks and tokens |
+| `POST /actions/{name}` | Any action: the name goes into the address, the input into the body |
+| `GET /events` | Events in order |
+
+## Who am I
+
+```bash
+curl https://connect.v3.finance/v1/me -H "Authorization: Bearer $V3_API_KEY"
+```
+
+## Call an action
+
+<CodeGroup tabs="cURL,Python">
+```bash
+curl https://connect.v3.finance/v1/actions/address.create \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: order-1001-address" \
+  -H "Content-Type: application/json" \
+  -d '{"network":"tron","label":"Order 1001"}'
+```
+
+```python
+import os
+import requests
+
+API = "https://connect.v3.finance/v1"
+
+
+def act(name: str, body: dict, idempotency_key: str | None = None) -> dict:
+    headers = {"Authorization": f"Bearer {os.environ['V3_API_KEY']}"}
+    if idempotency_key:
+        headers["Idempotency-Key"] = idempotency_key
+    # A transfer is answered once it is in the network: give it time.
+    answer = requests.post(f"{API}/actions/{name}", json=body, headers=headers, timeout=120)
+    data = answer.json()
+    if answer.status_code >= 400:
+        raise RuntimeError(f"{answer.status_code} {data['error']['code']}: {data['error']['message']}")
+    return data
+
+
+result = act("address.create", {"network": "tron", "label": "Order 1001"}, "order-1001-address")
+if result["state"] == "done":
+    print("Pay to", result["output"]["address"])
+```
+</CodeGroup>
+
+The answer always has the same shape:
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": { "addressId": "adr_9d3e", "address": "TExampleAddressOfTheApplication", "network": "tron" },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+
+<ResponseField name="callId" field-type="string | null" required="true">
+  The call in the journal of the application. Null for a read.
+</ResponseField>
+<ResponseField name="state" field-type="string" required="true" enum="done,awaiting_approval">
+  `done` comes with status 200, `awaiting_approval` with 202.
+</ResponseField>
+<ResponseField name="output" field-type="object | null" required="true">
+  The result of the action. Null while people are signing.
+</ResponseField>
+<ResponseField name="requestId" field-type="string | null" required="true">
+  The request people are signing. The `approval.resolved` event carries the same one.
+</ResponseField>
+<ResponseField name="replayed" field-type="boolean" required="true">
+  The call was already made, this is its saved answer.
+</ResponseField>
+<ResponseField name="test" field-type="boolean" required="true">
+  A test key: nothing was done.
+</ResponseField>
+
+## Repeat safely
+
+This is what the SDK does, and what your client has to do:
+
+1. No answer, or 502 — repeat with the **same** `Idempotency-Key`, with a growing pause.
+2. 409 `CALL_IN_PROGRESS` — the first call is still running: repeat in a few seconds.
+3. 429 — wait. The limits are counted per minute, for new addresses and AML checks per hour.
+4. Anything else is an answer: do not repeat it blindly.
+
+<Callout kind="alert">
+  After an unclear answer, only an answer **about that very call** settles it: it carries `callId`. If a repeat gets 401 or `APPLICATION_PAUSED`, that says nothing about the first attempt. Keep the work marked as unclear.
+</Callout>
+
+For transfers read [Send transfers](/applications/send-transfers) as well. A refusal closes the transfer when `details.links` contains an item with `"kind": "transfer"`. Only then a new payment needs a new key.
+
+## Read events
+
+```bash
+curl "https://connect.v3.finance/v1/events?after=latest&limit=100" -H "Authorization: Bearer $V3_API_KEY"
+```
+
+```json
+{ "items": [], "next": "deposit.credited:dep_b7f2", "more": false }
+```
+
+Pass `next` as `after` in the next request. `more: true` means there is more to read right away. Without `after` the feed starts from the very beginning.
+
+## Check a webhook
+
+Take a library from [standardwebhooks.com](https://www.standardwebhooks.com). In Python:
+
+```bash
+pip install standardwebhooks flask
+```
+
+```python
+import os
+from flask import Flask, request
+from standardwebhooks import Webhook, WebhookVerificationError
+
+app = Flask(__name__)
+webhook = Webhook(os.environ["V3_WEBHOOK_SECRET"])  # whsec_…
+
+
+@app.post("/v3-events")
+def v3_events():
+    try:
+        event = webhook.verify(request.get_data(), dict(request.headers))
+    except WebhookVerificationError:
+        return "", 400
+    save_once(event["id"], event)  # write it down, do the work afterwards
+    return "", 204
+```
+
+`get_data()` gives the raw body. The signature covers its exact bytes, so do not parse and serialize it again.

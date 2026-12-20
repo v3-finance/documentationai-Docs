@@ -1,0 +1,67 @@
+---
+title: "Applications"
+description: "Automate a V3 Finance vault: accept payments, send transfers and ask people for decisions, with your own code or with scenarios built without code."
+---
+
+An **application** is a participant of your vault that is not a person. It has its own addresses, its own rights and its own policies. There are two ways to make it work, and they go well together:
+
+- **Your service** — a website, a checkout, an accounting system — acts on its behalf through the Application API.
+- **Scenarios** are built on a canvas, without code, and run by themselves.
+
+```mermaid
+flowchart LR
+  S["Your service"] -->|"API key"| A["Application"]
+  C["Scenarios"] --> A
+  A -->|"allowed"| N["Network"]
+  A -->|"needs signatures"| P["People"]
+  P --> N
+  N -->|"events"| S
+```
+
+## What you can build
+
+<Columns cols="2">
+  <Card title="Accept payments" href="/applications/accept-payments" icon="arrow-down-to-line">
+    An address per order, and an event as soon as the money has come.
+  </Card>
+  <Card title="Send transfers" href="/applications/send-transfers" icon="send">
+    Payouts and refunds that are never sent twice.
+  </Card>
+  <Card title="Ask people" href="/applications/ask-people" icon="users">
+    A question to the right people, answered on their phones.
+  </Card>
+  <Card title="Expected payments" href="/applications/expected-payments" icon="calendar">
+    A plan of what has to come and go, linked to real operations.
+  </Card>
+</Columns>
+
+## How it is arranged
+
+- **One application — one vault.** A key belongs to one application and never reaches anything outside its vault.
+- **A key can do no more than its application.** The application has rights and policies; a key has scopes. An action needs both.
+- **A key never signs, never changes policies and never issues other keys.** People do that.
+- **Money of people stays with people.** From their addresses your service can only prepare a draft: the person sends it from their phone.
+- **Everything comes back as events.** Read them yourself or receive them at your address.
+
+## Where to start
+
+<Columns cols="2">
+  <Card title="Create an application" href="/applications/manage/create" icon="blocks">
+    Give it a name, people and rights.
+  </Card>
+  <Card title="Build a scenario" href="/applications/scenarios/overview" icon="workflow">
+    Steps on a canvas instead of code.
+  </Card>
+  <Card title="Quickstart" href="/applications/quickstart" icon="zap">
+    From a key to the first deposit in a few minutes.
+  </Card>
+  <Card title="All actions" href="/applications/reference/actions" icon="list">
+    The whole API on one page.
+  </Card>
+  <Card title="TypeScript SDK" href="/applications/typescript-sdk" icon="package">
+    Typed, without dependencies, with safe repeats built in.
+  </Card>
+  <Card title="Any other language" href="/applications/http-api" icon="terminal">
+    Plain HTTP and JSON, with examples in cURL and Python.
+  </Card>
+</Columns>

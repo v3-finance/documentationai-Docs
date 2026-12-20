@@ -1,0 +1,136 @@
+---
+title: "Data and formulas"
+description: "How values pass from step to step, and every function you can use to compute them."
+---
+
+Any field of a step takes either a fixed value or an **expression**: text with data in double braces.
+
+```text
+Payment for order {{ event.orderId }} received: {{ steps.paid.output.event.amountDecimal }} USDT
+```
+
+You rarely type these by hand: **Insert Data** lists everything available at this point, with values of the last run next to the names.
+
+## What data there is
+
+| Path | What it is |
+|---|---|
+| `event.…` | What came with the trigger: fields of the event, of the form or of the request |
+| `steps.<step>.output.…` | The result of a step that ran before this one |
+| `item`, `index` | The current item of **For Each** and its number, starting with 0 |
+| `error.code`, `error.message` | What went wrong, on an [error branch](/applications/scenarios/errors) |
+| `received.…` | The event that has come, in the extra condition of **Wait for an event** |
+
+Go deeper with a dot and a number: `steps.find.output.items.0.paymentId` is the payment id of the first item. A key with a dash goes into brackets: `event["order-id"]`.
+
+A step sees only what has certainly happened before it. The result of a step inside a branch is not available after the branch.
+
+**Missing data is an error**, not an empty value. A typo or an absent field stops the step instead of sending money to an empty address. For fields that may be absent use `isEmpty` and `ifEmpty`.
+
+## Types
+
+The editor knows what a field expects: an address, a network, a token, an amount, a date, yes or no. Data of the wrong type is marked while you edit. Types are strict: text does not become a number by itself, use `number(…)`.
+
+Amounts are decimal strings in whole units of the token, as everywhere in the API. See [Amounts](/applications/amounts-and-limits).
+
+## Formulas
+
+A formula computes a value from data:
+
+```text
+{{ floor(event.amountDecimal * 0.98, 6) }}
+```
+
+- Arithmetic: `+`, `-`, `*`, `/`, parentheses.
+- Comparison: `==`, `!=`, `>`, `>=`, `<`, `<=`.
+- Logic: `and`, `or`, `not`.
+- Values: numbers, text in quotes, `true`, `false`, `null`.
+
+**Numbers are exact.** `0.1 + 0.2` is `0.3`. After the point there are up to 18 digits, and the rest is dropped, not rounded up. A token takes fewer digits, so finish an amount with `floor(…, 6)`: an amount that is more precise than the token is refused.
+
+**There is no “now”.** A formula gives the same result whenever it is computed. Take the time from data: `createdAt` of a table row, `decidedAt` of an answer, or a date that came with the trigger.
+
+Joining text with `+` is not supported. Write the parts next to each other: `Order {{ event.orderId }}`.
+
+## Functions
+
+### Numbers
+
+| Function | Example | Result |
+|---|---|---|
+| `round(number, digits?)` | `round(2.345, 2)` | `2.35` |
+| `floor(number, digits?)` | `floor(2.349, 2)` | `2.34` |
+| `ceil(number, digits?)` | `ceil(2.341, 2)` | `2.35` |
+| `abs(number)` | `abs(-5)` | `5` |
+| `min(a, b, …)` | `min(3, 1, 2)` | `1` |
+| `max(a, b, …)` | `max(3, 1, 2)` | `3` |
+| `number(value)` | `number("12.50")` | `12.5` |
+
+`round` takes a half away from zero. Without `digits` all three round to a whole number. `min` and `max` take from 2 to 20 numbers.
+
+### Text
+
+| Function | Example | Result |
+|---|---|---|
+| `text(value)` | `text(12.5)` | `"12.5"` |
+| `upper(text)` | `upper("usdt")` | `"USDT"` |
+| `lower(text)` | `lower("USDT")` | `"usdt"` |
+| `trim(text)` | `trim("  order  ")` | `"order"` |
+| `len(value)` | `len("order")` | `5` |
+| `contains(textOrList, value)` | `contains("Order 1001", "1001")` | `true` |
+| `startsWith(text, part)` | `startsWith("INV-7", "INV")` | `true` |
+| `endsWith(text, part)` | `endsWith("INV-7", "7")` | `true` |
+| `replace(text, find, with)` | `replace("1-2-3", "-", "/")` | `"1/2/3"` |
+| `slice(text, start, end?)` | `slice("INV-1001", 4)` | `"1001"` |
+
+`slice` counts from 0, and `end` itself is not included: `slice("INV-1001", 0, 3)` is `"INV"`. Negative numbers count from the end. `replace` changes every occurrence. Letters matter in `contains`, `startsWith` and `endsWith`: compare `lower(…)` with `lower(…)` to ignore case.
+
+### Logic
+
+| Function | Example | Result |
+|---|---|---|
+| `if(condition, then, else)` | `if(2 > 1, "yes", "no")` | `"yes"` |
+| `ifEmpty(value, fallback)` | `ifEmpty("", "none")` | `"none"` |
+| `isEmpty(value)` | `isEmpty("")` | `true` |
+
+Empty means absent, `null`, an empty text, an empty list or an empty object. `if`, `and` and `or` do not compute the side they do not need, so `if(x == 0, 0, a / x)` never divides by zero.
+
+### Dates
+
+In the examples `event.at` is `2026-12-20T09:00:00Z` and `event.due` is a day later.
+
+| Function | Example |
+|---|---|
+| `isBefore(time, other)` | `isBefore(event.at, event.due)` gives `true` |
+| `isAfter(time, other)` | `isAfter(event.at, event.due)` gives `false` |
+| `addMinutes(time, amount)` | `addMinutes(event.at, 30)` gives `"2026-12-20T09:30:00.000Z"` |
+| `addHours(time, amount)` | `addHours(event.at, 2)` gives `"2026-12-20T11:00:00.000Z"` |
+| `addDays(time, amount)` | `addDays(event.at, 7)` gives `"2026-12-27T09:00:00.000Z"` |
+
+A negative amount goes back in time. Dates are written in ISO 8601.
+
+### Lists
+
+Some functions look at every item: inside them `item` is the current item and `index` is its number. In the examples `event.items` is a list of two orders: `{ "name": "A", "amount": "10", "paid": true }` and `{ "name": "B", "amount": "2.5", "paid": false }`.
+
+| Function | Example | Result |
+|---|---|---|
+| `count(list, condition?)` | `count(event.items, item.paid)` | `1` |
+| `sum(list, value?)` | `sum(event.items, item.amount)` | `12.5` |
+| `filter(list, condition)` | `len(filter(event.items, item.paid))` | `1` |
+| `map(list, value)` | `join(map(event.items, item.name))` | `"A, B"` |
+| `first(list)` | `first(event.items).name` | `"A"` |
+| `last(list)` | `last(event.items).name` | `"B"` |
+| `any(list, condition)` | `any(event.items, item.paid)` | `true` |
+| `all(list, condition)` | `all(event.items, item.paid)` | `false` |
+| `sort(list, key?, order?)` | `first(sort(event.items, item.amount, "desc")).name` | `"A"` |
+| `join(list, separator?)` | `join(map(event.items, item.name), " / ")` | `"A / B"` |
+
+- `first` and `last` of an empty list give `null`; follow them with `ifEmpty`. `count` and `sum` give `0`, `all` gives `true`, `any` gives `false`.
+- `sort` goes up unless the order is `"desc"`. Numbers are compared as numbers, text by characters; a mix of both is an error.
+- `join` puts a comma and a space between items by default.
+- `contains` also looks for a value in a list.
+
+### Limits of a formula
+
+A formula may have up to 2,000 characters and up to 32 levels of nesting. A list may have up to 1,000 items, and one formula may go through up to 10,000 items in all.

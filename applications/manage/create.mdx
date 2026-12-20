@@ -1,0 +1,43 @@
+---
+title: "Create an application"
+description: "Who creates applications, where, and what pausing and archiving do."
+---
+
+Applications live in **Settings → Vault Applications** in the [web version](https://app.v3.finance). A vault administrator creates them; everyone else sees the applications they have access to.
+
+<Steps>
+  <Step title="Create it" title-type="h2">
+    Press **Create Application** and give it a name of up to 80 characters. The description, up to 500 characters, is for people: say what the application is for.
+  </Step>
+  <Step title="Give access to people" title-type="h2">
+    Choose people or groups and a level for each. You are not added by yourself. See [People and access](/applications/manage/people).
+  </Step>
+  <Step title="Ask for rights and policies" title-type="h2">
+    A new application may do nothing. A V3 Finance platform administrator opens what it needs. See [Rights and policies](/applications/manage/rights-and-policies).
+  </Step>
+  <Step title="Put it to work" title-type="h2">
+    Build a [scenario](/applications/scenarios/overview) that works by itself, or issue a [key](/applications/keys) and let your own service act.
+  </Step>
+</Steps>
+
+One application belongs to one vault and stays in it. If you have several vaults, create an application in each.
+
+<Callout kind="info">
+  Applications are switched on per vault. If the section says that applications are not switched on in this vault, ask V3 Finance.
+</Callout>
+
+## States
+
+| State | What happens |
+|---|---|
+| Active | The application works |
+| Paused | Nothing is done in its name: no transfers, no addresses, no scenario steps. Actions by a key are refused with `APPLICATION_PAUSED`, reads included. People keep their access |
+| Archived | The same, and the application leaves the list. Its name becomes free, and new access cannot be given |
+
+A pause is the fastest way to stop everything at once. A transfer that is still waiting for signatures is refused once people sign it, and its money returns to the available balance. Money that comes to the addresses is still credited: a pause never blocks deposits.
+
+Applications are not deleted: their addresses and their history stay for good. An archived one can be restored. If its name has been taken meanwhile, give it a new one first.
+
+## One application or several
+
+Make a separate application when the money, the people or the rules differ. Payouts to suppliers and payments of customers are usually two applications: each has its own addresses, limits and keys, and pausing one does not touch the other.

@@ -1,0 +1,160 @@
+---
+title: "Error codes"
+description: "Every code the Application API answers with, what it means and its HTTP status."
+---
+
+{/* Generated from the API description by npm run site in applications-sdk. Do not edit by hand. */}
+
+How to handle them is in [Errors](/applications/errors). Branch on `code`, not on the text. The list grows: treat an unfamiliar code by its status.
+
+Webhooks that start scenarios have a few codes of their own: see [Scenario webhooks](/applications/scenarios/webhooks#answers).
+
+## The request and the key
+
+| Code | Status | What it means |
+|---|---|---|
+| `NOT_FOUND` | 404 | There is no such path |
+| `HTTPS_REQUIRED` | 403 | Use https: the key travels in every request |
+| `CROSS_SITE_REQUEST_REFUSED` | 403 | Requests from web pages are refused: the key belongs on a server |
+| `BODY_INVALID` | 400 | The body must be a JSON object |
+| `BODY_TOO_LARGE` | 400 | The body is larger than 16 KB |
+| `PARAMETER_INVALID` | 400 | A parameter does not fit |
+| `CURSOR_INVALID` | 400 | There is no such cursor in the feed of this application |
+| `API_KEY_INVALID` | 401 | The application key is missing or wrong: send the header Authorization: Bearer v3app_… |
+| `API_KEY_REVOKED` | 401 | The key is revoked |
+| `API_KEY_EXPIRED` | 401 | The key has expired |
+| `API_KEY_RATE_LIMITED` | 429 | Too many requests by this key within a minute. Try again later |
+| `CALLS_RATE_LIMITED` | 429 | Too many changes by this application within a minute. Try again later |
+| `SCOPE_REQUIRED` | 403 | The key lacks a scope: see details.scope |
+| `ACTION_UNKNOWN` | 404 | There is no such action |
+| `ACTION_INPUT_INVALID` | 400 | The data does not fit the action |
+| `IDEMPOTENCY_KEY_REQUIRED` | 400 | The action changes something: the Idempotency-Key header is required |
+| `IDEMPOTENCY_KEY_INVALID` | 400 | Idempotency-Key must be 8–100 letters, digits, - and _ |
+| `IDEMPOTENCY_KEY_REUSED` | 409 | This Idempotency-Key was already used with another action or other data |
+| `CALL_IN_PROGRESS` | 409 | This call is still running. Repeat it in a few seconds |
+| `OUTCOME_UNKNOWN` | 502 | The outcome is unknown. Repeat with the same Idempotency-Key: nothing is carried out twice |
+| `CUSTODY_UNREACHABLE` | 502 | The vault did not answer. Repeat the request |
+| `INTERNAL` | 500 | Something broke on our side. If this was a change, repeat it with the same Idempotency-Key |
+
+## The application, its policies and AML rules
+
+| Code | Status | What it means |
+|---|---|---|
+| `APPLICATION_NOT_FOUND` | 404 | The application of this key does not exist |
+| `APPLICATIONS_DISABLED` | 409 | Applications are not enabled in this vault |
+| `APPLICATION_PAUSED` | 409 | The application is paused |
+| `APPLICATION_ARCHIVED` | 409 | The application is archived |
+| `APPLICATION_NOT_PERMITTED` | 403 | The application itself is not allowed to do this. A platform administrator can allow it |
+| `POLICY_DENIED` | 403 | Denied by the application's policies |
+| `POLICY_BLOCKED` | 409 | Denied by the application's policies |
+| `POLICY_UNREADABLE` | 409 | One of the application's policies cannot be read: an administrator has to fix it |
+| `AML_BLOCKED` | 403 | Denied by an AML rule of the vault |
+| `AML_NO_ELIGIBLE_OFFICER` | 409 | An AML rule requires an AML officer's signature, and the vault has no officer |
+| `APPROVAL_UNSATISFIABLE` | 409 | The policy requires more signatures than there are people to sign |
+| `APPROVAL_NOT_SUPPORTED` | 409 | The policy requires a signature, and this action cannot wait for one |
+
+## Addresses, networks, tokens and rates
+
+| Code | Status | What it means |
+|---|---|---|
+| `ADDRESS_NOT_FOUND` | 404 | There is no such address or it is not open to the application |
+| `ADDRESS_NOT_IN_VAULT` | 409 | There is no such address or it is not open to the application |
+| `INVALID_ADDRESS` | 400 | This is not an address of that network |
+| `NETWORK_NOT_FOUND` | 404 | There is no such network: see networks in GET /me |
+| `NETWORK_NOT_IN_VAULT` | 409 | This network is not connected to the vault: see networks in GET /me |
+| `NETWORK_NOT_REGISTERED` | 409 | There is no such network: see networks in GET /me |
+| `NETWORK_NOT_MONITORED` | 409 | Deposits in this network are not watched yet, so addresses are not created in it |
+| `NETWORK_NOT_READY` | 409 | This network is not ready to send |
+| `APPLICATION_NETWORK_UNSUPPORTED` | 409 | Applications do not work with this network yet |
+| `APPLICATION_ADDRESS_RATE_LIMITED` | 429 | The application has created too many addresses within an hour. Try again later |
+| `SYSTEM_ADDRESS_INVALID` | 400 | The data of the address does not fit |
+| `TOKEN_NOT_FOUND` | 404 | There is no such token: see tokens in GET /me |
+| `TOKEN_NOT_IN_NETWORK` | 409 | The token is not in the network of this address |
+| `TOKEN_NETWORK_MISMATCH` | 409 | The token is not in the network of this address |
+| `INVALID_AMOUNT` | 409 | The amount must be a decimal string with no more decimal places than the token has |
+| `RATE_NOT_SUPPORTED` | 409 | There is no rate for this token |
+| `RATES_UNAVAILABLE` | 409 | The rate is not available right now. Try again later |
+| `PERIOD_INVALID` | 409 | since is later than until |
+| `AML_CHECK_RATE_LIMITED` | 429 | The application has used up its paid AML checks for this hour. Try again later |
+
+## Transfers
+
+| Code | Status | What it means |
+|---|---|---|
+| `KEY_TRANSFERS_NOT_SIGNED` | 403 | Transfers by this key are not signed: the person who issued the key signs them on their phone, and they must still be an administrator |
+| `INSUFFICIENT_BALANCE` | 409 | The address does not have enough money |
+| `INSUFFICIENT_GAS` | 409 | The address does not have enough of the network's coin to pay the fee |
+| `INVALID_DESTINATION_ADDRESS` | 409 | toAddress is not an address of that network |
+| `DESTINATION_IS_SENDER` | 409 | The recipient is the sender itself |
+| `INVALID_NOTE` | 409 | note must be up to 500 characters, without control characters |
+| `TRANSFER_CONCURRENT` | 409 | Another transfer of the application went out at the same time and together they exceed a limit. No money moved, repeat |
+| `ADDRESS_BUSY` | 409 | The previous transfer from this address is not finished. Try again later |
+| `ONCHAIN_BALANCE_UNAVAILABLE` | 409 | The balance could not be checked in the network, nothing was sent. Try again later |
+| `ONCHAIN_STATE_UNAVAILABLE` | 409 | The state of the address could not be checked in the network, nothing was sent. Try again later |
+| `REVERTED_ON_CHAIN` | 409 | The network rejected the transaction |
+| `NOT_BROADCAST` | 409 | The transfer was not sent |
+| `TRANSFER_FAILED` | 409 | The transfer failed |
+| `TRANSFER_REJECTED` | 409 | People declined the transfer |
+| `TRANSFER_CANCELLED` | 409 | The transfer was cancelled |
+
+## Operations, categories and counterparties
+
+| Code | Status | What it means |
+|---|---|---|
+| `OPERATION_NOT_FOUND` | 404 | There is no such operation among the operations of this application's addresses |
+| `OPERATION_AWAITING_APPROVAL` | 409 | The transfer is waiting for signatures: set the counterparty after it is decided |
+| `OPERATION_NOT_SENT` | 409 | The transfer is not sent yet: link it once it is |
+| `OPERATION_OVERALLOCATED` | 409 | The operation has less left to link |
+| `CATEGORY_NOT_FOUND` | 404 | There is no such category in this vault |
+| `CATEGORY_NOT_ALLOWED` | 409 | An administrator has not opened this category to applications |
+| `CATEGORY_ARCHIVED` | 409 | The category is archived |
+| `CATEGORY_APPLIES_TO` | 409 | The category is not for this kind of operation |
+| `CATEGORY_FIELD_ARCHIVED` | 409 | A field of the category is archived |
+| `CATEGORY_FIELD_LINK` | 409 | A currency field needs its currency |
+| `CATEGORY_FIELD_OPTION` | 409 | A value is not among the options of its field |
+| `CATEGORY_FIELD_REQUIRED` | 409 | A required field of the category is empty |
+| `CATEGORY_FIELD_TYPE` | 409 | A value does not fit the type of its field |
+| `CATEGORY_FIELD_UNKNOWN` | 409 | The category has no such field |
+| `ASSIGNMENT_STALE` | 409 | The operation was changed at the same time. Repeat |
+| `COUNTERPARTY_NOT_FOUND` | 404 | There is no such counterparty in this vault |
+| `COUNTERPARTY_ARCHIVED` | 409 | The counterparty is archived |
+| `GROUP_NOT_FOUND` | 404 | There is no such counterparty group in this vault |
+| `GROUP_ARCHIVED` | 409 | The counterparty group is archived |
+| `NAME_TAKEN` | 409 | The vault already has a counterparty with this name |
+| `CODE_TAKEN` | 409 | The vault already has a group with this code |
+| `ADDRESS_TAKEN` | 409 | This address already belongs to another counterparty |
+| `ADDRESS_IS_VAULT_ADDRESS` | 409 | This is an address of the vault itself, it cannot belong to a counterparty |
+| `ALREADY_MEMBER` | 409 | The counterparty is already in this group |
+| `DIRECTORY_TEXT_INVALID` | 400 | A name or a description is too long or has control characters |
+| `DIRECTORY_CHANGED` | 409 | The record was changed at the same time. Repeat |
+| `DIRECTORY_REQUESTS_LIMIT` | 409 | The application has too many undecided requests about counterparties: people have to decide them first |
+
+## Expected payments and deals
+
+| Code | Status | What it means |
+|---|---|---|
+| `PAYMENT_NOT_FOUND` | 404 | There is no such payment among the open payments of this vault |
+| `PAYMENT_NOT_OPEN` | 409 | The payment is closed or cancelled |
+| `PAYMENT_FORBIDDEN` | 409 | Only payments and deals created by this application can be changed |
+| `PAYMENT_INVALID` | 409 | The data of the payment does not fit |
+| `PAYMENT_CHANGED` | 409 | The payment was changed at the same time. Repeat |
+| `PAYMENT_OPERATION_MISMATCH` | 409 | The operation does not fit the payment: the direction, the token or the counterparty is different |
+| `PAYMENT_OVERALLOCATED` | 409 | The payment needs less |
+| `PAYMENT_NOTHING_TO_ALLOCATE` | 409 | There is nothing to link: the operation is used up or the payment is settled |
+| `PAYMENT_AMOUNT_BELOW_ALLOCATED` | 409 | The new amount is less than what is already linked |
+| `PAYMENT_HAS_OPERATIONS` | 409 | The payment has linked operations: close it instead of cancelling |
+| `PAYMENT_RESERVED` | 409 | Money is reserved for this payment: a person has to release it first |
+| `DEAL_NOT_FOUND` | 404 | There is no such deal in this vault |
+
+## People and drafts
+
+| Code | Status | What it means |
+|---|---|---|
+| `NOTICE_TEXT_INVALID` | 400 | message must be 1–500 characters, without control characters |
+| `DECISION_TEXT_INVALID` | 400 | question must be 1–500 characters, without control characters |
+| `DECISION_NO_PEOPLE` | 409 | There are fewer people to decide than approvals asked for |
+| `DRAFT_NOT_FOUND` | 404 | The application has no such draft |
+| `DRAFT_PERSON_NOT_FOUND` | 404 | This person has no role in the application |
+| `DRAFT_RECIPIENT_NOT_ALLOWED` | 409 | The recipient must be an address of this vault or of a counterparty in the directory, in the same network |
+| `DRAFT_LIMIT` | 409 | The application has too many drafts that are not sent |
+| `ADDRESS_TRANSFER_FORBIDDEN` | 409 | This person may not transfer from the sender's address |

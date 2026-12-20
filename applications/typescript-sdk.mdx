@@ -1,0 +1,73 @@
+---
+title: "TypeScript SDK"
+description: "Install and set up @v3finance/applications-sdk, the official client of the Application API."
+---
+
+```bash
+npm install @v3finance/applications-sdk
+```
+
+The package is typed, has no dependencies and runs in Node.js 20 or newer, Bun, Deno and Cloudflare Workers. Server side only.
+
+```typescript
+import { ApplicationClient } from '@v3finance/applications-sdk'
+
+const app = new ApplicationClient({
+  apiKey: process.env.V3_API_KEY!,
+  timeoutMs: 120_000, // a call together with its repeats; 30 s for reads and 120 s for changes by default
+  maxRetries: 3, // 0 turns repeats off
+})
+```
+
+## Actions are methods
+
+`address.balance` is `app.address.balance(…)`. A read returns the result itself:
+
+```typescript
+const { availableDecimal } = await app.address.balance({ addressId, asset: 'usdt' })
+```
+
+A change also takes an idempotency key and answers one of two things. Check `state` first, then TypeScript knows which:
+
+```typescript
+const result = await app.address.create({ network: 'tron' }, { idempotencyKey: 'order-1001-address' })
+
+if (result.state === 'done') console.log(result.output.address)
+else console.log('Waiting for signatures', result.requestId)
+```
+
+## What it does for you
+
+- Repeats a lost request with the same idempotency key, and never repeats a change without one.
+- Waits out the request limits.
+- Tells an unclear outcome from a refusal: `OutcomeUnknownError` is never an `ApiError`.
+- Follows the feed of events and checks webhooks.
+
+## Options of a call
+
+Every call takes `signal` and its own `timeoutMs`:
+
+```typescript
+await app.operation.find({ direction: 'in' }, { timeoutMs: 10_000, signal })
+```
+
+## Test your webhook handler
+
+`signWebhook` signs a sample event the way V3 Finance does:
+
+```typescript
+import { signWebhook } from '@v3finance/applications-sdk'
+
+const { headers, body } = await signWebhook({ event: sampleEvent, secret: process.env.V3_WEBHOOK_SECRET! })
+await fetch('http://localhost:3000/v3-events', { method: 'POST', headers, body })
+```
+
+## An action newer than your version
+
+Call it by name until you update the package:
+
+```typescript
+await app.act('thing.create', { name: 'New' }, { idempotencyKey: 'thing-1' })
+```
+
+Four ready programs are inside the package, in `examples/`: check a key, accept payments, send a payout, receive webhooks. Copy one into your project to run it.

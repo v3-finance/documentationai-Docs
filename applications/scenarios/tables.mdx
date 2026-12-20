@@ -1,0 +1,53 @@
+---
+title: "Tables"
+description: "Keep data between runs: orders, lists of recipients, counters. Create a table, fill it and use it in steps."
+---
+
+A run forgets everything when it ends. What has to be remembered goes into a **table** of the application: which orders are paid, whom to pay on Friday, what was already processed.
+
+Tables hold your data, not money. Balances always come from the **Address Balance** step.
+
+## Create a table
+
+People with the “Manage” level create tables in the **Tables** section. A table has a name and up to 30 columns. A column has a key, which steps refer to, a name for people, and a type:
+
+| Type | What it holds |
+|---|---|
+| Text | Any text |
+| Amount | A decimal number, exact |
+| Yes or no | `true` or `false` |
+| Date and time | A moment in ISO 8601 with a time zone |
+
+The key and the type cannot be changed later, so think of them at the start. New columns can be added at any time.
+
+Every row also has `id`, `createdAt` and `updatedAt`, which fill in by themselves. Rows can be added and edited by hand, too.
+
+## The Table step
+
+| What to do | Settings | Result |
+|---|---|---|
+| Insert a row | Values of columns | `row` |
+| Find rows | Conditions, order, how many | `rows`, `count`, `found`, `first` |
+| Update rows | At least one condition, new values | `rows`, `count` |
+
+- Up to 10 conditions, and all of them must be true. Any column can be compared with “equals” and “does not equal”; amounts and dates also with greater and less, before and after.
+- **Find rows** returns up to 100 rows. `count` is how many were returned, `found` is whether there are any, `first` is the first one.
+- **Update rows** changes up to 100 rows. If more of them fit the conditions, the step fails and nothing is changed.
+- A repeated step does not insert a second row.
+
+## Examples
+
+**Do something once per order.** Find a row by the order number. If it is found, end the run. If not, insert it and go on.
+
+**Pay a list.** Find rows where `paid` is no, go through them with **For Each**, send a transfer for each and update its row.
+
+## Limits
+
+| What | Limit |
+|---|---|
+| Tables in an application | 20 |
+| Columns in a table | 30 |
+| Rows in a table | 10,000 |
+| Size of a row | 8 KB |
+
+A table or a column that a scenario outside the archive uses cannot be deleted.

@@ -1,0 +1,75 @@
+---
+title: "Accept payments"
+description: "Give every order its own address and credit the order when the deposit comes, exactly once."
+---
+
+Deposits in a blockchain carry no order number. So give every order its own address: the address tells you whose money has come.
+
+```mermaid
+sequenceDiagram
+  participant C as Customer
+  participant S as Your service
+  participant V as V3 Finance
+  S->>V: address.create (order-1001-address)
+  V-->>S: address
+  S->>C: Pay to this address
+  C->>V: Sends the money
+  V-->>S: deposit.credited
+  S->>S: Credit the order once
+```
+
+## Create the address
+
+```typescript
+const result = await app.address.create(
+  { network: 'tron', label: `Order ${order.id}` },
+  { idempotencyKey: `order-${order.id}-address` },
+)
+if (result.state !== 'done') throw new Error(`Waiting for signatures: ${result.requestId}`)
+
+await saveAddress(order.id, result.output.addressId, result.output.address)
+```
+
+Save `addressId` next to the order: events name the address by it. The label is for people — they see it in V3 Finance.
+
+## Credit the order
+
+The event comes once the money is on the address and can be spent.
+
+```typescript
+import type { EventOf } from '@v3finance/applications-sdk'
+
+async function credited(event: EventOf<'deposit.credited'>): Promise<void> {
+  const { depositId, addressId, amountDecimal, asset } = event.payload
+  // One transaction of your database: the unique index on depositId stops a repeat.
+  await creditOrderOnce({ depositId, addressId, amountDecimal, asset })
+}
+```
+
+<Callout kind="alert">
+  The same event may come twice. Keep a unique index on `depositId` and write it in the same transaction as the credit. Then a repeat changes nothing.
+</Callout>
+
+What to think through:
+
+- **The amount may differ** from the one you asked for. Compare decimal strings with a decimal library, never as a `number`.
+- **There may be several deposits** to one address. Add them up instead of waiting for a single exact one.
+- **Another token may come.** Look at `asset`, not only at the amount.
+- **A late deposit** may come after the order is cancelled. The address keeps working: decide what you do with such money.
+
+## Collect the money
+
+Money stays on the addresses of the orders. To gather it on one address, find the ones that hold something and transfer from each:
+
+```typescript
+const { items } = await app.address.find({ asset: 'usdt', minAmountDecimal: '10', exceptAddressId: mainAddressId })
+
+for (const item of items) {
+  await app.transfer.create(
+    { fromAddressId: item.addressId, toAddress: mainAddress, asset: 'usdt', amountDecimal: item.availableDecimal },
+    { idempotencyKey: await savedKeyFor(item) }, // saved before the call, see Send transfers
+  )
+}
+```
+
+`address.find` answers with up to 100 addresses, fullest first. `truncated: true` means there are more: run it again after the transfers.

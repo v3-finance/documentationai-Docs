@@ -1,0 +1,159 @@
+---
+title: "People"
+description: "Notify the people of the application and ask them for a decision."
+---
+
+{/* Generated from the API description by npm run site in applications-sdk. Do not edit by hand. */}
+
+People answer on their phones. See [Ask people](/applications/ask-people) for how it works from start to finish.
+
+## people.notify
+
+Notify the application's people on their phones.
+
+`POST /actions/people.notify` · scope `people` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.people.notify({ audience: 'managers', message: 'The payout address is running low: 40 USDT left' }, { idempotencyKey: 'low-balance-2026-12-20' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/people.notify \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: low-balance-2026-12-20" \
+  -H "Content-Type: application/json" \
+  -d '{"audience":"managers","message":"The payout address is running low: 40 USDT left"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "recipients": "2"
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="audience" param-type="string" enum="managers,everyone" required="true">
+  Who: `managers` — people with the “Manage” level, `everyone` — everyone with a role in the application
+</ParamField>
+<ParamField body="message" param-type="string" required="true">
+  The text, up to 500 characters. The title is always the application's name
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="recipients" field-type="string" required="true">
+    How many people got it
+  </ResponseField>
+</Expandable>
+
+## decision.request
+
+Ask the application's people for a decision: they answer on their phones, the outcome comes as an `approval.resolved` event.
+
+`POST /actions/decision.request` · scope `people` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.decision.request({ question: 'Refund 12.5 USDT for order 1001?', audience: 'managers', approvals: 1 }, { idempotencyKey: 'refund-0007-decision' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/decision.request \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: refund-0007-decision" \
+  -H "Content-Type: application/json" \
+  -d '{"question":"Refund 12.5 USDT for order 1001?","audience":"managers","approvals":1}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "awaiting_approval",
+  "output": null,
+  "requestId": "req_a4d9",
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="question" param-type="string" required="true">
+  The question, up to 500 characters
+</ParamField>
+<ParamField body="audience" param-type="string" enum="managers,everyone" required="true">
+  Who: `managers` — people with the “Manage” level, `everyone` — everyone with a role in the application
+</ParamField>
+<ParamField body="approvals" param-type="number" required="true">
+  How many people have to agree; 1–10
+</ParamField>
+
+### Result
+
+Always `awaiting_approval`: the outcome comes as an [`approval.resolved`](/applications/reference/events) event with the same `requestId`.
+
+## decision.cancel
+
+Withdraw your request for a decision. A decided one is left as is and its outcome is returned.
+
+`POST /actions/decision.cancel` · scope `people` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.decision.cancel({ requestId: 'req_a4d9' }, { idempotencyKey: 'refund-0007-decision-cancel' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/decision.cancel \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: refund-0007-decision-cancel" \
+  -H "Content-Type: application/json" \
+  -d '{"requestId":"req_a4d9"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "requestId": "req_a4d9",
+    "status": "cancelled"
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="requestId" param-type="string" required="true">
+  Id of the request for signatures or a decision; up to 100 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="requestId" field-type="string" required="true">
+    Id of the request for signatures or a decision
+  </ResponseField>
+  <ResponseField name="status" field-type="string" enum="approved,rejected,cancelled,pending" required="true">
+    Status
+  </ResponseField>
+</Expandable>

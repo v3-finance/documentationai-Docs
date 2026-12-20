@@ -1,0 +1,89 @@
+---
+title: "Receive events"
+description: "Two ways to learn about deposits, transfers and decisions: read the feed yourself or receive signed webhooks."
+---
+
+Both ways give the same events in the same order. Pick one.
+
+| | Read the feed | Receive webhooks |
+|---|---|---|
+| Needs a public address | No | Yes, https |
+| How fast | As often as you ask | Right away |
+| Who keeps the place | You save a cursor | V3 Finance |
+| Set up by | You, in code | An administrator, in the **API** section |
+
+## Read the feed
+
+```typescript
+for await (const page of app.events.follow({ after: await loadCursor() })) {
+  for (const event of page.items) await handle(event)
+  await saveCursor(page.next)
+}
+```
+
+- `after: null` reads from the very beginning, `after: 'latest'` skips the past.
+- Save the cursor **after** the work. Then a crash repeats a page instead of losing it.
+- `kinds` limits the feed: `{ kinds: ['deposit.credited'] }`.
+- `app.events.list()` gives a single page, up to 100 events.
+
+## Receive webhooks
+
+An administrator adds a subscription in the **API** section: your https address and, if needed, only some kinds of events. The `whsec_…` secret is shown once. An application may have up to five subscriptions.
+
+Check every request before you read it:
+
+```typescript
+import { verifyWebhook, WebhookError } from '@v3finance/applications-sdk'
+
+export async function POST(request: Request): Promise<Response> {
+  try {
+    const event = await verifyWebhook({
+      headers: request.headers,
+      body: await request.text(), // the raw body, not parsed JSON
+      secret: process.env.V3_WEBHOOK_SECRET!,
+    })
+    await queue(event) // write it down, do the work afterwards
+    return new Response(null, { status: 204 })
+  } catch (error) {
+    if (error instanceof WebhookError) return new Response(null, { status: 400 })
+    throw error // 5xx: the event will come again
+  }
+}
+```
+
+<Callout kind="info">
+  The signature covers the exact bytes of the body. With Express use `express.raw({ type: 'application/json' })` for this route.
+</Callout>
+
+### How delivery works
+
+- **In order.** The next event is sent after a 2xx answer to the previous one.
+- **Ten seconds.** Answer fast: write the event down and work on it later.
+- **Repeats.** Without a 2xx we try again after 10 seconds, 1 minute, 5 minutes, 30 minutes, 2 hours, 6 hours and 12 hours.
+- **Then it stops.** After the last attempt the subscription stops and the people who manage the application are notified. Nothing is lost: once it is resumed, delivery goes on from the same place.
+- **410 stops it at once.** Answer so when the address is gone for good.
+- **Redirects are not followed.**
+
+An administrator can send a test event from the same section. Its id starts with `test:`.
+
+### The signature
+
+It follows the open [Standard Webhooks](https://www.standardwebhooks.com) specification, so a ready-made check exists for most languages. Three headers come with every request:
+
+| Header | |
+|---|---|
+| `webhook-id` | The id of the event |
+| `webhook-timestamp` | When it was sent, in seconds |
+| `webhook-signature` | `v1,` and a base64 HMAC-SHA256 of `id.timestamp.body` |
+
+Drop anything unsigned or older than five minutes; `verifyWebhook` does both. After the secret is changed, requests carry both signatures for a day. Put the new secret in place within that time and nothing is lost. An example in Python is in [HTTP API](/applications/http-api#check-a-webhook).
+
+## The same event may come twice
+
+This is true for both ways. Recognize a repeat by `event.id`, or by the id of what happened: `depositId`, `transferId`, `requestId`. Write it down in the same transaction as your work.
+
+## Accept what you do not know
+
+New kinds of events appear. Answer 2xx to an unfamiliar one. An error would stop the delivery of everything after it.
+
+All kinds and their fields are in [Events](/applications/reference/events).

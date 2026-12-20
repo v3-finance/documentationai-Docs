@@ -1,0 +1,42 @@
+---
+title: "Access keys"
+description: "Passwords and tokens of other services that scenarios send in HTTP requests, without showing them to anyone."
+---
+
+An **HTTP Request** often needs a password or a token of the service it calls. Keep it in **Access keys**, not in the text of the scenario: everyone with access to the application sees a scenario and its runs, and nobody sees an access key.
+
+<Callout kind="info">
+  These are keys **of other services**. Keys of the Application API are issued in the **API** section: see [Keys and rights](/applications/keys).
+</Callout>
+
+## Add a key
+
+A vault administrator adds it in the **Access keys** section:
+
+| Field | What it takes |
+|---|---|
+| Name | Up to 64 Latin letters, digits, `_` and `-`, starting with a letter: `CRM_TOKEN` |
+| Host | The only host the key may be sent to: `api.example.com` |
+| Value | Up to 4,096 characters, without line breaks |
+
+The value is encrypted and never shown again, not even to the person who set it. An application may have up to 50 access keys.
+
+## Use it
+
+In a header of an **HTTP Request**:
+
+```text
+Authorization: Bearer {{ secret("CRM_TOKEN") }}
+```
+
+Or as the password in **Authorization: Basic**.
+
+- A key goes **only to its own host**. A request to any other host with this key is refused when the scenario is saved and once more when it runs.
+- A key cannot be put into an address, a body or any other step: those are written in the log.
+- A scenario that sends an access key is switched on by a vault administrator.
+
+## Change or delete it
+
+Set a new value under the same name, and every scenario uses it from the next request on. To move a key to another host, set the value again: only someone who has the key can decide where it goes.
+
+A key that is used by a scenario outside the archive cannot be deleted. Remove it from the scenario first.

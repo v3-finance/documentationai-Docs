@@ -1,0 +1,49 @@
+---
+title: "Errors"
+description: "The shape of an error, which ones to repeat and which ones need a person."
+---
+
+Every refusal has the same shape:
+
+```json
+{
+  "error": {
+    "code": "INSUFFICIENT_BALANCE",
+    "message": "The address does not have enough money",
+    "details": { "callId": "call_2f6a" }
+  }
+}
+```
+
+Branch on `code`. The text is for people and may change. `details` helps to find the cause: `field` names the wrong field, `scope` the missing scope, `callId` the call in the journal that an administrator sees.
+
+## What to do
+
+| Status | What it means | Repeat? |
+|---|---|---|
+| 400 | The request is wrong | No, fix it |
+| 401 | The key is not accepted | No, replace the key |
+| 403 | Not allowed by a scope, a right, a policy or an AML rule | After an administrator changes something |
+| 404 | There is no such action or address | No |
+| 409 | Not now: not enough money, the application is paused, the same call is running | Yes, once the reason is gone |
+| 429 | Too many requests | Yes, later: the limits are counted per minute or per hour |
+| 502 | There is no clear answer | Yes. **For a change — only with the same idempotency key** |
+
+<Callout kind="danger">
+  502 on a transfer is not a refusal. The money may have left. Never repeat it with a new idempotency key: see [Send transfers](/applications/send-transfers).
+</Callout>
+
+## Errors of the SDK
+
+The client repeats by itself what is safe to repeat. What reaches your code is one of these:
+
+| Class | What it means and what to do |
+|---|---|
+| `ApiError` | The API refused, this request did nothing. Look at `code` and `field` |
+| `OutcomeUnknownError` | A change was sent, there is no clear answer. Repeat with the same `idempotencyKey` |
+| `ConnectionError` | A read got no answer. Repeat |
+| `WebhookError` | The webhook cannot be trusted. Answer 400 |
+
+All of them extend `V3Error`. A `TypeError` means a mistake in the code, such as a missing idempotency key.
+
+All codes are in [Error codes](/applications/reference/error-codes).

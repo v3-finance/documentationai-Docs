@@ -1,0 +1,185 @@
+---
+title: "SDK reference"
+description: "Everything that @v3finance/applications-sdk exports: the client, options, results, events, webhooks and errors."
+---
+
+How to install it and where to begin is in [TypeScript SDK](/applications/typescript-sdk).
+
+## ApplicationClient
+
+Takes `ClientOptions`:
+
+```typescript
+const app = new ApplicationClient({ apiKey: process.env.V3_API_KEY! })
+```
+
+<ParamField body="apiKey" param-type="string" required="true">
+  The application key, `v3app_live_…` or `v3app_test_…`. Keep it on your server.
+</ParamField>
+<ParamField body="timeoutMs" param-type="number" required="false">
+  How long a call may take together with its repeats. By default 30,000 for reads and 120,000 for changes.
+</ParamField>
+<ParamField body="maxRetries" param-type="number" required="false">
+  How many times to repeat after a failure. 3 by default, 0 turns repeats off.
+</ParamField>
+<ParamField body="baseUrl" param-type="string" required="false">
+  Where the API answers, `https://connect.v3.finance/v1` by default. Change it only to reach a test server of your own.
+</ParamField>
+<ParamField body="fetch" param-type="FetchLike" required="false">
+  A `fetch` to use instead of the global one: for a proxy or for tests.
+</ParamField>
+
+### Methods
+
+| Method | What it does |
+|---|---|
+| `app.<group>.<action>(input, options)` | [Every action](/applications/reference/actions): `app.address.create`, `app.transfer.create` |
+| `app.me(options?)` | The application, the vault, the key and what it may do now. Returns `Me` |
+| `app.events.list(query?, options?)` | One page of events. Returns `EventPage` |
+| `app.events.follow(options?)` | Pages of events as they come |
+| `app.act(name, input, options?)` | An action by its name, including one this version does not know yet |
+
+## Options of a call
+
+`CallOptions`, for every call:
+
+<ParamField body="signal" param-type="AbortSignal" required="false">
+  Cancels waiting. A change that has already been sent may still be carried out.
+</ParamField>
+<ParamField body="timeoutMs" param-type="number" required="false">
+  Overrides the `timeoutMs` of the client for this call.
+</ParamField>
+
+`ChangeOptions`, for an action that changes something: the same, and
+
+<ParamField body="idempotencyKey" param-type="string" required="true">
+  Names the piece of work: 8–100 letters, digits, `-` and `_`. Take it from your own data and save it before the call. See [Idempotency](/applications/idempotency).
+</ParamField>
+
+## What a call returns
+
+A read returns its result itself. A change returns `ActionResult<T>`, which is one of two:
+
+| | `Done<T>` | `AwaitingApproval` |
+|---|---|---|
+| `state` | `'done'` | `'awaiting_approval'` |
+| `output` | The result | `null` |
+| `requestId` | `null` | Comes back with `approval.resolved` |
+| `callId` | The call in the journal | The same |
+| `links` | What was created: `{ kind, id }` | The request to sign |
+| `replayed` | `true` when this very call had already been made | The same |
+| `test` | `true` with a test key: nothing was done | The same |
+
+Check `state`, and TypeScript knows which of the two it is.
+
+## Events
+
+`EventQuery`, for `list` and `follow`:
+
+<ParamField body="after" param-type="string | null" required="false">
+  Where you stopped: `next` of the last page. Without it, from the very beginning; `'latest'` skips the past.
+</ParamField>
+<ParamField body="kinds" param-type="EventKind[]" required="false">
+  Only these kinds.
+</ParamField>
+<ParamField body="limit" param-type="number" required="false">
+  Events per page, 1–100. 50 by default.
+</ParamField>
+
+`FollowOptions`, for `follow`: the same, `CallOptions`, and
+
+<ParamField body="pollMs" param-type="number" required="false">
+  Pause between requests when there is nothing new. 5,000 by default.
+</ParamField>
+<ParamField body="onFailure" param-type="(error) => void" required="false">
+  Told about a temporary failure. Reading goes on by itself.
+</ParamField>
+
+`EventPage` has `items`, `next` and `more`. The type of one event is `EventOf<'deposit.credited'>`, the type of any event is `ApplicationEvent`.
+
+## Webhooks
+
+### verifyWebhook
+
+```typescript
+const event = await verifyWebhook({ headers, body, secret, toleranceSeconds })
+```
+
+<ParamField body="headers" param-type="Headers | object" required="true">
+  Headers of the request: a `Headers` object or a plain one, as Node.js gives them.
+</ParamField>
+<ParamField body="body" param-type="string | Uint8Array | ArrayBuffer" required="true">
+  The body exactly as it came, before any JSON parser touches it.
+</ParamField>
+<ParamField body="secret" param-type="string | string[]" required="true">
+  The `whsec_…` secret of the subscription. A list accepts any of them, while you are changing the secret.
+</ParamField>
+<ParamField body="toleranceSeconds" param-type="number" required="false">
+  How old a delivery may be. 300 by default.
+</ParamField>
+
+Returns the event, or throws `WebhookError`.
+
+### signWebhook
+
+```typescript
+const { headers, body } = await signWebhook({ event, secret, sentAt })
+```
+
+Signs an event the way V3 Finance does, to test your handler. `sentAt` is optional: a `Date`, now by default.
+
+## Errors
+
+Every error of a request extends `V3Error`.
+
+| Class | What happened | What to do |
+|---|---|---|
+| `ApiError` | The API refused: nothing was done | Branch on `code` |
+| `OutcomeUnknownError` | A change was sent, there is no clear answer | Repeat with the same key |
+| `ConnectionError` | A read got no answer | Just repeat |
+| `WebhookError` | A webhook cannot be trusted | Answer 400 |
+
+How to handle each of them is in [Errors](/applications/errors).
+
+### Fields of ApiError
+
+| Field | What it is |
+|---|---|
+| `code` | What to branch on: [Error codes](/applications/reference/error-codes) |
+| `status` | HTTP status |
+| `operation` | What was asked: `transfer.create`, `me`, `events` |
+| `field` | The field that does not fit, for `ACTION_INPUT_INVALID` |
+| `callId` | The call in the journal, when it got that far |
+| `links` | What the refusal is about |
+| `closedTransferId` | The transfer this refusal closed. Set means final: sending once more takes a new key |
+| `details` | Everything else the API sent |
+| `message` | For people and logs |
+
+`OutcomeUnknownError` has `operation` and `idempotencyKey`, `ConnectionError` has `operation`.
+
+`WebhookError` has `reason`: `headers_missing`, `timestamp_expired`, `signature_mismatch` or `body_invalid`.
+
+## Constants
+
+| Name | What it is |
+|---|---|
+| `ACTIONS` | Every action with its `scope` and whether it only `reads` |
+| `EVENT_KINDS` | Every kind of event |
+| `ERROR_CODES` | Every documented code |
+| `SDK_VERSION` | The version of the package |
+
+## Types
+
+Besides the ones above:
+
+- `ActionName`, `EventKind`, `ErrorCode` — names from the constants;
+- `Actions` — all the methods, handy for a stub in tests;
+- `Me`, `Link`, `EventsResource`, `IncomingWebhook`, `FetchLike`;
+- the input and the output of every action, by its name: `TransferCreateInput`, `TransferCreateOutput`;
+- every event: `EventDepositCredited`, `EventTransferSettled`.
+
+## Versions
+
+The package follows semantic versioning. Until 1.0 a minor version may change what you rely on, and a patch never does. What has changed is in `CHANGELOG.md` inside the package.
+
+New actions, fields, events and codes appear in the API without a new version of it. An older package keeps working: unknown fields pass through, and `app.act` calls a new action by its name.

@@ -1,0 +1,218 @@
+---
+title: "Addresses"
+description: "Create addresses of the application, read their balances and find the ones that hold money."
+---
+
+{/* Generated from the API description by npm run site in applications-sdk. Do not edit by hand. */}
+
+Addresses belong to the application, not to a person. Create as many as you need — one per order or customer is the usual way to tell payments apart.
+
+## address.create
+
+Create an address of the application in a network.
+
+`POST /actions/address.create` · scope `addresses` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.address.create({ network: 'tron', label: 'Order 1001' }, { idempotencyKey: 'order-1001-address' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/address.create \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: order-1001-address" \
+  -H "Content-Type: application/json" \
+  -d '{"network":"tron","label":"Order 1001"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "addressId": "adr_9d3e",
+    "address": "TExampleAddressOfTheApplication",
+    "network": "tron"
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="network" param-type="string" required="true">
+  Short name of the network, e.g. `tron`; up to 40 characters
+</ParamField>
+<ParamField body="label" param-type="string" required="false">
+  Name of the address, up to 120 characters — your order number, for example
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="addressId" field-type="string" required="true">
+    Id of the address
+  </ResponseField>
+  <ResponseField name="address" field-type="string" required="true">
+    The address in the network
+  </ResponseField>
+  <ResponseField name="network" field-type="string" required="true">
+    Short name of the network, e.g. `tron`
+  </ResponseField>
+</Expandable>
+
+## address.balance
+
+The available balance of an address in one token.
+
+`POST /actions/address.balance` · scope `read` · a read
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.address.balance({ addressId: 'adr_9d3e', asset: 'usdt' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/address.balance \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"addressId":"adr_9d3e","asset":"usdt"}'
+```
+
+```json
+{
+  "callId": null,
+  "state": "done",
+  "output": {
+    "addressId": "adr_9d3e",
+    "asset": "usdt",
+    "availableDecimal": "100"
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="addressId" param-type="string" required="true">
+  Id of an address of the application or of one open to it; up to 100 characters
+</ParamField>
+<ParamField body="asset" param-type="string" required="true">
+  Token code from `GET /me`, e.g. `usdt`; up to 40 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="addressId" field-type="string" required="true">
+    Id of the address
+  </ResponseField>
+  <ResponseField name="asset" field-type="string" required="true">
+    Token code from `GET /me`, e.g. `usdt`
+  </ResponseField>
+  <ResponseField name="availableDecimal" field-type="string" required="true">
+    What can be spent now: without what is reserved or held. A decimal string
+  </ResponseField>
+</Expandable>
+
+## address.find
+
+Find the application's addresses that hold a token, with their balances, fullest first.
+
+`POST /actions/address.find` · scope `read` · a read
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.address.find({ asset: 'usdt', minAmountDecimal: '10' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/address.find \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"asset":"usdt","minAmountDecimal":"10"}'
+```
+
+```json
+{
+  "callId": null,
+  "state": "done",
+  "output": {
+    "total": "1",
+    "truncated": false,
+    "sumDecimal": "100",
+    "items": [
+      {
+        "addressId": "adr_9d3e",
+        "address": "TExampleAddressOfTheApplication",
+        "network": "tron",
+        "label": "Order 1001",
+        "asset": "usdt",
+        "availableDecimal": "100"
+      }
+    ]
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="asset" param-type="string" required="true">
+  Token code from `GET /me`, e.g. `usdt`; up to 40 characters
+</ParamField>
+<ParamField body="minAmountDecimal" param-type="string" required="false">
+  Only addresses with at least this much
+</ParamField>
+<ParamField body="exceptAddressId" param-type="string" required="false">
+  Leave this address out — usually the one you collect to; up to 100 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="total" field-type="string" required="true">
+    How many were found, a string of digits
+  </ResponseField>
+  <ResponseField name="truncated" field-type="boolean" required="true">
+    There are more than returned
+  </ResponseField>
+  <ResponseField name="sumDecimal" field-type="string" required="true">
+    The sum over everything found, not only what is returned
+  </ResponseField>
+  <ResponseField name="items" field-type="array" required="true">
+    What was found
+
+    <ResponseField name="addressId" field-type="string" required="true">
+      Id of the address
+    </ResponseField>
+    <ResponseField name="address" field-type="string" required="true">
+      The address in the network
+    </ResponseField>
+    <ResponseField name="network" field-type="string" required="true">
+      Short name of the network, e.g. `tron`
+    </ResponseField>
+    <ResponseField name="label" field-type="string | null" required="true">
+      Name of the address; null — none
+    </ResponseField>
+    <ResponseField name="asset" field-type="string" required="true">
+      Token code from `GET /me`, e.g. `usdt`
+    </ResponseField>
+    <ResponseField name="availableDecimal" field-type="string" required="true">
+      What can be spent now: without what is reserved or held. A decimal string
+    </ResponseField>
+  </ResponseField>
+</Expandable>

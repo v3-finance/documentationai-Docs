@@ -1,0 +1,52 @@
+---
+title: "People and access"
+description: "Two levels of access to an application, what a vault administrator can do, and who signs what."
+---
+
+People get access to an application one by one or as a group. A vault administrator gives it in **Settings → Vault Applications**.
+
+## Levels
+
+| | View | Manage |
+|---|---|---|
+| See the application, its addresses, operations, scenarios and runs | Yes | Yes |
+| See keys, calls, events and tables | Yes | Yes |
+| Create addresses | No | Yes |
+| Send from addresses of the application | No | Yes, from the phone |
+| Build, change and run scenarios | No | Yes |
+| Create and change tables | No | Yes |
+| Get notifications for `managers` | No | Yes |
+
+Access of a group follows the group: whoever joins it gets access, whoever leaves loses it.
+
+Someone without access does not see that the application exists.
+
+## What a vault administrator can do
+
+Being an administrator is not a level. An administrator without one sees the application and runs it:
+
+- creates, renames, pauses and archives applications;
+- gives and takes away access;
+- opens addresses of people to the application;
+- issues and revokes API keys, and manages subscriptions;
+- sets access keys for scenarios;
+- switches on scenarios that send money.
+
+Sending from its addresses and building scenarios need the “Manage” level. An administrator can give it to themselves with **Give Access to Myself**.
+
+## People send by their own rules
+
+When a person sends from an address of the application, the transfer is theirs: their policies, their limits and their signatures apply. Access to the application removes only one obstacle — “this is not your address”.
+
+When the application itself sends, by a scenario or by a key, its own policies apply. See [Rights and policies](/applications/manage/rights-and-policies).
+
+## What only a phone can do
+
+Money moves and signatures are given only in the V3 app on the phone:
+
+- sending from an address of the application;
+- signing a transfer that a policy stopped;
+- allowing transfers of a scenario or of a key;
+- answering a question of the application.
+
+The web version and the applications site never do this, even for an administrator.

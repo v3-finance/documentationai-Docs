@@ -1,0 +1,51 @@
+---
+title: "Expected payments"
+description: "Keep a plan of what has to come and go, and link deposits and transfers to it."
+---
+
+An **expected payment** says who owes whom, how much and by when. It is a plan: creating, changing or closing it never moves money. People see the same plan in the V3 Finance calendar.
+
+```typescript
+const created = await app.payment.create(
+  {
+    direction: 'in',
+    asset: 'usdt',
+    amountDecimal: '100',
+    title: 'Invoice 1001',
+    dueAt: '2027-01-31T00:00:00Z',
+  },
+  { idempotencyKey: 'invoice-1001' },
+)
+```
+
+## Link what has come
+
+When a deposit comes to an address of the application, link it to the payment. Without an amount, as much as fits is linked:
+
+```typescript
+await app.payment.allocate(
+  { paymentId, operationType: 'deposit', operationId: depositId },
+  { idempotencyKey: `invoice-1001-${depositId}` },
+)
+```
+
+One payment may be covered by several operations, and one operation may cover several payments. The state follows by itself:
+
+| State | What it means |
+|---|---|
+| `expected` | Nothing has come or gone yet |
+| `partial` | A part has come or gone |
+| `in_progress` | The rest is on its way: a transfer is sent or waits for signatures |
+| `settled` | All of it has come or gone. The `payment.settled` event is sent |
+| `closed` | No longer expected |
+| `cancelled` | There was no such agreement |
+
+A transfer can be linked once it is sent. Before that the answer is `OPERATION_NOT_SENT`.
+
+## Deals
+
+A deal groups payments that belong together: an advance and the rest, or money in and money out. Create it with `deal.create` and pass `dealId` to the payments.
+
+## What your service sees and changes
+
+It sees all open payments and all deals of the vault, and changes only those it created: they have `own: true`. With a key this is the `payments` scope, so give it only to services that need it.

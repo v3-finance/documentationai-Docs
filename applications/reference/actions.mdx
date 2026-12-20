@@ -1,0 +1,77 @@
+---
+title: "All actions"
+description: "Every action of the Application API on one page: what it does and the scope it needs."
+---
+
+{/* Generated from the API description by npm run site in applications-sdk. Do not edit by hand. */}
+
+An action is `POST /actions/{name}` over HTTP and a method of the same name in the SDK. `GET /me` tells which of them your key may call right now.
+
+A change needs an [idempotency key](/applications/idempotency) and may wait for signatures. Actions marked **Read** change nothing and answer with the result.
+
+In the examples `app` is the client from the [TypeScript SDK](/applications/typescript-sdk), and the Answer tab shows what comes over HTTP. For a read the SDK returns `output` itself.
+
+## Addresses
+
+| Action | What it does | Scope |
+|---|---|---|
+| [`address.create`](/applications/reference/addresses#addresscreate) | Create an address of the application in a network | `addresses` |
+| [`address.balance`](/applications/reference/addresses#addressbalance) | **Read.** The available balance of an address in one token | `read` |
+| [`address.find`](/applications/reference/addresses#addressfind) | **Read.** Find the application's addresses that hold a token, with their balances, fullest first | `read` |
+
+## Transfers and drafts
+
+| Action | What it does | Scope |
+|---|---|---|
+| [`transfer.create`](/applications/reference/transfers#transfercreate) | Transfer from an address of the application. Where to, how much and whose signatures are needed is decided by the application's policies | `transfers` |
+| [`draft.create`](/applications/reference/transfers#draftcreate) | Prepare a transfer for a person, who sends it from their phone. The outcome comes as a `draft.resolved` event | `drafts` |
+| [`draft.cancel`](/applications/reference/transfers#draftcancel) | Withdraw your draft. A transfer already sent is not cancelled: the answer says where it stands | `drafts` |
+
+## Operations, AML and rates
+
+| Action | What it does | Scope |
+|---|---|---|
+| [`operation.find`](/applications/reference/operations#operationfind) | **Read.** Find operations of the addresses the application may read, newest first, up to 50 | `read` |
+| [`operation.markup`](/applications/reference/operations#operationmarkup) | Categorize an operation: the category, its fields, the counterparty | `markup` |
+| [`aml.check`](/applications/reference/operations#amlcheck) | The AML risk level of an outside address. A new check is paid; a check made within a day is reused | `aml` |
+| [`rate.get`](/applications/reference/operations#rateget) | **Read.** The market rate of a token in dollars, euros or rubles, and an amount converted by it. An estimate at the moment of the call, not a deal price | `read` |
+
+## People
+
+| Action | What it does | Scope |
+|---|---|---|
+| [`people.notify`](/applications/reference/people#peoplenotify) | Notify the application's people on their phones | `people` |
+| [`decision.request`](/applications/reference/people#decisionrequest) | Ask the application's people for a decision: they answer on their phones, the outcome comes as an `approval.resolved` event | `people` |
+| [`decision.cancel`](/applications/reference/people#decisioncancel) | Withdraw your request for a decision. A decided one is left as is and its outcome is returned | `people` |
+
+## Expected payments and deals
+
+| Action | What it does | Scope |
+|---|---|---|
+| [`payment.create`](/applications/reference/payments#paymentcreate) | Create an expected payment. It is a plan: no money moves | `payments` |
+| [`payment.get`](/applications/reference/payments#paymentget) | **Read.** An expected payment by id | `payments` |
+| [`payment.find`](/applications/reference/payments#paymentfind) | **Read.** Find open expected payments, nearest due date first, up to 50 | `payments` |
+| [`payment.update`](/applications/reference/payments#paymentupdate) | Change an expected payment this application created | `payments` |
+| [`payment.close`](/applications/reference/payments#paymentclose) | Close an expected payment this application created | `payments` |
+| [`payment.allocate`](/applications/reference/payments#paymentallocate) | Link an operation to an expected payment | `payments` |
+| [`deal.create`](/applications/reference/payments#dealcreate) | Create a deal | `payments` |
+| [`deal.update`](/applications/reference/payments#dealupdate) | Change a deal this application created | `payments` |
+| [`deal.find`](/applications/reference/payments#dealfind) | **Read.** Find deals, newest first, up to 50 | `payments` |
+
+## Counterparties and groups
+
+| Action | What it does | Scope |
+|---|---|---|
+| [`counterparty.find`](/applications/reference/counterparties#counterpartyfind) | **Read.** Find a counterparty by its address | `read` |
+| [`counterparty.get`](/applications/reference/counterparties#counterpartyget) | **Read.** A counterparty by id | `read` |
+| [`counterparty.create`](/applications/reference/counterparties#counterpartycreate) | Create a counterparty in the vault. Whether people sign is decided by the application's policy | `directory` |
+| [`counterparty.update`](/applications/reference/counterparties#counterpartyupdate) | Change a counterparty: name, type, description | `directory` |
+| [`counterparty.addAddress`](/applications/reference/counterparties#counterpartyaddaddress) | Add an address to a counterparty. Whether people sign is decided by the application's policy | `directory` |
+| [`counterparty.removeAddress`](/applications/reference/counterparties#counterpartyremoveaddress) | Remove an address from a counterparty | `directory` |
+| [`counterparty.archive`](/applications/reference/counterparties#counterpartyarchive) | Archive a counterparty or bring it back | `directory` |
+| [`group.get`](/applications/reference/counterparties#groupget) | **Read.** A counterparty group with its members | `read` |
+| [`group.create`](/applications/reference/counterparties#groupcreate) | Create a counterparty group | `directory` |
+| [`group.update`](/applications/reference/counterparties#groupupdate) | Change a counterparty group: name, description | `directory` |
+| [`group.archive`](/applications/reference/counterparties#grouparchive) | Archive a counterparty group or bring it back | `directory` |
+| [`group.add`](/applications/reference/counterparties#groupadd) | Add a counterparty to a group. Whether people sign is decided by the application's policy | `directory` |
+| [`group.remove`](/applications/reference/counterparties#groupremove) | Remove a counterparty from a group | `directory` |

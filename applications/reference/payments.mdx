@@ -1,0 +1,1172 @@
+---
+title: "Expected payments and deals"
+description: "Keep the plan of what has to come and go, and link deposits and transfers to it."
+---
+
+{/* Generated from the API description by npm run site in applications-sdk. Do not edit by hand. */}
+
+An expected payment is a plan: it never moves money. A deal groups several payments. See [Expected payments](/applications/expected-payments).
+
+## payment.create
+
+Create an expected payment. It is a plan: no money moves.
+
+`POST /actions/payment.create` · scope `payments` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.payment.create({
+  direction: 'in',
+  asset: 'usdt',
+  amountDecimal: '100',
+  title: 'Invoice 1001',
+  dueAt: '2027-01-31T00:00:00Z',
+  counterpartyId: 'cp_5f21',
+  dealId: 'deal_8c04',
+}, { idempotencyKey: 'invoice-1001' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/payment.create \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: invoice-1001" \
+  -H "Content-Type: application/json" \
+  -d '{"direction":"in","asset":"usdt","amountDecimal":"100","title":"Invoice 1001","dueAt":"2027-01-31T00:00:00Z","counterpartyId":"cp_5f21","dealId":"deal_8c04"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "paymentId": "pay_31ab",
+    "title": "Invoice 1001",
+    "direction": "in",
+    "state": "expected",
+    "own": true,
+    "asset": "usdt",
+    "symbol": "USDT",
+    "network": "tron",
+    "amountDecimal": "100",
+    "settledDecimal": "0",
+    "inProgressDecimal": "0",
+    "remainingDecimal": "100",
+    "dueAt": "2027-01-31T00:00:00.000Z",
+    "deal": {
+      "id": "deal_8c04",
+      "title": "Office supplies"
+    },
+    "counterparty": {
+      "id": "cp_5f21",
+      "name": "Northwind Ltd"
+    },
+    "externalAddress": null,
+    "unchanged": false
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="direction" param-type="string" enum="in,out" required="true">
+  `in` — money comes to you, `out` — money leaves
+</ParamField>
+<ParamField body="asset" param-type="string" required="true">
+  Token code from `GET /me`, e.g. `usdt`; up to 40 characters
+</ParamField>
+<ParamField body="amountDecimal" param-type="string" required="true">
+  Amount in whole units of the token, a decimal string: `"12.5"`
+</ParamField>
+<ParamField body="title" param-type="string" required="true">
+  Title; up to 200 characters
+</ParamField>
+<ParamField body="note" param-type="string" required="false">
+  Comment for people; up to 2000 characters
+</ParamField>
+<ParamField body="dueAt" param-type="string" required="false">
+  When the payment is expected; up to 40 characters
+</ParamField>
+<ParamField body="dealId" param-type="string" required="false">
+  Id of the deal; up to 100 characters
+</ParamField>
+<ParamField body="counterpartyId" param-type="string" required="false">
+  Id of the counterparty; up to 100 characters
+</ParamField>
+<ParamField body="externalAddress" param-type="string" required="false">
+  The address on the other side; up to 200 characters
+</ParamField>
+<ParamField body="addressId" param-type="string" required="false">
+  A person's address that is open to the application; up to 100 characters
+</ParamField>
+<ParamField body="categoryId" param-type="string" required="false">
+  Id of the category. Only categories an administrator opened to applications; up to 100 characters
+</ParamField>
+<ParamField body="autoSettle" param-type="boolean" required="false">
+  Link matching deposits and transfers automatically
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="paymentId" field-type="string" required="true">
+    Id of the expected payment
+  </ResponseField>
+  <ResponseField name="title" field-type="string" required="true">
+    Title
+  </ResponseField>
+  <ResponseField name="direction" field-type="string" enum="in,out" required="true">
+    `in` — money comes to you, `out` — money leaves
+  </ResponseField>
+  <ResponseField name="state" field-type="string" enum="expected,partial,in_progress,settled,closed,cancelled" required="true">
+    State
+  </ResponseField>
+  <ResponseField name="own" field-type="boolean" required="false">
+    Created by this application: only such ones can be changed and closed
+  </ResponseField>
+  <ResponseField name="asset" field-type="string" required="true">
+    Token code from `GET /me`, e.g. `usdt`
+  </ResponseField>
+  <ResponseField name="symbol" field-type="string" required="true">
+    Ticker, e.g. `USDT`
+  </ResponseField>
+  <ResponseField name="network" field-type="string" required="true">
+    Short name of the network, e.g. `tron`
+  </ResponseField>
+  <ResponseField name="amountDecimal" field-type="string" required="true">
+    Amount in whole units of the token, a decimal string: `"12.5"`
+  </ResponseField>
+  <ResponseField name="settledDecimal" field-type="string" required="true">
+    What has already come or gone
+  </ResponseField>
+  <ResponseField name="inProgressDecimal" field-type="string" required="true">
+    What is on its way: transfers sent or waiting for signatures
+  </ResponseField>
+  <ResponseField name="remainingDecimal" field-type="string" required="true">
+    What is still expected
+  </ResponseField>
+  <ResponseField name="dueAt" field-type="string | null" required="true">
+    When the payment is expected
+  </ResponseField>
+  <ResponseField name="deal" field-type="object | null" required="true">
+    The deal; null — none
+
+    <ResponseField name="id" field-type="string" required="true">
+      Id
+    </ResponseField>
+    <ResponseField name="title" field-type="string" required="true">
+      Title
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="counterparty" field-type="object | null" required="true">
+    The counterparty; null — none
+
+    <ResponseField name="id" field-type="string" required="true">
+      Id
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="externalAddress" field-type="string | null" required="true">
+    The address on the other side
+  </ResponseField>
+  <ResponseField name="unchanged" field-type="boolean" required="true">
+    It was already so: nothing was written
+  </ResponseField>
+</Expandable>
+
+## payment.get
+
+An expected payment by id.
+
+`POST /actions/payment.get` · scope `payments` · a read
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.payment.get({ paymentId: 'pay_31ab' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/payment.get \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"paymentId":"pay_31ab"}'
+```
+
+```json
+{
+  "callId": null,
+  "state": "done",
+  "output": {
+    "paymentId": "pay_31ab",
+    "title": "Invoice 1001",
+    "direction": "in",
+    "state": "partial",
+    "own": true,
+    "asset": "usdt",
+    "symbol": "USDT",
+    "network": "tron",
+    "amountDecimal": "100",
+    "settledDecimal": "40",
+    "inProgressDecimal": "0",
+    "remainingDecimal": "60",
+    "dueAt": "2027-01-31T00:00:00.000Z",
+    "deal": {
+      "id": "deal_8c04",
+      "title": "Office supplies"
+    },
+    "counterparty": {
+      "id": "cp_5f21",
+      "name": "Northwind Ltd"
+    },
+    "externalAddress": null
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="paymentId" param-type="string" required="true">
+  Id of the expected payment; up to 100 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="paymentId" field-type="string" required="true">
+    Id of the expected payment
+  </ResponseField>
+  <ResponseField name="title" field-type="string" required="true">
+    Title
+  </ResponseField>
+  <ResponseField name="direction" field-type="string" enum="in,out" required="true">
+    `in` — money comes to you, `out` — money leaves
+  </ResponseField>
+  <ResponseField name="state" field-type="string" enum="expected,partial,in_progress,settled,closed,cancelled" required="true">
+    State
+  </ResponseField>
+  <ResponseField name="own" field-type="boolean" required="false">
+    Created by this application: only such ones can be changed and closed
+  </ResponseField>
+  <ResponseField name="asset" field-type="string" required="true">
+    Token code from `GET /me`, e.g. `usdt`
+  </ResponseField>
+  <ResponseField name="symbol" field-type="string" required="true">
+    Ticker, e.g. `USDT`
+  </ResponseField>
+  <ResponseField name="network" field-type="string" required="true">
+    Short name of the network, e.g. `tron`
+  </ResponseField>
+  <ResponseField name="amountDecimal" field-type="string" required="true">
+    Amount in whole units of the token, a decimal string: `"12.5"`
+  </ResponseField>
+  <ResponseField name="settledDecimal" field-type="string" required="true">
+    What has already come or gone
+  </ResponseField>
+  <ResponseField name="inProgressDecimal" field-type="string" required="true">
+    What is on its way: transfers sent or waiting for signatures
+  </ResponseField>
+  <ResponseField name="remainingDecimal" field-type="string" required="true">
+    What is still expected
+  </ResponseField>
+  <ResponseField name="dueAt" field-type="string | null" required="true">
+    When the payment is expected
+  </ResponseField>
+  <ResponseField name="deal" field-type="object | null" required="true">
+    The deal; null — none
+
+    <ResponseField name="id" field-type="string" required="true">
+      Id
+    </ResponseField>
+    <ResponseField name="title" field-type="string" required="true">
+      Title
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="counterparty" field-type="object | null" required="true">
+    The counterparty; null — none
+
+    <ResponseField name="id" field-type="string" required="true">
+      Id
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="externalAddress" field-type="string | null" required="true">
+    The address on the other side
+  </ResponseField>
+</Expandable>
+
+## payment.find
+
+Find open expected payments, nearest due date first, up to 50.
+
+`POST /actions/payment.find` · scope `payments` · a read
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.payment.find({ direction: 'in', asset: 'usdt' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/payment.find \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"direction":"in","asset":"usdt"}'
+```
+
+```json
+{
+  "callId": null,
+  "state": "done",
+  "output": {
+    "total": "1",
+    "truncated": false,
+    "items": [
+      {
+        "paymentId": "pay_31ab",
+        "title": "Invoice 1001",
+        "direction": "in",
+        "state": "partial",
+        "own": true,
+        "asset": "usdt",
+        "symbol": "USDT",
+        "network": "tron",
+        "amountDecimal": "100",
+        "settledDecimal": "40",
+        "inProgressDecimal": "0",
+        "remainingDecimal": "60",
+        "dueAt": "2027-01-31T00:00:00.000Z",
+        "deal": {
+          "id": "deal_8c04",
+          "title": "Office supplies"
+        },
+        "counterparty": {
+          "id": "cp_5f21",
+          "name": "Northwind Ltd"
+        },
+        "externalAddress": null
+      }
+    ]
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="dealId" param-type="string" required="false">
+  Id of the deal; up to 100 characters
+</ParamField>
+<ParamField body="counterpartyId" param-type="string" required="false">
+  Id of the counterparty; up to 100 characters
+</ParamField>
+<ParamField body="direction" param-type="string" enum="in,out" required="false">
+  `in` — money comes to you, `out` — money leaves
+</ParamField>
+<ParamField body="asset" param-type="string" required="false">
+  Token code from `GET /me`, e.g. `usdt`; up to 40 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="total" field-type="string" required="true">
+    How many were found, a string of digits
+  </ResponseField>
+  <ResponseField name="truncated" field-type="boolean" required="true">
+    There are more than returned
+  </ResponseField>
+  <ResponseField name="items" field-type="array" required="true">
+    What was found
+
+    <ResponseField name="paymentId" field-type="string" required="true">
+      Id of the expected payment
+    </ResponseField>
+    <ResponseField name="title" field-type="string" required="true">
+      Title
+    </ResponseField>
+    <ResponseField name="direction" field-type="string" enum="in,out" required="true">
+      `in` — money comes to you, `out` — money leaves
+    </ResponseField>
+    <ResponseField name="state" field-type="string" enum="expected,partial,in_progress,settled,closed,cancelled" required="true">
+      State
+    </ResponseField>
+    <ResponseField name="own" field-type="boolean" required="false">
+      Created by this application: only such ones can be changed and closed
+    </ResponseField>
+    <ResponseField name="asset" field-type="string" required="true">
+      Token code from `GET /me`, e.g. `usdt`
+    </ResponseField>
+    <ResponseField name="symbol" field-type="string" required="true">
+      Ticker, e.g. `USDT`
+    </ResponseField>
+    <ResponseField name="network" field-type="string" required="true">
+      Short name of the network, e.g. `tron`
+    </ResponseField>
+    <ResponseField name="amountDecimal" field-type="string" required="true">
+      Amount in whole units of the token, a decimal string: `"12.5"`
+    </ResponseField>
+    <ResponseField name="settledDecimal" field-type="string" required="true">
+      What has already come or gone
+    </ResponseField>
+    <ResponseField name="inProgressDecimal" field-type="string" required="true">
+      What is on its way: transfers sent or waiting for signatures
+    </ResponseField>
+    <ResponseField name="remainingDecimal" field-type="string" required="true">
+      What is still expected
+    </ResponseField>
+    <ResponseField name="dueAt" field-type="string | null" required="true">
+      When the payment is expected
+    </ResponseField>
+    <ResponseField name="deal" field-type="object | null" required="true">
+      The deal; null — none
+
+      <ResponseField name="id" field-type="string" required="true">
+        Id
+      </ResponseField>
+      <ResponseField name="title" field-type="string" required="true">
+        Title
+      </ResponseField>
+    </ResponseField>
+    <ResponseField name="counterparty" field-type="object | null" required="true">
+      The counterparty; null — none
+
+      <ResponseField name="id" field-type="string" required="true">
+        Id
+      </ResponseField>
+      <ResponseField name="name" field-type="string" required="true">
+        Name
+      </ResponseField>
+    </ResponseField>
+    <ResponseField name="externalAddress" field-type="string | null" required="true">
+      The address on the other side
+    </ResponseField>
+  </ResponseField>
+</Expandable>
+
+## payment.update
+
+Change an expected payment this application created.
+
+`POST /actions/payment.update` · scope `payments` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.payment.update({ paymentId: 'pay_31ab', dueAt: '2027-02-15T00:00:00Z' }, { idempotencyKey: 'invoice-1001-due-february' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/payment.update \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: invoice-1001-due-february" \
+  -H "Content-Type: application/json" \
+  -d '{"paymentId":"pay_31ab","dueAt":"2027-02-15T00:00:00Z"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "paymentId": "pay_31ab",
+    "title": "Invoice 1001",
+    "direction": "in",
+    "state": "partial",
+    "own": true,
+    "asset": "usdt",
+    "symbol": "USDT",
+    "network": "tron",
+    "amountDecimal": "100",
+    "settledDecimal": "40",
+    "inProgressDecimal": "0",
+    "remainingDecimal": "60",
+    "dueAt": "2027-02-15T00:00:00.000Z",
+    "deal": {
+      "id": "deal_8c04",
+      "title": "Office supplies"
+    },
+    "counterparty": {
+      "id": "cp_5f21",
+      "name": "Northwind Ltd"
+    },
+    "externalAddress": null
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="paymentId" param-type="string" required="true">
+  Id of the expected payment; up to 100 characters
+</ParamField>
+<ParamField body="amountDecimal" param-type="string" required="false">
+  The new amount, not less than what is already linked
+</ParamField>
+<ParamField body="title" param-type="string" required="false">
+  Title; up to 200 characters
+</ParamField>
+<ParamField body="note" param-type="string | null" required="false">
+  Comment for people; up to 2000 characters
+</ParamField>
+<ParamField body="dueAt" param-type="string | null" required="false">
+  When the payment is expected; up to 40 characters
+</ParamField>
+<ParamField body="dealId" param-type="string | null" required="false">
+  Id of the deal; up to 100 characters
+</ParamField>
+<ParamField body="counterpartyId" param-type="string | null" required="false">
+  Id of the counterparty; up to 100 characters
+</ParamField>
+<ParamField body="externalAddress" param-type="string | null" required="false">
+  The address on the other side; up to 200 characters
+</ParamField>
+<ParamField body="addressId" param-type="string | null" required="false">
+  Id of the address; up to 100 characters
+</ParamField>
+<ParamField body="categoryId" param-type="string | null" required="false">
+  Id of the category. Only categories an administrator opened to applications; up to 100 characters
+</ParamField>
+<ParamField body="autoSettle" param-type="boolean" required="false">
+  Link matching deposits and transfers automatically
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="paymentId" field-type="string" required="true">
+    Id of the expected payment
+  </ResponseField>
+  <ResponseField name="title" field-type="string" required="true">
+    Title
+  </ResponseField>
+  <ResponseField name="direction" field-type="string" enum="in,out" required="true">
+    `in` — money comes to you, `out` — money leaves
+  </ResponseField>
+  <ResponseField name="state" field-type="string" enum="expected,partial,in_progress,settled,closed,cancelled" required="true">
+    State
+  </ResponseField>
+  <ResponseField name="own" field-type="boolean" required="false">
+    Created by this application: only such ones can be changed and closed
+  </ResponseField>
+  <ResponseField name="asset" field-type="string" required="true">
+    Token code from `GET /me`, e.g. `usdt`
+  </ResponseField>
+  <ResponseField name="symbol" field-type="string" required="true">
+    Ticker, e.g. `USDT`
+  </ResponseField>
+  <ResponseField name="network" field-type="string" required="true">
+    Short name of the network, e.g. `tron`
+  </ResponseField>
+  <ResponseField name="amountDecimal" field-type="string" required="true">
+    Amount in whole units of the token, a decimal string: `"12.5"`
+  </ResponseField>
+  <ResponseField name="settledDecimal" field-type="string" required="true">
+    What has already come or gone
+  </ResponseField>
+  <ResponseField name="inProgressDecimal" field-type="string" required="true">
+    What is on its way: transfers sent or waiting for signatures
+  </ResponseField>
+  <ResponseField name="remainingDecimal" field-type="string" required="true">
+    What is still expected
+  </ResponseField>
+  <ResponseField name="dueAt" field-type="string | null" required="true">
+    When the payment is expected
+  </ResponseField>
+  <ResponseField name="deal" field-type="object | null" required="true">
+    The deal; null — none
+
+    <ResponseField name="id" field-type="string" required="true">
+      Id
+    </ResponseField>
+    <ResponseField name="title" field-type="string" required="true">
+      Title
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="counterparty" field-type="object | null" required="true">
+    The counterparty; null — none
+
+    <ResponseField name="id" field-type="string" required="true">
+      Id
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="externalAddress" field-type="string | null" required="true">
+    The address on the other side
+  </ResponseField>
+</Expandable>
+
+## payment.close
+
+Close an expected payment this application created.
+
+`POST /actions/payment.close` · scope `payments` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.payment.close({ paymentId: 'pay_31ab', outcome: 'closed', reason: 'The rest was paid in cash' }, { idempotencyKey: 'invoice-1001-close' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/payment.close \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: invoice-1001-close" \
+  -H "Content-Type: application/json" \
+  -d '{"paymentId":"pay_31ab","outcome":"closed","reason":"The rest was paid in cash"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "paymentId": "pay_31ab",
+    "title": "Invoice 1001",
+    "direction": "in",
+    "state": "closed",
+    "own": true,
+    "asset": "usdt",
+    "symbol": "USDT",
+    "network": "tron",
+    "amountDecimal": "100",
+    "settledDecimal": "40",
+    "inProgressDecimal": "0",
+    "remainingDecimal": "60",
+    "dueAt": "2027-01-31T00:00:00.000Z",
+    "deal": {
+      "id": "deal_8c04",
+      "title": "Office supplies"
+    },
+    "counterparty": {
+      "id": "cp_5f21",
+      "name": "Northwind Ltd"
+    },
+    "externalAddress": null,
+    "unchanged": false
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="paymentId" param-type="string" required="true">
+  Id of the expected payment; up to 100 characters
+</ParamField>
+<ParamField body="outcome" param-type="string" enum="closed,cancelled" required="false">
+  `closed` — no longer expected, `cancelled` — there was no such agreement. `closed` by default
+</ParamField>
+<ParamField body="reason" param-type="string" required="false">
+  Why it is closed; up to 2000 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="paymentId" field-type="string" required="true">
+    Id of the expected payment
+  </ResponseField>
+  <ResponseField name="title" field-type="string" required="true">
+    Title
+  </ResponseField>
+  <ResponseField name="direction" field-type="string" enum="in,out" required="true">
+    `in` — money comes to you, `out` — money leaves
+  </ResponseField>
+  <ResponseField name="state" field-type="string" enum="expected,partial,in_progress,settled,closed,cancelled" required="true">
+    State
+  </ResponseField>
+  <ResponseField name="own" field-type="boolean" required="false">
+    Created by this application: only such ones can be changed and closed
+  </ResponseField>
+  <ResponseField name="asset" field-type="string" required="true">
+    Token code from `GET /me`, e.g. `usdt`
+  </ResponseField>
+  <ResponseField name="symbol" field-type="string" required="true">
+    Ticker, e.g. `USDT`
+  </ResponseField>
+  <ResponseField name="network" field-type="string" required="true">
+    Short name of the network, e.g. `tron`
+  </ResponseField>
+  <ResponseField name="amountDecimal" field-type="string" required="true">
+    Amount in whole units of the token, a decimal string: `"12.5"`
+  </ResponseField>
+  <ResponseField name="settledDecimal" field-type="string" required="true">
+    What has already come or gone
+  </ResponseField>
+  <ResponseField name="inProgressDecimal" field-type="string" required="true">
+    What is on its way: transfers sent or waiting for signatures
+  </ResponseField>
+  <ResponseField name="remainingDecimal" field-type="string" required="true">
+    What is still expected
+  </ResponseField>
+  <ResponseField name="dueAt" field-type="string | null" required="true">
+    When the payment is expected
+  </ResponseField>
+  <ResponseField name="deal" field-type="object | null" required="true">
+    The deal; null — none
+
+    <ResponseField name="id" field-type="string" required="true">
+      Id
+    </ResponseField>
+    <ResponseField name="title" field-type="string" required="true">
+      Title
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="counterparty" field-type="object | null" required="true">
+    The counterparty; null — none
+
+    <ResponseField name="id" field-type="string" required="true">
+      Id
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="externalAddress" field-type="string | null" required="true">
+    The address on the other side
+  </ResponseField>
+  <ResponseField name="unchanged" field-type="boolean" required="true">
+    It was already so: nothing was written
+  </ResponseField>
+</Expandable>
+
+## payment.allocate
+
+Link an operation to an expected payment.
+
+`POST /actions/payment.allocate` · scope `payments` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.payment.allocate({
+  paymentId: 'pay_31ab',
+  operationType: 'deposit',
+  operationId: 'dep_b7f2',
+  amountDecimal: '40',
+}, { idempotencyKey: 'invoice-1001-deposit-b7f2' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/payment.allocate \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: invoice-1001-deposit-b7f2" \
+  -H "Content-Type: application/json" \
+  -d '{"paymentId":"pay_31ab","operationType":"deposit","operationId":"dep_b7f2","amountDecimal":"40"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "paymentId": "pay_31ab",
+    "title": "Invoice 1001",
+    "direction": "in",
+    "state": "partial",
+    "own": true,
+    "asset": "usdt",
+    "symbol": "USDT",
+    "network": "tron",
+    "amountDecimal": "100",
+    "settledDecimal": "40",
+    "inProgressDecimal": "0",
+    "remainingDecimal": "60",
+    "dueAt": "2027-01-31T00:00:00.000Z",
+    "deal": {
+      "id": "deal_8c04",
+      "title": "Office supplies"
+    },
+    "counterparty": {
+      "id": "cp_5f21",
+      "name": "Northwind Ltd"
+    },
+    "externalAddress": null,
+    "allocationId": "pal_0c6f",
+    "allocatedDecimal": "40",
+    "unchanged": false
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="paymentId" param-type="string" required="true">
+  Id of the expected payment; up to 100 characters
+</ParamField>
+<ParamField body="operationType" param-type="string" enum="transfer,deposit" required="true">
+  What kind of operation it is
+</ParamField>
+<ParamField body="operationId" param-type="string" required="true">
+  Id of the operation: a transfer or a deposit; up to 100 characters
+</ParamField>
+<ParamField body="amountDecimal" param-type="string" required="false">
+  How much to link. As much as fits by default
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="paymentId" field-type="string" required="true">
+    Id of the expected payment
+  </ResponseField>
+  <ResponseField name="title" field-type="string" required="true">
+    Title
+  </ResponseField>
+  <ResponseField name="direction" field-type="string" enum="in,out" required="true">
+    `in` — money comes to you, `out` — money leaves
+  </ResponseField>
+  <ResponseField name="state" field-type="string" enum="expected,partial,in_progress,settled,closed,cancelled" required="true">
+    State
+  </ResponseField>
+  <ResponseField name="own" field-type="boolean" required="false">
+    Created by this application: only such ones can be changed and closed
+  </ResponseField>
+  <ResponseField name="asset" field-type="string" required="true">
+    Token code from `GET /me`, e.g. `usdt`
+  </ResponseField>
+  <ResponseField name="symbol" field-type="string" required="true">
+    Ticker, e.g. `USDT`
+  </ResponseField>
+  <ResponseField name="network" field-type="string" required="true">
+    Short name of the network, e.g. `tron`
+  </ResponseField>
+  <ResponseField name="amountDecimal" field-type="string" required="true">
+    Amount in whole units of the token, a decimal string: `"12.5"`
+  </ResponseField>
+  <ResponseField name="settledDecimal" field-type="string" required="true">
+    What has already come or gone
+  </ResponseField>
+  <ResponseField name="inProgressDecimal" field-type="string" required="true">
+    What is on its way: transfers sent or waiting for signatures
+  </ResponseField>
+  <ResponseField name="remainingDecimal" field-type="string" required="true">
+    What is still expected
+  </ResponseField>
+  <ResponseField name="dueAt" field-type="string | null" required="true">
+    When the payment is expected
+  </ResponseField>
+  <ResponseField name="deal" field-type="object | null" required="true">
+    The deal; null — none
+
+    <ResponseField name="id" field-type="string" required="true">
+      Id
+    </ResponseField>
+    <ResponseField name="title" field-type="string" required="true">
+      Title
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="counterparty" field-type="object | null" required="true">
+    The counterparty; null — none
+
+    <ResponseField name="id" field-type="string" required="true">
+      Id
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="externalAddress" field-type="string | null" required="true">
+    The address on the other side
+  </ResponseField>
+  <ResponseField name="allocationId" field-type="string" required="true">
+    Id of the link between the operation and the payment
+  </ResponseField>
+  <ResponseField name="allocatedDecimal" field-type="string" required="true">
+    How much of the operation was linked
+  </ResponseField>
+  <ResponseField name="unchanged" field-type="boolean" required="true">
+    It was already so: nothing was written
+  </ResponseField>
+</Expandable>
+
+## deal.create
+
+Create a deal.
+
+`POST /actions/deal.create` · scope `payments` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.deal.create({ title: 'Office supplies', counterpartyId: 'cp_5f21' }, { idempotencyKey: 'deal-office-supplies' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/deal.create \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: deal-office-supplies" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Office supplies","counterpartyId":"cp_5f21"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "dealId": "deal_8c04",
+    "title": "Office supplies",
+    "counterparty": {
+      "id": "cp_5f21",
+      "name": "Northwind Ltd"
+    },
+    "archived": false,
+    "own": true,
+    "unchanged": false
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="title" param-type="string" required="true">
+  Title; up to 200 characters
+</ParamField>
+<ParamField body="note" param-type="string" required="false">
+  Comment for people; up to 2000 characters
+</ParamField>
+<ParamField body="counterpartyId" param-type="string" required="false">
+  Id of the counterparty; up to 100 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="dealId" field-type="string" required="true">
+    Id of the deal
+  </ResponseField>
+  <ResponseField name="title" field-type="string" required="true">
+    Title
+  </ResponseField>
+  <ResponseField name="counterparty" field-type="object | null" required="true">
+    The counterparty; null — none
+
+    <ResponseField name="id" field-type="string" required="true">
+      Id
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="archived" field-type="boolean" required="true">
+    Archived or not
+  </ResponseField>
+  <ResponseField name="own" field-type="boolean" required="true">
+    Created by this application: only such ones can be changed and closed
+  </ResponseField>
+  <ResponseField name="unchanged" field-type="boolean" required="true">
+    It was already so: nothing was written
+  </ResponseField>
+</Expandable>
+
+## deal.update
+
+Change a deal this application created.
+
+`POST /actions/deal.update` · scope `payments` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.deal.update({ dealId: 'deal_8c04', archived: true }, { idempotencyKey: 'deal-office-supplies-archive' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/deal.update \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: deal-office-supplies-archive" \
+  -H "Content-Type: application/json" \
+  -d '{"dealId":"deal_8c04","archived":true}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "dealId": "deal_8c04",
+    "title": "Office supplies",
+    "counterparty": {
+      "id": "cp_5f21",
+      "name": "Northwind Ltd"
+    },
+    "archived": true,
+    "own": true
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="dealId" param-type="string" required="true">
+  Id of the deal; up to 100 characters
+</ParamField>
+<ParamField body="title" param-type="string" required="false">
+  Title; up to 200 characters
+</ParamField>
+<ParamField body="note" param-type="string | null" required="false">
+  Comment for people; up to 2000 characters
+</ParamField>
+<ParamField body="counterpartyId" param-type="string | null" required="false">
+  Id of the counterparty; null — none; up to 100 characters
+</ParamField>
+<ParamField body="archived" param-type="boolean" required="false">
+  `true` archives the deal, `false` brings it back
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="dealId" field-type="string" required="true">
+    Id of the deal
+  </ResponseField>
+  <ResponseField name="title" field-type="string" required="true">
+    Title
+  </ResponseField>
+  <ResponseField name="counterparty" field-type="object | null" required="true">
+    The counterparty; null — none
+
+    <ResponseField name="id" field-type="string" required="true">
+      Id
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="archived" field-type="boolean" required="true">
+    Archived or not
+  </ResponseField>
+  <ResponseField name="own" field-type="boolean" required="true">
+    Created by this application: only such ones can be changed and closed
+  </ResponseField>
+</Expandable>
+
+## deal.find
+
+Find deals, newest first, up to 50.
+
+`POST /actions/deal.find` · scope `payments` · a read
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.deal.find({ counterpartyId: 'cp_5f21' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/deal.find \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"counterpartyId":"cp_5f21"}'
+```
+
+```json
+{
+  "callId": null,
+  "state": "done",
+  "output": {
+    "total": "1",
+    "truncated": false,
+    "items": [
+      {
+        "dealId": "deal_8c04",
+        "title": "Office supplies",
+        "counterparty": {
+          "id": "cp_5f21",
+          "name": "Northwind Ltd"
+        },
+        "archived": false,
+        "own": true
+      }
+    ]
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="counterpartyId" param-type="string" required="false">
+  Id of the counterparty; up to 100 characters
+</ParamField>
+<ParamField body="archived" param-type="boolean" required="false">
+  Archived deals instead of the current ones
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="total" field-type="string" required="true">
+    How many were found, a string of digits
+  </ResponseField>
+  <ResponseField name="truncated" field-type="boolean" required="true">
+    There are more than returned
+  </ResponseField>
+  <ResponseField name="items" field-type="array" required="true">
+    What was found
+
+    <ResponseField name="dealId" field-type="string" required="true">
+      Id of the deal
+    </ResponseField>
+    <ResponseField name="title" field-type="string" required="true">
+      Title
+    </ResponseField>
+    <ResponseField name="counterparty" field-type="object | null" required="true">
+      The counterparty; null — none
+
+      <ResponseField name="id" field-type="string" required="true">
+        Id
+      </ResponseField>
+      <ResponseField name="name" field-type="string" required="true">
+        Name
+      </ResponseField>
+    </ResponseField>
+    <ResponseField name="archived" field-type="boolean" required="true">
+      Archived or not
+    </ResponseField>
+    <ResponseField name="own" field-type="boolean" required="true">
+      Created by this application: only such ones can be changed and closed
+    </ResponseField>
+  </ResponseField>
+</Expandable>

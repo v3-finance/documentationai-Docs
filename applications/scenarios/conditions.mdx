@@ -1,0 +1,39 @@
+---
+title: "Conditions"
+description: "Every comparison you can use in Condition, Several Branches, a run condition and the extra condition of a wait."
+---
+
+A condition compares a value with another one. The same builder is used in four places: the **Condition** step, every branch of **Several Branches**, the run condition of a trigger and the extra condition of **Wait for an event**.
+
+Put several comparisons together with **and** or **or**, in groups if needed, and turn any of them around with **not**.
+
+| Comparison | When it is true |
+|---|---|
+| equals | The values are exactly the same |
+| does not equal | They are different |
+| greater than, at least, less than, at most | Numbers and amounts are compared by value: `10` is greater than `9.5` |
+| is one of | The value is one of up to 100 listed ones |
+| contains, does not contain | A text has a piece |
+| starts with, ends with | A text begins or ends with a piece |
+| matches the expression | A text fits a regular expression of up to 200 characters |
+| is in the list, is not in the list | A list has an item equal to the value |
+| items in the list | How many items a list has, compared with a number |
+| is before, is after | Dates and times are compared |
+| is filled in | The field is there |
+| is empty | The value is absent, `null`, an empty text, list or object |
+| is true | A yes-or-no value or a formula gives “yes” |
+
+## Good to know
+
+- **equals is exact.** `100` and `100.00` are different texts. To check that an amount is the same, use “at least” and “at most” together, or a formula: `{{ event.amountDecimal == 100 }}` compares numbers.
+- **Text can be compared without regard to letter case** where the comparison offers it: contains, starts with, ends with and the expression.
+- **A value that is not there is an error**, not “no”. Otherwise “not equal to blocked” would be true for a typo. For fields that may be absent use “is filled in” and “is empty”.
+- **Only the first true branch runs.** In **Several Branches** put the strictest condition first and leave the rest to **Otherwise**.
+
+## For anything else
+
+“is true” takes a formula, and a formula can do everything at once:
+
+```text
+{{ contains(lower(event.comment), "urgent") and event.amountDecimal >= 1000 }}
+```

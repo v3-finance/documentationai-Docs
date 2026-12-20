@@ -1,0 +1,382 @@
+---
+title: "Events"
+description: "Every kind of event with its fields: deposits, finished transfers, decisions of people, settled payments."
+---
+
+{/* Generated from the API description by npm run site in applications-sdk. Do not edit by hand. */}
+
+Every event has the same shape, whether you read it from the feed or receive it at your address. See [Receive events](/applications/receive-events) for both ways.
+
+<ResponseField name="id" field-type="string" required="true">
+  Tells a repeat from a new event.
+</ResponseField>
+<ResponseField name="kind" field-type="string" required="true">
+  What happened. New kinds appear: accept the ones you do not know.
+</ResponseField>
+<ResponseField name="occurredAt" field-type="string" required="true">
+  When it happened, ISO 8601.
+</ResponseField>
+<ResponseField name="callId" field-type="string | null" required="true">
+  Your call that caused it; null when it happened by itself.
+</ResponseField>
+<ResponseField name="payload" field-type="object" required="true">
+  What exactly happened — the fields below.
+</ResponseField>
+
+## deposit.credited
+
+A deposit was credited to an address of the application.
+
+```json
+{
+  "id": "deposit.credited:dep_b7f2",
+  "kind": "deposit.credited",
+  "occurredAt": "2026-12-20T09:00:00.000Z",
+  "callId": null,
+  "payload": {
+    "depositId": "dep_b7f2",
+    "addressId": "adr_9d3e",
+    "address": "TExampleAddressOfTheApplication",
+    "network": "tron",
+    "asset": "usdt",
+    "amountDecimal": "100",
+    "usdValue": "99.96",
+    "txHash": "7c2d4206c03a883dd9066d620335dc1be272a8dc733cfa3f6d10308faa37facc",
+    "fromAddress": "TExampleAddressOfTheCustomer"
+  }
+}
+```
+
+<Expandable title="Fields of the payload" default-open="false">
+  <ResponseField name="depositId" field-type="string" required="true">
+    Id of the deposit
+  </ResponseField>
+  <ResponseField name="addressId" field-type="string" required="true">
+    Id of the address
+  </ResponseField>
+  <ResponseField name="address" field-type="string" required="true">
+    The address in the network
+  </ResponseField>
+  <ResponseField name="network" field-type="string" required="true">
+    Short name of the network, e.g. `tron`
+  </ResponseField>
+  <ResponseField name="asset" field-type="string" required="true">
+    Token code from `GET /me`, e.g. `usdt`
+  </ResponseField>
+  <ResponseField name="amountDecimal" field-type="string" required="true">
+    Amount in whole units of the token, a decimal string: `"12.5"`
+  </ResponseField>
+  <ResponseField name="usdValue" field-type="string | null" required="false">
+    Estimate in dollars at the time of the operation; null — not estimated, which is not zero
+  </ResponseField>
+  <ResponseField name="txHash" field-type="string" required="true">
+    Transaction hash in the network; null — not in the network yet
+  </ResponseField>
+  <ResponseField name="fromAddress" field-type="string | null" required="true">
+    The sender's address; null — the network does not tell
+  </ResponseField>
+</Expandable>
+
+## transfer.settled
+
+A transfer of the application reached its outcome: sent or refused.
+
+```json
+{
+  "id": "transfer.settled:tr_40c7",
+  "kind": "transfer.settled",
+  "occurredAt": "2026-12-20T09:00:00.000Z",
+  "callId": "call_2f6a",
+  "payload": {
+    "transferId": "tr_40c7",
+    "status": "confirmed",
+    "fromAddressId": "adr_9d3e",
+    "asset": "usdt",
+    "amountDecimal": "12.5",
+    "usdValue": "12.49",
+    "txHash": "7c2d4206c03a883dd9066d620335dc1be272a8dc733cfa3f6d10308faa37facc",
+    "failureCode": null
+  }
+}
+```
+
+<Expandable title="Fields of the payload" default-open="false">
+  <ResponseField name="transferId" field-type="string" required="true">
+    Id of the transfer
+  </ResponseField>
+  <ResponseField name="status" field-type="string" enum="confirmed,failed" required="true">
+    Status
+  </ResponseField>
+  <ResponseField name="fromAddressId" field-type="string" required="true">
+    Id of the sender's address
+  </ResponseField>
+  <ResponseField name="asset" field-type="string" required="true">
+    Token code from `GET /me`, e.g. `usdt`
+  </ResponseField>
+  <ResponseField name="amountDecimal" field-type="string" required="true">
+    Amount in whole units of the token, a decimal string: `"12.5"`
+  </ResponseField>
+  <ResponseField name="usdValue" field-type="string | null" required="false">
+    Estimate in dollars at the time of the operation; null — not estimated, which is not zero
+  </ResponseField>
+  <ResponseField name="txHash" field-type="string | null" required="true">
+    Transaction hash in the network; null — not in the network yet
+  </ResponseField>
+  <ResponseField name="failureCode" field-type="string | null" required="true">
+    Why it did not go through; null — it did or there was no transfer
+  </ResponseField>
+</Expandable>
+
+## approval.resolved
+
+A request for signatures or a decision was resolved.
+
+<Callout kind="alert">
+  `approved` means that people signed. A signed transfer can still fail: look at `output.status`, which is `confirmed` or `failed`.
+</Callout>
+
+What is in `output` depends on what was signed: a transfer gives `transferId`, `status` and `txHash`; a change of the directory gives the result of that action; a decision gives `decision`, `comment` and `decidedAt`.
+
+```json
+{
+  "id": "approval.resolved:req_a4d9",
+  "kind": "approval.resolved",
+  "occurredAt": "2026-12-20T09:00:00.000Z",
+  "callId": "call_2f6a",
+  "payload": {
+    "requestId": "req_a4d9",
+    "status": "approved",
+    "output": {
+      "transferId": "tr_40c7",
+      "status": "confirmed",
+      "txHash": "7c2d4206c03a883dd9066d620335dc1be272a8dc733cfa3f6d10308faa37facc"
+    }
+  }
+}
+```
+
+<Expandable title="Fields of the payload" default-open="false">
+  <ResponseField name="requestId" field-type="string" required="true">
+    Id of the request for signatures or a decision
+  </ResponseField>
+  <ResponseField name="status" field-type="string" enum="approved,rejected,cancelled,failed" required="true">
+    `approved` — signed and carried out, `rejected`, `cancelled` — withdrawn, `failed` — signed but could not be applied, see `error`
+  </ResponseField>
+  <ResponseField name="output" field-type="unknown" required="true">
+    What the action returned once it was carried out after signatures; null when there is nothing
+  </ResponseField>
+  <ResponseField name="error" field-type="object" required="false">
+    Why it could not be applied
+
+    <ResponseField name="code" field-type="string" required="true">
+      A stable code: branch on it
+    </ResponseField>
+    <ResponseField name="message" field-type="string" required="true">
+      An explanation for a person
+    </ResponseField>
+  </ResponseField>
+</Expandable>
+
+## draft.resolved
+
+A transfer draft was resolved: sent, failed, declined, cancelled or deleted.
+
+```json
+{
+  "id": "draft.resolved:tdr_6e52",
+  "kind": "draft.resolved",
+  "occurredAt": "2026-12-20T09:00:00.000Z",
+  "callId": "call_2f6a",
+  "payload": {
+    "draftId": "tdr_6e52",
+    "status": "confirmed",
+    "transferId": "tr_51d8",
+    "txHash": "7c2d4206c03a883dd9066d620335dc1be272a8dc733cfa3f6d10308faa37facc",
+    "failureCode": null
+  }
+}
+```
+
+<Expandable title="Fields of the payload" default-open="false">
+  <ResponseField name="draftId" field-type="string" required="true">
+    Id of the draft
+  </ResponseField>
+  <ResponseField name="status" field-type="string" enum="confirmed,failed,rejected,cancelled,discarded" required="true">
+    Status
+  </ResponseField>
+  <ResponseField name="transferId" field-type="string | null" required="true">
+    Id of the transfer
+  </ResponseField>
+  <ResponseField name="txHash" field-type="string | null" required="true">
+    Transaction hash in the network; null — not in the network yet
+  </ResponseField>
+  <ResponseField name="failureCode" field-type="string | null" required="true">
+    Why it did not go through; null — it did or there was no transfer
+  </ResponseField>
+</Expandable>
+
+## address.deposit
+
+A deposit was credited to a vault address that is open to the application.
+
+```json
+{
+  "id": "address.deposit:dep_b7f2",
+  "kind": "address.deposit",
+  "occurredAt": "2026-12-20T09:00:00.000Z",
+  "callId": null,
+  "payload": {
+    "depositId": "dep_b7f2",
+    "addressId": "adr_c118",
+    "address": "TExampleAddressOfTheApplication",
+    "network": "tron",
+    "asset": "usdt",
+    "amountDecimal": "100",
+    "usdValue": "99.96",
+    "txHash": "7c2d4206c03a883dd9066d620335dc1be272a8dc733cfa3f6d10308faa37facc",
+    "fromAddress": "TExampleAddressOfTheCustomer",
+    "counterpartyId": null
+  }
+}
+```
+
+<Expandable title="Fields of the payload" default-open="false">
+  <ResponseField name="depositId" field-type="string" required="true">
+    Id of the deposit
+  </ResponseField>
+  <ResponseField name="addressId" field-type="string" required="true">
+    Id of the address
+  </ResponseField>
+  <ResponseField name="address" field-type="string" required="true">
+    The address in the network
+  </ResponseField>
+  <ResponseField name="network" field-type="string" required="true">
+    Short name of the network, e.g. `tron`
+  </ResponseField>
+  <ResponseField name="asset" field-type="string" required="true">
+    Token code from `GET /me`, e.g. `usdt`
+  </ResponseField>
+  <ResponseField name="amountDecimal" field-type="string" required="true">
+    Amount in whole units of the token, a decimal string: `"12.5"`
+  </ResponseField>
+  <ResponseField name="usdValue" field-type="string | null" required="false">
+    Estimate in dollars at the time of the operation; null — not estimated, which is not zero
+  </ResponseField>
+  <ResponseField name="txHash" field-type="string | null" required="true">
+    Transaction hash in the network; null — not in the network yet
+  </ResponseField>
+  <ResponseField name="fromAddress" field-type="string | null" required="true">
+    The sender's address; null — the network does not tell
+  </ResponseField>
+  <ResponseField name="counterpartyId" field-type="string | null" required="true">
+    Id of the counterparty
+  </ResponseField>
+</Expandable>
+
+## address.transfer
+
+A person sent a transfer from a vault address that is open to the application.
+
+```json
+{
+  "id": "address.transfer:tr_51d8",
+  "kind": "address.transfer",
+  "occurredAt": "2026-12-20T09:00:00.000Z",
+  "callId": null,
+  "payload": {
+    "transferId": "tr_51d8",
+    "fromAddressId": "adr_c118",
+    "fromAddress": "TExampleAddressOfTheApplication",
+    "toAddress": "TExampleAddressOfTheCustomer",
+    "network": "tron",
+    "asset": "usdt",
+    "amountDecimal": "12.5",
+    "usdValue": "12.49",
+    "txHash": "7c2d4206c03a883dd9066d620335dc1be272a8dc733cfa3f6d10308faa37facc",
+    "counterpartyId": "cp_5f21"
+  }
+}
+```
+
+<Expandable title="Fields of the payload" default-open="false">
+  <ResponseField name="transferId" field-type="string" required="true">
+    Id of the transfer
+  </ResponseField>
+  <ResponseField name="fromAddressId" field-type="string" required="true">
+    Id of the sender's address
+  </ResponseField>
+  <ResponseField name="fromAddress" field-type="string" required="true">
+    The sender's address; null — the network does not tell
+  </ResponseField>
+  <ResponseField name="toAddress" field-type="string" required="true">
+    The recipient's address in the network
+  </ResponseField>
+  <ResponseField name="network" field-type="string" required="true">
+    Short name of the network, e.g. `tron`
+  </ResponseField>
+  <ResponseField name="asset" field-type="string" required="true">
+    Token code from `GET /me`, e.g. `usdt`
+  </ResponseField>
+  <ResponseField name="amountDecimal" field-type="string" required="true">
+    Amount in whole units of the token, a decimal string: `"12.5"`
+  </ResponseField>
+  <ResponseField name="usdValue" field-type="string | null" required="false">
+    Estimate in dollars at the time of the operation; null — not estimated, which is not zero
+  </ResponseField>
+  <ResponseField name="txHash" field-type="string | null" required="true">
+    Transaction hash in the network; null — not in the network yet
+  </ResponseField>
+  <ResponseField name="counterpartyId" field-type="string | null" required="true">
+    Id of the counterparty
+  </ResponseField>
+</Expandable>
+
+## payment.settled
+
+An expected payment was settled in full.
+
+```json
+{
+  "id": "payment.settled:pay_31ab",
+  "kind": "payment.settled",
+  "occurredAt": "2026-12-20T09:00:00.000Z",
+  "callId": null,
+  "payload": {
+    "paymentId": "pay_31ab",
+    "title": "Invoice 1001",
+    "direction": "in",
+    "network": "tron",
+    "asset": "usdt",
+    "amountDecimal": "100",
+    "counterpartyId": "cp_5f21",
+    "dealId": "deal_8c04"
+  }
+}
+```
+
+<Expandable title="Fields of the payload" default-open="false">
+  <ResponseField name="paymentId" field-type="string" required="true">
+    Id of the expected payment
+  </ResponseField>
+  <ResponseField name="title" field-type="string" required="true">
+    Title
+  </ResponseField>
+  <ResponseField name="direction" field-type="string" enum="in,out" required="true">
+    `in` — money comes to you, `out` — money leaves
+  </ResponseField>
+  <ResponseField name="network" field-type="string" required="true">
+    Short name of the network, e.g. `tron`
+  </ResponseField>
+  <ResponseField name="asset" field-type="string" required="true">
+    Token code from `GET /me`, e.g. `usdt`
+  </ResponseField>
+  <ResponseField name="amountDecimal" field-type="string" required="true">
+    Amount in whole units of the token, a decimal string: `"12.5"`
+  </ResponseField>
+  <ResponseField name="counterpartyId" field-type="string | null" required="true">
+    Id of the counterparty
+  </ResponseField>
+  <ResponseField name="dealId" field-type="string | null" required="true">
+    Id of the deal
+  </ResponseField>
+</Expandable>

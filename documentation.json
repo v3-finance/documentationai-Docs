@@ -191,6 +191,279 @@
         ]
       },
       {
+        "tab": "Applications",
+        "icon": "blocks",
+        "groups": [
+          {
+            "group": "Get started",
+            "icon": "rocket",
+            "pages": [
+              {
+                "title": "Overview",
+                "path": "applications/overview",
+                "icon": "compass"
+              },
+              {
+                "title": "Quickstart",
+                "path": "applications/quickstart",
+                "icon": "zap"
+              },
+              {
+                "title": "Keys and rights",
+                "path": "applications/keys",
+                "icon": "key-round"
+              },
+              {
+                "title": "Go live",
+                "path": "applications/go-live",
+                "icon": "circle-check"
+              }
+            ]
+          },
+          {
+            "group": "Manage an application",
+            "icon": "settings",
+            "pages": [
+              {
+                "title": "Create an application",
+                "path": "applications/manage/create",
+                "icon": "plus"
+              },
+              {
+                "title": "People and access",
+                "path": "applications/manage/people",
+                "icon": "users"
+              },
+              {
+                "title": "Rights and policies",
+                "path": "applications/manage/rights-and-policies",
+                "icon": "shield-check"
+              },
+              {
+                "title": "Addresses and money",
+                "path": "applications/manage/addresses-and-money",
+                "icon": "wallet"
+              },
+              {
+                "title": "Data access",
+                "path": "applications/manage/data-access",
+                "icon": "eye"
+              },
+              {
+                "title": "The applications site",
+                "path": "applications/manage/site",
+                "icon": "layout-dashboard"
+              }
+            ]
+          },
+          {
+            "group": "API guides",
+            "icon": "list-checks",
+            "pages": [
+              {
+                "title": "Accept payments",
+                "path": "applications/accept-payments",
+                "icon": "arrow-down-to-line"
+              },
+              {
+                "title": "Send transfers",
+                "path": "applications/send-transfers",
+                "icon": "send"
+              },
+              {
+                "title": "Receive events",
+                "path": "applications/receive-events",
+                "icon": "webhook"
+              },
+              {
+                "title": "Ask people",
+                "path": "applications/ask-people",
+                "icon": "users"
+              },
+              {
+                "title": "Expected payments",
+                "path": "applications/expected-payments",
+                "icon": "calendar"
+              },
+              {
+                "title": "Operations, risk and rates",
+                "path": "applications/operations-and-risk",
+                "icon": "search"
+              },
+              {
+                "title": "Counterparties",
+                "path": "applications/counterparties",
+                "icon": "handshake"
+              }
+            ]
+          },
+          {
+            "group": "API basics",
+            "icon": "layers",
+            "pages": [
+              {
+                "title": "Idempotency",
+                "path": "applications/idempotency",
+                "icon": "repeat"
+              },
+              {
+                "title": "Errors",
+                "path": "applications/errors",
+                "icon": "alert-circle"
+              },
+              {
+                "title": "Amounts and networks",
+                "path": "applications/amounts-and-limits",
+                "icon": "calculator"
+              }
+            ]
+          },
+          {
+            "group": "SDK and HTTP",
+            "icon": "wrench",
+            "pages": [
+              {
+                "title": "TypeScript SDK",
+                "path": "applications/typescript-sdk",
+                "icon": "package"
+              },
+              {
+                "title": "HTTP API",
+                "path": "applications/http-api",
+                "icon": "terminal"
+              }
+            ]
+          },
+          {
+            "group": "Scenarios",
+            "icon": "workflow",
+            "pages": [
+              {
+                "title": "Scenarios",
+                "path": "applications/scenarios/overview",
+                "icon": "workflow"
+              },
+              {
+                "title": "Triggers",
+                "path": "applications/scenarios/triggers",
+                "icon": "play"
+              },
+              {
+                "title": "Steps",
+                "path": "applications/scenarios/steps",
+                "icon": "list-checks"
+              },
+              {
+                "title": "Data and formulas",
+                "path": "applications/scenarios/data",
+                "icon": "braces"
+              },
+              {
+                "title": "Conditions",
+                "path": "applications/scenarios/conditions",
+                "icon": "split"
+              },
+              {
+                "title": "Errors and retries",
+                "path": "applications/scenarios/errors",
+                "icon": "alert-circle"
+              },
+              {
+                "title": "Test a scenario",
+                "path": "applications/scenarios/testing",
+                "icon": "flask-conical"
+              },
+              {
+                "title": "Runs",
+                "path": "applications/scenarios/runs",
+                "icon": "history"
+              },
+              {
+                "title": "Scenario webhooks",
+                "path": "applications/scenarios/webhooks",
+                "icon": "webhook"
+              },
+              {
+                "title": "Access keys",
+                "path": "applications/scenarios/access-keys",
+                "icon": "key-round"
+              },
+              {
+                "title": "Tables",
+                "path": "applications/scenarios/tables",
+                "icon": "table"
+              }
+            ]
+          },
+          {
+            "group": "Reference",
+            "icon": "code",
+            "pages": [
+              {
+                "title": "Requests",
+                "path": "applications/reference/requests",
+                "icon": "terminal"
+              },
+              {
+                "title": "All actions",
+                "path": "applications/reference/actions",
+                "icon": "list"
+              },
+              {
+                "title": "Addresses",
+                "path": "applications/reference/addresses",
+                "icon": "wallet"
+              },
+              {
+                "title": "Transfers and drafts",
+                "path": "applications/reference/transfers",
+                "icon": "arrow-up-right"
+              },
+              {
+                "title": "Operations, AML and rates",
+                "path": "applications/reference/operations",
+                "icon": "arrow-left-right"
+              },
+              {
+                "title": "People",
+                "path": "applications/reference/people",
+                "icon": "users"
+              },
+              {
+                "title": "Expected payments and deals",
+                "path": "applications/reference/payments",
+                "icon": "calendar"
+              },
+              {
+                "title": "Counterparties and groups",
+                "path": "applications/reference/counterparties",
+                "icon": "handshake"
+              },
+              {
+                "title": "Events",
+                "path": "applications/reference/events",
+                "icon": "bell"
+              },
+              {
+                "title": "Error codes",
+                "path": "applications/reference/error-codes",
+                "icon": "alert-circle"
+              },
+              {
+                "title": "SDK reference",
+                "path": "applications/reference/sdk",
+                "icon": "package"
+              },
+              {
+                "title": "Limits",
+                "path": "applications/reference/limits",
+                "icon": "gauge"
+              }
+            ]
+          }
+        ]
+      },
+      {
         "tab": "API Reference",
         "icon": "code",
         "groups": [

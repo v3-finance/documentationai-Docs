@@ -1,0 +1,62 @@
+---
+title: "The applications site"
+description: "A tour of applications.v3.finance: overview, scenarios, runs, keys, calls, events, subscriptions and tables."
+---
+
+Scenarios and keys live on [applications.v3.finance](https://applications.v3.finance). Creating applications and giving access is done in the [web version](/applications/manage/create).
+
+## Sign in
+
+Open the site and scan the QR code with the V3 app on your phone. The site sees the applications you have access to, in all your vaults. It cannot send money or sign, whoever has signed in: that stays on the phone.
+
+## Sections of an application
+
+<ExpandableGroup>
+  <Expandable title="Overview" default-open="true">
+    What needs attention, the latest runs, what is switched on, what the application may do, and the money on its addresses. The balance is shown per token; different tokens are never added up.
+  </Expandable>
+  <Expandable title="Scenarios">
+    The list of [scenarios](/applications/scenarios/overview) and the editor.
+  </Expandable>
+  <Expandable title="Runs">
+    Every run of every scenario, with filters by scenario and state. See [Runs](/applications/scenarios/runs).
+  </Expandable>
+  <Expandable title="Access keys">
+    Passwords and tokens of other services that scenarios send in HTTP requests. See [Access keys](/applications/scenarios/access-keys). These are not the keys of the Application API.
+  </Expandable>
+  <Expandable title="Tables">
+    Data that scenarios keep between runs. See [Tables](/applications/scenarios/tables).
+  </Expandable>
+  <Expandable title="API">
+    Everything about your own service: keys, calls, events and subscriptions. See below.
+  </Expandable>
+</ExpandableGroup>
+
+## The API section
+
+### Keys
+
+The list shows the name of a key, what it is allowed, its last request and until when it is valid. If the key has a scope that the application itself has no right for, the card says so.
+
+An administrator issues a key with **Issue Key…**: a name, test or live, the scopes and the term. The key is shown once. A live key with transfers then waits for a signature on the phone. **Revoke…** stops a key at once.
+
+### Calls
+
+The journal of what services did with their keys: the key, the action, the state, what was received and what was returned. Filter it by key and by outcome: refused, waiting, completed.
+
+Reads and requests of test keys are not listed. Every answer to a change carries a `callId`: it opens the call here.
+
+### Events
+
+The same feed your service reads with `GET /events`: deposits, transfers, decisions of people. An event that came from a call leads to that call.
+
+### Subscriptions
+
+An administrator adds an address for events with **Add Subscription…** and chooses their kinds. The card shows what was delivered last, what waits and when the next attempt is. From here you can:
+
+- send a test event and see the answer of your server;
+- stop the subscription and resume it: from where it stopped, or with new events only;
+- replace the secret: the previous one works for another day;
+- delete the subscription.
+
+How to write the receiving side is in [Receive events](/applications/receive-events).

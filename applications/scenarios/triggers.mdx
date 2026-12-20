@@ -1,0 +1,53 @@
+---
+title: "Triggers"
+description: "What starts a scenario: an event of the application, a person who presses Run, or a request from another system."
+---
+
+Every scenario has exactly one trigger. Whatever comes with it is available to all the steps as the data of the trigger.
+
+## On event
+
+The scenario starts by itself when something happens.
+
+| Event | When |
+|---|---|
+| Deposit credited, `deposit.credited` | Money arrived at an address of the application |
+| Transfer settled, `transfer.settled` | A transfer of the application was sent or failed |
+| Request resolved, `approval.resolved` | A request of the application was decided by people |
+| Draft resolved, `draft.resolved` | A person sent or deleted a draft the application had prepared |
+| Deposit to our address, `address.deposit` | Money arrived at an address opened to the application |
+| Transfer from our address, `address.transfer` | A person sent a transfer from an address opened to the application |
+| Calendar payment settled, `payment.settled` | An expected payment was settled in full |
+
+All fields of every event are in [Events](/applications/reference/events).
+
+**A run condition** narrows it down: for example, only deposits of 100 USDT and more. An event that does not fit starts nothing and leaves no run. See [Conditions](/applications/scenarios/conditions).
+
+One event starts a scenario once, even if it is delivered twice. The past does not count: a scenario reacts to what happens after it has been switched on.
+
+## On call
+
+A person presses **Run** and fills in a form that you design. Up to 20 fields, each with a key, a label and a type:
+
+| Type | What a person enters |
+|---|---|
+| Text | Up to 500 characters |
+| Amount | A decimal number greater than zero |
+| Choice | One of up to 20 options |
+| Address | An address in a network |
+| Network | One of the networks of the vault |
+| Token | One of the tokens of the vault |
+
+A field is required unless you make it optional. The key is how steps refer to the value: Latin letters and digits, starting with a small letter.
+
+## By webhook
+
+Another system starts the scenario with an HTTP request: your website, a till, an accounting system. The body of the request becomes the data of the trigger, and the scenario can answer the same request.
+
+Describe the fields you expect, of the same types as above. Then a request with a missing, wrong or extra field is refused before anything starts. Without described fields any JSON object is accepted.
+
+The address, the key and the answers are in [Scenario webhooks](/applications/scenarios/webhooks).
+
+## When a scenario causes its own trigger
+
+A scenario that starts on a deposit and sends a transfer to its own address would start itself again. Such a chain is cut off after five runs in a row.

@@ -1,0 +1,44 @@
+---
+title: "Addresses and money"
+description: "How addresses of an application work, where their money is shown and who can send it."
+---
+
+An application owns its addresses. They are not addresses of a person: nobody's name is on them, they do not appear among personal addresses, and they cannot be put into folders or shared.
+
+## Create an address
+
+Three ways lead to the same result:
+
+- a person with the “Manage” level does it in the application;
+- a scenario does it with the **Create address** step;
+- your service calls [`address.create`](/applications/reference/addresses#addresscreate).
+
+Name the network and, if you like, a label of your own: an order number, a customer. Today addresses of applications work in **Tron**. One address accepts every token of its network that is listed in `GET /me`.
+
+Create as many as you need. One address per order or per customer is the simplest way to know who has paid. Addresses are never deleted or reused, so a late payment still finds its way.
+
+## Deposits
+
+1. The network confirms a transfer to the address.
+2. The money is credited and the AML rules of the vault look at it.
+3. Once it is available to spend, the application gets a `deposit.credited` event.
+
+An event therefore always means money you can use. If a deposit is not available yet, there is no event yet.
+
+## Balances
+
+A balance is kept per address and per token: USDT on one address and USDT on another are two balances. “Available” is what can be sent now. Money of transfers in progress is already subtracted from it.
+
+The totals of the vault show the money of applications on a separate line, next to the money of people, and never mix the two. Reports include application addresses when you ask for them.
+
+## Send
+
+| Who sends | By whose policies | How |
+|---|---|---|
+| A person with the “Manage” level | Their own | In the app on the phone |
+| A scenario | The application's | The **Transfer** step |
+| Your service | The application's | [`transfer.create`](/applications/send-transfers) |
+
+A transfer goes from one address. To collect money from many addresses, find those that hold something with [`address.find`](/applications/reference/addresses#addressfind) and send from each.
+
+An address needs no TRX for the network fee.

@@ -1,0 +1,44 @@
+---
+title: "Runs"
+description: "One execution of a scenario: its states, its log, how to stop it and what stopping does not undo."
+---
+
+A run is one execution of a scenario for one event, one press of **Run** or one request. The **Runs** section shows the runs of all scenarios, and a scenario shows its own.
+
+## States
+
+| State | What it means |
+|---|---|
+| Running | Steps are being carried out |
+| Waiting | For an event, for signatures, for an answer, or until a pause ends |
+| Completed | The scenario has come to an end. The **Outcome** step says how it ended |
+| Failed | A step was refused, and the scenario had no error branch for it |
+| Stopped | Someone stopped it, or the outcome of a step is unclear and a person has to look |
+
+A run may wait for up to a year. It takes nothing while it waits.
+
+## The log
+
+Open a run to see every step: what went in, what came out, when, and why it failed. A step that created an address, a transfer or a request leads to it.
+
+Everyone with access to the application sees the log, including the data that steps have read. Values of access keys are never written there.
+
+## Run it by hand
+
+A scenario with the **On call** trigger has the **Run** button for people with the “Manage” level.
+
+A scenario that sends money has no such button: the applications site cannot sign, so it cannot start a payment by hand. Start such a scenario by an event or by a webhook.
+
+## Stop a run
+
+**Stop run** ends it at once: no new steps begin. A question to people and a draft that is not sent yet are withdrawn.
+
+What is done stays done. A transfer that is already sent cannot be called back, and a transfer waiting for signatures keeps waiting: if people sign it, it will be sent. To prevent that, decline it or pause the application.
+
+## Switching off and editing
+
+Switching a scenario off does not touch runs that have already begun. Editing does not either: a run goes by the version it started with.
+
+## Nothing happens twice
+
+Every step has its own idempotency key. If something breaks in the middle, the run continues from the same place, and a step that was already carried out is not carried out again.

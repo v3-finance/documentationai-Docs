@@ -1,0 +1,74 @@
+---
+title: "Quickstart"
+description: "Get a key, install the SDK, create an address and learn that money has come to it."
+---
+
+You need Node.js 20 or newer and a key of your application. Any other language works too: see [HTTP API](/applications/http-api).
+
+<Steps>
+  <Step title="Get a test key" title-type="h2">
+    A vault administrator opens the application on [applications.v3.finance](https://applications.v3.finance), goes to **API** and issues a key. Ask for a test one: it starts with `v3app_test_`, checks every request the way a live key does, and does nothing. The answers are samples.
+
+    The key is shown once. Keep it in an environment variable or a secrets manager:
+
+    ```bash
+    export V3_API_KEY="v3app_test_…"
+    ```
+
+    <Callout kind="alert">
+      A key belongs on a server. Never put it into a web page or a mobile application. Requests from browsers are refused.
+    </Callout>
+  </Step>
+
+  <Step title="Install the SDK" title-type="h2">
+    ```bash
+    npm install @v3finance/applications-sdk
+    ```
+  </Step>
+
+  <Step title="Check the key" title-type="h2">
+    ```typescript
+    import { ApplicationClient } from '@v3finance/applications-sdk'
+
+    const app = new ApplicationClient({ apiKey: process.env.V3_API_KEY! })
+
+    const me = await app.me()
+    console.log(me.application.name, me.key.mode) // the mode is test or live
+    console.log(me.actions) // the actions that will work right now
+    console.log(me.networks, me.tokens) // what the vault works with
+    ```
+  </Step>
+
+  <Step title="Create an address" title-type="h2">
+    ```typescript
+    const result = await app.address.create(
+      { network: 'tron', label: 'Order 1001' },
+      { idempotencyKey: 'order-1001-address' },
+    )
+
+    if (result.state === 'done') console.log('Pay to', result.output.address)
+    ```
+
+    The idempotency key is made of your order number. Run the code again and you get the same address, not a second one. See [Idempotency](/applications/idempotency).
+  </Step>
+
+  <Step title="Learn about the deposit" title-type="h2">
+    ```typescript
+    for await (const page of app.events.follow({ after: null, kinds: ['deposit.credited'] })) {
+      for (const event of page.items) {
+        if (event.kind === 'deposit.credited') {
+          console.log(`+${event.payload.amountDecimal} ${event.payload.asset} to ${event.payload.address}`)
+        }
+      }
+    }
+    ```
+
+    With a test key you see a sample deposit right away. In production save the cursor, or let the events come to you: see [Receive events](/applications/receive-events).
+  </Step>
+</Steps>
+
+## Next
+
+- [Keys and rights](/applications/keys) — what a key may do and who decides it.
+- [Accept payments](/applications/accept-payments) — the same flow, ready for production.
+- [Go live](/applications/go-live) — what to check before you take a live key.

@@ -1,0 +1,52 @@
+---
+title: "Idempotency"
+description: "Why every change needs an idempotency key, how to choose one and what a repeat returns."
+---
+
+Connections break. When an answer does not come, you cannot tell whether the work was done. An **idempotency key** solves it: repeat the request with the same key, and what is already done is returned instead of being done again.
+
+Every action that changes something needs a key: 8 to 100 letters, digits, `-` and `_`. Reads need none.
+
+<CodeGroup tabs="TypeScript,HTTP">
+```typescript
+await app.address.create({ network: 'tron' }, { idempotencyKey: 'order-1001-address' })
+```
+
+```http
+Idempotency-Key: order-1001-address
+```
+</CodeGroup>
+
+## Choose a key
+
+A key names a piece of work. Take it from your own data:
+
+| Good | Why |
+|---|---|
+| `order-1001-address` | One order — one address, however many times you call |
+| `payout-0042` | One payout — one transfer |
+| `invoice-1001-dep_b7f2` | One link between an invoice and a deposit |
+
+| Bad | Why |
+|---|---|
+| A random value made right before the call | After a crash you no longer know it and cannot repeat |
+| `payout` | The second payout gets the answer of the first, or a refusal |
+| The current time | Every attempt is a new piece of work |
+
+A random key is fine if you save it **before** the call.
+
+## What a repeat returns
+
+| The first call | The repeat with the same key |
+|---|---|
+| Was carried out | The same result, with `replayed: true` |
+| Waits for signatures | The same `requestId` |
+| Was refused | Is tried again, unless the refusal closed a transfer |
+| Got no clear answer | Finishes the work or tells what came of it |
+| Is still running | `CALL_IN_PROGRESS`: ask again in a few seconds |
+
+The same key with **other data** is refused with `IDEMPOTENCY_KEY_REUSED`. It means two different pieces of work share a name: fix the way you build keys.
+
+## One set of keys per application
+
+Idempotency keys are shared by all API keys of the application. Replace the API key midway, and a repeat is still recognized. If two services work with one application, start their keys with different words.

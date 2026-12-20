@@ -1,0 +1,63 @@
+---
+title: "Rights and policies"
+description: "What an application may do by itself: six rights, its own policies, and the vault's AML rules on top."
+---
+
+A new application may do **nothing** but read its own data. What it may do is opened by a V3 Finance platform administrator in two ways: rights answer “yes or no”, policies answer “how much, where to and with whose signature”.
+
+The same limits hold for everything that acts in the name of the application, a scenario step and an API call alike.
+
+## Rights
+
+| Right | What it opens |
+|---|---|
+| Addresses | Create addresses of the application |
+| People | Notify people and ask them for a decision |
+| Drafts | Prepare transfers for people to send |
+| Categories | Set the category and the counterparty of operations |
+| Payments | Keep expected payments and deals |
+| AML | Check outside addresses for risk |
+
+Reading needs no right: balances, operations, the directory and rates are always available, within the [data the application may read](/applications/manage/data-access). So is taking back what the application has started: a question or a draft.
+
+An action without its right is refused with `APPLICATION_NOT_PERMITTED`. What is allowed now is on the application's **Overview**, in the card **The Application May**.
+
+## Policies
+
+Transfers and changes of the counterparty directory are ruled by the application's own policies. Policies of people do not apply to it, and its policies do not apply to people. **No policy means no action.**
+
+A policy may say:
+
+- **where to:** only to addresses of the vault, to counterparties of a certain group, or to anyone;
+- **how much:** in one transfer, in a period or in total;
+- **who signs:** which people, how many of them, and from what amount;
+- **what never goes through:** a blocking policy wins over all others.
+
+Limits and “a signature from a certain amount” exist for transfers only. A limit is set for a token, or for an asset in all its networks at once. The current transfer counts towards it, so two transfers at the same moment cannot exceed it together.
+
+When several policies ask for signatures, all of them are needed.
+
+### The directory decides where money goes
+
+If a policy allows transfers to counterparties of a group, then whoever changes the group changes the list of recipients. That is why adding an address to a counterparty or a counterparty to a group usually asks for a signature, and the answer is `awaiting_approval`.
+
+### Warnings
+
+The card of the application shows when its policies leave something open:
+
+- it sends to outside addresses and the vault has no AML rule for that;
+- a token it may send has no spending limit;
+- it may both change the directory without a signature and send to it, which means it picks its own recipients.
+
+## AML rules of the vault
+
+They apply on top of the policies and can only add: refuse a transfer or ask an AML officer to sign it. An AML rule never allows what a policy refuses. The codes are `AML_BLOCKED` and `AML_NO_ELIGIBLE_OFFICER`.
+
+## Transfers also need one signature in advance
+
+Rights and policies are not enough for a scenario or a key to send money. Before that, the administrator who switches the scenario on or issues the key signs it on their phone, once:
+
+- **a scenario** — the signature covers one version. Change the scenario, and the new version needs a new one;
+- **a key** — the signature covers the key until it is revoked.
+
+If that person stops being an administrator, the transfers stop and wait for another administrator to sign. A vault administrator can also take the permission back at any time: new transfers stop, those already created go on. To stop those too, pause the application.

@@ -1,0 +1,65 @@
+---
+title: "Keys and rights"
+description: "How a key of the Application API works: test and live keys, scopes, rights of the application and the signature that transfers need."
+---
+
+Every request carries the key in a header:
+
+```http
+Authorization: Bearer v3app_live_…
+```
+
+A vault administrator issues and revokes keys in the **API** section of the application on [applications.v3.finance](https://applications.v3.finance).
+
+- The key is shown **once**. V3 Finance stores only its fingerprint, so a lost key is replaced, not recovered.
+- A key works for 30, 90 or 365 days, or until it is revoked.
+- An application may have up to 20 active keys. Use one per service: then you can revoke one without touching the others.
+- Scopes of an issued key do not change. To give it more or less, issue another one.
+
+## Test and live keys
+
+| | Test key `v3app_test_…` | Live key `v3app_live_…` |
+|---|---|---|
+| Checks the request | Yes, the same way | Yes |
+| Does anything | No | Yes |
+| Answers | Samples with `test: true` | Real data |
+| Transfers | Answer right away with a sample | Need a signature first, see below |
+
+A test key shows that your requests are right. It does not check policies, balances or AML rules, because nothing is carried out.
+
+## What decides that an action works
+
+Two things, and an action needs both:
+
+1. **The scope of the key** — what the administrator allowed this key to do.
+2. **The right of the application** — what the application itself may do in the vault. A V3 Finance platform administrator sets it up.
+
+`GET /me` already takes both into account: `actions` lists exactly what will work right now.
+
+| Scope | What it opens |
+|---|---|
+| `read` | Balances, operations, counterparties, rates and events |
+| `addresses` | Create addresses of the application |
+| `transfers` | Send transfers from addresses of the application |
+| `people` | Notify people and ask them for decisions |
+| `drafts` | Prepare transfers for people to send |
+| `markup` | Set the category and the counterparty of operations |
+| `payments` | Keep expected payments and deals |
+| `directory` | Change counterparties and their groups |
+| `aml` | Check outside addresses for risk |
+
+When something is missing, the code says which of the two it is: `SCOPE_REQUIRED` is about the key, `APPLICATION_NOT_PERMITTED` is about the application.
+
+## Transfers need a signature
+
+A live key with the `transfers` scope does not send money at once. The administrator who issued it gets a request on their phone and signs it. Until then every transfer is refused with `KEY_TRANSFERS_NOT_SIGNED`.
+
+The signature belongs to that administrator. If they stop being one, transfers by the key stop too, with the same code, and work again once another administrator signs.
+
+<Callout kind="info">
+  The signature opens transfers as such. Where to, how much and whose signatures each transfer needs is decided by the application's policies and the vault's AML rules. See [Send transfers](/applications/send-transfers).
+</Callout>
+
+## If a key leaks
+
+Revoke it in the **API** section: it stops working at once. Issue a new one and put it in place of the old. Work that was in progress is not lost: idempotency keys belong to the application, not to the API key, so a repeat with the new key is still recognized.

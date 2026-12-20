@@ -1,0 +1,78 @@
+---
+title: "Scenarios"
+description: "Automate an application without code: what a scenario is, its states and versions, and who may switch it on."
+---
+
+A **scenario** is a chain of steps the application goes through by itself: an order comes in, an address is created, the money arrives, people are told. You build it on a canvas at [applications.v3.finance](https://applications.v3.finance), without writing code.
+
+```mermaid
+flowchart LR
+  T["Order comes in"] --> A["Create address"]
+  A --> W["Wait for money"]
+  W --> C{"In full?"}
+  C -->|Yes| N["Notify people"]
+  C -->|No| D["Ask people"]
+```
+
+A scenario can do exactly what your service can do through the API: the same actions, the same rights, the same policies. Use scenarios when the logic fits into steps, and the API when it belongs in your code. They work well together: a scenario can call your service and wait for its answer.
+
+## How it is arranged
+
+- **A trigger** starts it: an event, a person or a request from another system. See [Triggers](/applications/scenarios/triggers).
+- **Steps** do the work, one after another. See [Steps](/applications/scenarios/steps).
+- **Data** flows from step to step: what came with the trigger and what every step has returned. See [Data and formulas](/applications/scenarios/data).
+- **A run** is one execution, with a log of every step. See [Runs](/applications/scenarios/runs).
+
+## Create one
+
+Press **Create Scenario…** in the **Scenarios** section. Start with an empty canvas or with a ready-made scenario:
+
+| Ready-made | What it does |
+|---|---|
+| Payment intake | Creates an address for an amount, waits for the money and says whether it came in full, in part or not at all |
+| Notify about a deposit | Sends the people of the application a message when money arrives |
+| Approve an invoice | Asks people whether to pay an invoice and shows what they decided |
+
+While you build, the editor checks every field and lists what is wrong. You can try the scenario at any moment: [Test a scenario](/applications/scenarios/testing).
+
+Steps and the canvas can carry notes for your colleagues: a note on a step, up to 1,000 characters, or a sticky note next to the steps. They do not affect how the scenario works.
+
+## States
+
+| State | What happens |
+|---|---|
+| Off | Nothing starts. Runs that have already begun go on to the end |
+| On | Every trigger starts a run |
+| Archived | Out of the list, its name is free. It comes back switched off |
+
+Scenarios are not deleted, so their runs are always at hand.
+
+## Versions
+
+Every save makes a new version, and old ones are kept. A run goes by the version it started with: an edit never changes what is already in progress.
+
+If someone else has saved the scenario while you were editing it, your save is refused and the editor tells you so. Nobody's work is overwritten silently.
+
+## Who may do what
+
+| | Who |
+|---|---|
+| See scenarios and runs | Everyone with access to the application |
+| Build, edit, test, run, archive | The “Manage” level |
+| Switch on a scenario without transfers and access keys | The “Manage” level or a vault administrator |
+| Switch on a scenario that sends an access key | A vault administrator |
+| Switch on a scenario with transfers | A vault administrator, with a signature on the phone |
+| Switch off, stop a run | The “Manage” level or a vault administrator |
+
+## Scenarios that send money
+
+A scenario with a **Transfer** step needs a signature before it can be switched on. The administrator asks for it on the page of the scenario, gets a request on their phone, checks what the scenario does and signs it there. After that the scenario can be switched on.
+
+- The signature is for **one version**. A changed scenario is a new version and needs a new signature, so switch it off to edit it.
+- Every transfer still goes through the application's [policies](/applications/manage/rights-and-policies), their limits and signatures, and the vault's AML rules.
+- If the administrator who signed is no longer one, transfers are refused until another administrator signs.
+- Switching off needs no signature and works from anywhere.
+
+## Know about failures
+
+**Notify about failures** sends people with the “Manage” level a message when a run has failed or stopped for a person to look at. It comes at most once an hour per scenario and names the scenario and the step, but not the reason: the reason is in the run. It is on for every new scenario.

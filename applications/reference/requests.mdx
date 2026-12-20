@@ -1,0 +1,292 @@
+---
+title: "Requests"
+description: "Every request of the Application API with its headers, parameters, answers and limits."
+---
+
+{/* Generated from the API description by npm run site in applications-sdk. Do not edit by hand. */}
+
+The base address is `https://connect.v3.finance/v1`. Only https, only JSON. The API has four requests, and the third one carries [every action](/applications/reference/actions).
+
+## Headers
+
+<ParamField header="Authorization" param-type="string" required="true">
+  `Bearer` and the key: `Bearer v3app_live_…` or `Bearer v3app_test_…`. Needed everywhere except `GET /openapi.json`.
+</ParamField>
+<ParamField header="Idempotency-Key" param-type="string" required="false">
+  Required for an action that changes something: 8–100 letters, digits, `-` and `_`. See [Idempotency](/applications/idempotency).
+</ParamField>
+<ParamField header="Content-Type" param-type="string" required="false">
+  `application/json` for requests with a body.
+</ParamField>
+
+## GET /me
+
+Whose key this is, which actions will work right now, and the networks and tokens of the vault. Needs no scope: the first request to check a key.
+
+```bash
+curl https://connect.v3.finance/v1/me -H "Authorization: Bearer $V3_API_KEY"
+```
+
+```json
+{
+  "application": {
+    "id": "app_7c1e",
+    "name": "Online store",
+    "state": "active"
+  },
+  "vault": {
+    "code": "acme",
+    "name": "Acme Ltd"
+  },
+  "key": {
+    "id": "key_52b0",
+    "name": "Website",
+    "mode": "live",
+    "scopes": [
+      "read",
+      "addresses",
+      "transfers"
+    ],
+    "expiresAt": "2027-12-20T09:00:00.000Z"
+  },
+  "actions": [
+    "address.balance",
+    "address.create",
+    "address.find",
+    "operation.find",
+    "transfer.create"
+  ],
+  "networks": [
+    {
+      "code": "tron_network",
+      "slug": "tron",
+      "name": "Tron"
+    }
+  ],
+  "tokens": [
+    {
+      "code": "usdt",
+      "symbol": "USDT",
+      "name": "Tether USD",
+      "network": "tron"
+    }
+  ]
+}
+```
+
+<ResponseField name="application" field-type="object" required="true">
+  —
+
+  <ResponseField name="id" field-type="string" required="true">
+    —
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    —
+  </ResponseField>
+  <ResponseField name="state" field-type="string" enum="active,paused,archived" required="true">
+    —
+  </ResponseField>
+</ResponseField>
+<ResponseField name="vault" field-type="object" required="true">
+  —
+
+  <ResponseField name="code" field-type="string" required="true">
+    —
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    —
+  </ResponseField>
+</ResponseField>
+<ResponseField name="key" field-type="object" required="true">
+  —
+
+  <ResponseField name="id" field-type="string" required="true">
+    —
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    —
+  </ResponseField>
+  <ResponseField name="mode" field-type="string" enum="live,test" required="true">
+    `live` — real, `test` — nothing is done and the answers are samples
+  </ResponseField>
+  <ResponseField name="scopes" field-type="array" required="true">
+    What the administrator allowed this key to do
+  </ResponseField>
+  <ResponseField name="expiresAt" field-type="string | null" required="true">
+    When the key stops working; null — never; ISO 8601
+  </ResponseField>
+</ResponseField>
+<ResponseField name="actions" field-type="array" required="true">
+  Actions that will work right now: both the key's scope and the application's right are there
+</ResponseField>
+<ResponseField name="networks" field-type="array" required="true">
+  —
+
+  <ResponseField name="code" field-type="string" required="true">
+    —
+  </ResponseField>
+  <ResponseField name="slug" field-type="string" required="true">
+    How the network is called in actions and events
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    —
+  </ResponseField>
+</ResponseField>
+<ResponseField name="tokens" field-type="array" required="true">
+  —
+
+  <ResponseField name="code" field-type="string" required="true">
+    How the token is called in actions and events
+  </ResponseField>
+  <ResponseField name="symbol" field-type="string" required="true">
+    —
+  </ResponseField>
+  <ResponseField name="name" field-type="string" required="true">
+    —
+  </ResponseField>
+  <ResponseField name="network" field-type="string" required="true">
+    —
+  </ResponseField>
+</ResponseField>
+
+## POST /actions/&#123;name&#125;
+
+Carries out an action. The name goes into the address, the input into the body: up to 16 KB of JSON. Unknown fields are refused, so a typo never passes silently.
+
+```bash
+curl https://connect.v3.finance/v1/actions/address.create \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: order-1001-address" \
+  -H "Content-Type: application/json" \
+  -d '{"network":"tron","label":"Order 1001"}'
+```
+
+### 200: done
+
+<ResponseField name="callId" field-type="string | null" required="true">
+  The call in the application's journal; null for a read
+</ResponseField>
+<ResponseField name="state" field-type="'done'" required="true">
+  —
+</ResponseField>
+<ResponseField name="output" field-type="AddressCreateOutput" required="true">
+  —
+</ResponseField>
+<ResponseField name="requestId" field-type="null" required="true">
+  —
+</ResponseField>
+<ResponseField name="links" field-type="array" required="true">
+  —
+</ResponseField>
+<ResponseField name="replayed" field-type="boolean" required="true">
+  The answer is from the journal: this call was already made
+</ResponseField>
+<ResponseField name="test" field-type="boolean" required="true">
+  A test key: nothing was done
+</ResponseField>
+
+### 202: waiting for signatures
+
+The policy asks people to sign. The outcome comes as an [`approval.resolved`](/applications/reference/events) event.
+
+<ResponseField name="callId" field-type="string | null" required="true">
+  The call in the application's journal
+</ResponseField>
+<ResponseField name="state" field-type="'awaiting_approval'" required="true">
+  —
+</ResponseField>
+<ResponseField name="output" field-type="null" required="true">
+  —
+</ResponseField>
+<ResponseField name="requestId" field-type="string" required="true">
+  The outcome comes as an `approval.resolved` event with this id
+</ResponseField>
+<ResponseField name="links" field-type="array" required="true">
+  —
+</ResponseField>
+<ResponseField name="replayed" field-type="boolean" required="true">
+  —
+</ResponseField>
+<ResponseField name="test" field-type="boolean" required="true">
+  —
+</ResponseField>
+
+## GET /events
+
+Events of the application in order, oldest first. Needs the `read` scope. See [Receive events](/applications/receive-events).
+
+<ParamField query="after" param-type="string" required="false">
+  The cursor from the previous answer (`next`) or `latest`
+</ParamField>
+<ParamField query="kinds" param-type="string" required="false">
+  Event kinds separated by commas; all of them when omitted
+</ParamField>
+<ParamField query="limit" param-type="integer" required="false">
+  How many to return; from 1 to 100, 50 by default
+</ParamField>
+
+```json
+{
+  "items": [
+    {
+      "id": "deposit.credited:dep_b7f2",
+      "kind": "deposit.credited",
+      "occurredAt": "2026-12-20T09:00:00.000Z",
+      "callId": null,
+      "payload": {
+        "depositId": "dep_b7f2",
+        "addressId": "adr_9d3e",
+        "address": "TExampleAddressOfTheApplication",
+        "network": "tron",
+        "asset": "usdt",
+        "amountDecimal": "100",
+        "usdValue": "99.96",
+        "txHash": "7c2d4206c03a883dd9066d620335dc1be272a8dc733cfa3f6d10308faa37facc",
+        "fromAddress": "TExampleAddressOfTheCustomer"
+      }
+    }
+  ],
+  "next": "deposit.credited:dep_b7f2",
+  "more": false
+}
+```
+
+<ResponseField name="items" field-type="array" required="true">
+  Events after the cursor. Every kind with its fields is in [Events](/applications/reference/events).
+</ResponseField>
+<ResponseField name="next" field-type="string | null" required="true">
+  The cursor for the next request; null when there have been no events yet.
+</ResponseField>
+<ResponseField name="more" field-type="boolean" required="true">
+  There is more: ask right away.
+</ResponseField>
+
+## GET /openapi.json
+
+The machine-readable description of everything above, OpenAPI 3.1. Needs no key: [open it](https://connect.v3.finance/v1/openapi.json). Every code of a refusal is in its `x-error-codes`.
+
+## Refusals
+
+Any other status comes with the same body:
+
+```json
+{
+  "error": {
+    "code": "SCOPE_REQUIRED",
+    "message": "The key lacks the scope transfers",
+    "details": {
+      "scope": "transfers"
+    }
+  }
+}
+```
+
+<ResponseField name="error.code" field-type="string" required="true">
+  What to branch on. All of them are in [Error codes](/applications/reference/error-codes).
+</ResponseField>
+<ResponseField name="error.message" field-type="string" required="true">
+  For people. The text may change.
+</ResponseField>
+<ResponseField name="error.details" field-type="object" required="false">
+  What the code calls for: `field` — the field that does not fit, `scope` — the missing scope, `callId` — the call in the journal, `links` — the operations it is about.
+</ResponseField>

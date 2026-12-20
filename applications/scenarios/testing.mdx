@@ -1,0 +1,36 @@
+---
+title: "Test a scenario"
+description: "Go through a scenario without touching money: a test run, a single step and pinned responses."
+---
+
+## Test Run
+
+Press **Test**, and the scenario you are editing, saved or not, goes through the same steps a real run takes. Nothing is done: no money moves, nobody is notified, no request is opened and no address is created.
+
+- Fill in the data of the trigger, or take it from the last real run.
+- Each step answers with a **sample**. Change it to see another path: a refusal, an unclear outcome, a declined question, a late payment.
+- Waits and pauses end at once.
+- HTTP requests answer with a sample too. You may choose to send one for real, up to 10 per test.
+- Tables are read for real, so conditions see real rows, but nothing is written.
+
+If the data of the trigger does not fit the run condition, the result is **Would Not Start**.
+
+## Run Step
+
+**Run Step** runs one step with the data you already have from a test or from the last run. It works even when the rest of the scenario is not finished.
+
+<Callout kind="alert">
+  An HTTP request is really sent by **Run Step**: seeing the real answer is the point. Everything else answers with a sample, as in a test run.
+</Callout>
+
+**Pin Response** keeps the answer, and the next tests use it instead of asking the server again. A pinned response stays in your browser and never becomes part of the scenario.
+
+## Who can test
+
+People with the “Manage” level and vault administrators. A real request with an [access key](/applications/scenarios/access-keys) can be sent only by an administrator.
+
+## Before you switch it on
+
+1. Go through every branch, not only the good one: less money than expected, no money in time, a declined question.
+2. Check that every path ends with an **Outcome**, so the list of runs is easy to read.
+3. Make the first real run with a small amount.

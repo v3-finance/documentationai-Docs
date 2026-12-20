@@ -1,0 +1,166 @@
+---
+title: "Steps"
+description: "Every step a scenario can have: money, people, payments, counterparties, data, outside services and flow."
+---
+
+Add a step with the **+** on the canvas. Each step has a name, settings and a result that the steps after it can use.
+
+Steps named after an action work exactly as that action does in the API, so their fields are described there.
+
+## Money and operations
+
+| Step | What it does |
+|---|---|
+| Transfer | Sends money from an address of the application: [`transfer.create`](/applications/reference/transfers#transfercreate) |
+| Prepare Transfer | Prepares a draft for a person and waits until they send it, [below](#prepare-transfer) |
+| Create address | A new address in the chosen network: [`address.create`](/applications/reference/addresses#addresscreate) |
+| Address Balance | How much can be sent from an address in one token: [`address.balance`](/applications/reference/addresses#addressbalance) |
+| Find Addresses | Which addresses of the application hold money, and how much: [`address.find`](/applications/reference/addresses#addressfind) |
+| Get Rate | The rate of a token in dollars, euros or rubles, and an amount converted by it: [`rate.get`](/applications/reference/operations#rateget) |
+| Find operations | Deposits and transfers of the addresses the application may read: [`operation.find`](/applications/reference/operations#operationfind) |
+| Categorize operation | Sets the category, its fields and the counterparty: [`operation.markup`](/applications/reference/operations#operationmarkup) |
+| AML Check | The risk level of an address: [`aml.check`](/applications/reference/operations#amlcheck) |
+
+When a policy asks people to sign a transfer, the step waits for them. Signed and sent, the scenario goes on with the result; rejected, the step fails.
+
+## People
+
+| Step | What it does |
+|---|---|
+| Notification | A message to people on their phones: [`people.notify`](/applications/reference/people#peoplenotify) |
+| Request a decision | Asks people and waits for their answer, [below](#request-a-decision) |
+
+## Payments and deals
+
+| Step | What it does |
+|---|---|
+| Find payments | Open expected payments by deal, counterparty or token: [`payment.find`](/applications/reference/payments#paymentfind) |
+| Payment details | Amounts, state and deal: [`payment.get`](/applications/reference/payments#paymentget) |
+| New Payment | Creates an expected payment: [`payment.create`](/applications/reference/payments#paymentcreate) |
+| Edit payment | Amount, due date and other fields of a payment the application created: [`payment.update`](/applications/reference/payments#paymentupdate) |
+| Close payment | Closes or cancels it: [`payment.close`](/applications/reference/payments#paymentclose) |
+| Link to a payment | Counts a deposit or a sent transfer towards a payment: [`payment.allocate`](/applications/reference/payments#paymentallocate) |
+| Find deals | Deals by counterparty: [`deal.find`](/applications/reference/payments#dealfind) |
+| New Deal | Creates a deal: [`deal.create`](/applications/reference/payments#dealcreate) |
+| Edit deal | Title, counterparty and archive of a deal the application created: [`deal.update`](/applications/reference/payments#dealupdate) |
+
+## Counterparties and groups
+
+| Step | What it does |
+|---|---|
+| Find counterparty | Whose address this is: [`counterparty.find`](/applications/reference/counterparties#counterpartyfind) |
+| Counterparty details | Name, groups and addresses: [`counterparty.get`](/applications/reference/counterparties#counterpartyget) |
+| New Counterparty | [`counterparty.create`](/applications/reference/counterparties#counterpartycreate) |
+| Edit Counterparty | Name, kind and description: [`counterparty.update`](/applications/reference/counterparties#counterpartyupdate) |
+| Add address to counterparty | [`counterparty.addAddress`](/applications/reference/counterparties#counterpartyaddaddress) |
+| Remove counterparty address | [`counterparty.removeAddress`](/applications/reference/counterparties#counterpartyremoveaddress) |
+| Counterparty archive | Archives or restores: [`counterparty.archive`](/applications/reference/counterparties#counterpartyarchive) |
+| Counterparty group details | The name and the members: [`group.get`](/applications/reference/counterparties#groupget) |
+| New counterparty group | [`group.create`](/applications/reference/counterparties#groupcreate) |
+| Edit counterparty group | [`group.update`](/applications/reference/counterparties#groupupdate) |
+| Add to counterparty group | [`group.add`](/applications/reference/counterparties#groupadd) |
+| Remove from counterparty group | [`group.remove`](/applications/reference/counterparties#groupremove) |
+| Counterparty group archive | Archives or restores: [`group.archive`](/applications/reference/counterparties#grouparchive) |
+
+The application's policy may ask people to sign these changes. The step waits for them.
+
+## Data
+
+| Step | What it does |
+|---|---|
+| Set Fields | Computes values with formulas and passes them on, [below](#set-fields) |
+| Table | Inserts, finds or updates rows of a table of the application: [Tables](/applications/scenarios/tables) |
+
+## External services
+
+| Step | What it does |
+|---|---|
+| HTTP Request | Sends a request to an outside address and reads the answer, [below](#http-request) |
+| Wait for Webhook | Waits for a request from another system: [Scenario webhooks](/applications/scenarios/webhooks#wait-for-a-request-in-the-middle) |
+| Respond to webhook | Answers the request that started the scenario: [Scenario webhooks](/applications/scenarios/webhooks#answer-with-your-own-data) |
+
+## Flow
+
+| Step | What it does |
+|---|---|
+| Condition | Goes on along **Yes** or **No**. See [Conditions](/applications/scenarios/conditions) |
+| Several Branches | 2–10 branches checked in order: the first one whose condition is true runs, otherwise **Otherwise** |
+| For Each | Repeats steps for every item of a list, [below](#for-each) |
+| Pause | Waits for a set time, from a second to a year |
+| Wait for an event | Waits until something happens, [below](#wait-for-an-event) |
+| Outcome | Says how the run ended, as the log will show it: a label of up to 200 characters, and whether it is a success, needs attention, is a failure or neutral |
+
+A step inside a branch is not visible after the branch: it may not have run.
+
+## Prepare Transfer
+
+Money on addresses of people is sent only by people. The step prepares everything, the person checks it on their phone and sends it under their own policies and limits.
+
+- **Who sends:** a person with access to the application who may transfer from this address.
+- **From:** an address opened to the application, or its own.
+- **To:** an address of the vault or of a counterparty in its directory.
+- **How long to wait:** from 5 minutes to a year.
+
+Sent, the scenario goes on with `transferId` and `txHash`. Failed, rejected, deleted or expired, it goes along the **Not sent** branch. When the time is up, a draft that is not sent yet is withdrawn. If the person has already sent it and the transfer waits for signatures, the scenario waits for its outcome too, so that nothing is paid twice.
+
+## Request a decision
+
+People with access to the application get a question on their phones and answer **Sign** or **Reject**, with a comment if they like.
+
+- **Question:** up to 500 characters, with data of the run in it.
+- **Who decides:** people with the “Manage” level, or everyone with access.
+- **How many have to agree:** from 1 to 10. One rejection is enough to close the question.
+- **How long to wait:** from a minute to a year.
+
+Agreed, the scenario goes on. Rejected, withdrawn or out of time, it goes along the **Not approved** branch, where `decision` says which of the three it was and `comment` carries what the person wrote.
+
+## Wait for an event
+
+The scenario sleeps until the event it needs. Choose the event, the field it is found by, and how long to wait, up to a year. For a payment it is “Deposit credited”, `deposit.credited`, found by the address that an earlier step created.
+
+An extra condition makes it wait for the right one, for example for a deposit of at least the expected amount. Events that do not fit are skipped, up to 20 of them.
+
+The scenario goes on in both cases: the event has come, or the time is up. **Timed out** in the result says which, so a **Condition** usually comes next.
+
+An event that came while the scenario was on its way to this step is not lost.
+
+## Set Fields
+
+Gives names to values, so that the steps after it can use them. Up to 20 fields, or a whole JSON object with data inside.
+
+A field may have a type: the value is then checked and brought to it. An amount becomes a decimal string, a date becomes ISO 8601. A value that does not fit fails the step instead of going further.
+
+## For Each
+
+Takes a list, for example rows of a table or addresses with money, and runs the steps inside once per item, one after another. Inside, `item` is the current item and `index` is its number, starting with 0.
+
+- Up to **100 items**, and up to 200 steps in all: with four steps inside that is 50 items. A longer list is refused before the first item, so a list is never processed halfway by accident.
+- The result has `count` — how many items were processed, and `failed` — how many of them ended on the error branch.
+- **What to collect** gathers one value per item into the list `results`.
+- A transfer inside has its own idempotency for every item. A repeat after a failure never pays twice.
+- Waiting for events, webhooks, decisions and drafts cannot be put inside, and neither can another **For Each**.
+
+## HTTP Request
+
+| Setting | What it takes |
+|---|---|
+| Method | GET, POST, PUT, PATCH, DELETE |
+| Address | `https` only. The host is typed in as text; data may go into the path and the query |
+| Query | Up to 20 parameters |
+| Headers | Up to 20. A value may contain an [access key](/applications/scenarios/access-keys) |
+| Authorization | Basic: a login and an access key as the password |
+| Body | JSON, a form, or text (plain, XML, CSV), up to 64 KB |
+| Wait for the answer | 1–60 seconds, 10 by default |
+
+**Import cURL** fills all of this in from a command.
+
+The result has `status`, `headers` and `body`. The answer may be up to 64 KB; a larger one fails the step instead of being cut. Numbers with a fraction come as strings, so amounts do not lose precision.
+
+- An answer other than 2xx fails the step, unless you choose to accept any answer and look at `status` yourself.
+- Redirects are not followed.
+- Every request carries an `Idempotency-Key`. It is the same when the request is repeated: use it on your side to recognize a repeat.
+- Addresses inside private networks, IP addresses and addresses of V3 Finance itself are refused.
+
+## Switch a step off for a while
+
+**Deactivate step** makes runs skip it, together with the steps inside it. This is handy while you are building: a deactivated step may even be unfinished.

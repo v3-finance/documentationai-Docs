@@ -1,0 +1,105 @@
+---
+title: "Scenario webhooks"
+description: "Start a scenario from your own system, answer its request and wake a scenario that is waiting in the middle."
+---
+
+Another system can talk to a scenario in two ways: **start** it, and **continue** a run that waits for a request. Both are ordinary HTTPS requests with a key.
+
+These keys are separate from the keys of the Application API: one opens a single scenario and nothing else.
+
+## Start a scenario
+
+Choose the **By webhook** trigger, save the scenario and issue its key in the settings of the scenario. Copy it at once: it is shown only then.
+
+```bash
+curl https://connect.v3.finance/hooks/scn_4b1d \
+  -H "Authorization: Bearer $SCENARIO_KEY" \
+  -H "Idempotency-Key: order-1001" \
+  -H "Content-Type: application/json" \
+  -d '{"orderId":"1001","amountDecimal":"12.5"}'
+```
+
+- The address is on the page of the scenario, next to the key.
+- The body is a JSON object of up to 16 KB. Steps read it as `event.orderId`, `event.amountDecimal`.
+- `Idempotency-Key` is optional, 8–100 letters, digits, `-` and `_`. With it, a repeated request finds the same run instead of starting another one. Without it, every request starts a run.
+
+The answer is `202`: the run has begun, not finished.
+
+```json
+{ "runId": "run_91c2", "state": "created", "replayed": false }
+```
+
+A repeat with the same key and the same body answers `200` with the same run and `"replayed": true`.
+
+### Answer with your own data
+
+Put a **Respond to webhook** step, and the caller gets its answer in the same request. For example, a shop sends an order and receives an address to pay to.
+
+```json
+{ "address": "TExampleAddressOfTheApplication", "amountDecimal": "12.5" }
+```
+
+- The body is JSON or text, up to 64 KB. The status is any of 2xx, 4xx or 5xx.
+- The caller waits for up to 20 seconds. If the scenario has not answered by then, it gets the usual `202` with `runId`. Repeat the request with the same `Idempotency-Key` to pick the answer up later.
+- So put this step **before** pauses, signatures and waits.
+- One request gets one answer, so a path may have only one such step.
+- If the run fails before it answers, the caller gets `500` with `WEBHOOK_RUN_FAILED`. The reason is in the run and is not shown outside.
+
+## Wait for a request in the middle
+
+The **Wait for Webhook** step stops a run until another system sends a request: a delivery service says that a parcel has arrived, an accounting system confirms an invoice.
+
+Each such step has its own address and its own key, so different systems can confirm different steps:
+
+```bash
+curl https://connect.v3.finance/hooks/scn_4b1d/delivered \
+  -H "Authorization: Bearer $STEP_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"orderId":"1001","status":"delivered"}'
+```
+
+**How the request finds its run.** Choose a field of the request and the value it has to match, for example `orderId` and the number of this order. Every run that waits for this value continues.
+
+```json
+{ "id": "evt_3a77", "woken": 1, "replayed": false }
+```
+
+`woken` is how many runs have continued. `0` means that nobody is waiting yet: the request is kept, and the run takes it when it gets to this step.
+
+In the scenario, the body is available as `steps.delivered.output.body.status`. If the time is up, from a second to a year, the run goes along the **Not received** branch.
+
+A scenario that is switched off still accepts requests for its steps, so that runs already in progress can finish.
+
+## Keys
+
+| | Who |
+|---|---|
+| Issue or replace a key | The “Manage” level or a vault administrator |
+| Issue a key of a scenario that sends money | A vault administrator |
+| Revoke | The “Manage” level or a vault administrator |
+
+A replaced or revoked key stops working at once. V3 Finance keeps only a fingerprint, so a lost key is replaced, not recovered. Keep it on a server, never in a web page.
+
+## Answers
+
+A refusal has the same shape as in the API: `{ "error": { "code", "message", "details" } }`.
+
+| Code | Status | What it means |
+|---|---|---|
+| `WEBHOOK_KEY_INVALID` | 401 | The key is missing, wrong or revoked, or there is no such scenario |
+| `BODY_INVALID` | 400 | The body is not a JSON object |
+| `WEBHOOK_BODY_TOO_LARGE` | 400 | The body is larger than 16 KB |
+| `WEBHOOK_INPUT_INVALID` | 400 | A field does not fit what the scenario expects: see `details.field` |
+| `HOOK_MATCH_MISSING` | 400 | The field that finds the run is missing: see `details.field` |
+| `IDEMPOTENCY_KEY_INVALID` | 400 | The key is not 8–100 letters, digits, `-` and `_` |
+| `HOOK_STEP_NOT_FOUND` | 404 | The scenario has no such step |
+| `IDEMPOTENCY_KEY_REUSED` | 409 | The same key came with a different body |
+| `SCENARIO_OFF` | 409 | The scenario is switched off |
+| `SCENARIO_ARCHIVED` | 409 | The scenario is archived |
+| `SCENARIO_NOT_WEBHOOK` | 409 | The scenario has another trigger |
+| `WEBHOOK_RATE_LIMITED` | 429 | More than 120 requests a minute |
+| `WEBHOOK_RUN_FAILED` | 500 | The run failed before it answered |
+
+An unknown scenario and a wrong key give the same answer on purpose: nobody can find out which scenarios exist.
+
+After a timeout or a 5xx, repeat the request with the same `Idempotency-Key`.

@@ -1,0 +1,95 @@
+---
+title: "Limits"
+description: "Every limit of applications in one place: the API, keys, subscriptions, scenarios, webhooks and tables."
+---
+
+## Application API
+
+| What | Limit |
+|---|---|
+| Requests by one key | 300 a minute |
+| Changes by one application | 60 a minute |
+| Body of a request | 16 KB |
+| Idempotency key | 8–100 letters, digits, `-` and `_` |
+| New addresses of one application | 500 an hour |
+| New AML checks of one application | 60 an hour |
+| Undecided requests about counterparties | 100 |
+| Drafts waiting to be sent | 100 |
+| Operations, payments or deals found at once | 50 |
+| Addresses found at once | 100 |
+| Addresses of a counterparty in one answer | 50 |
+| Members of a group in one answer | 100 |
+| Events on one page | 100 |
+| Message to people, question, note of a transfer | 500 characters |
+| Signatures a question may ask for | 10 |
+
+## Keys and subscriptions
+
+| What | Limit |
+|---|---|
+| Active API keys of an application | 20 |
+| Term of a key | 30, 90 or 365 days, or until revoked |
+| Subscriptions of an application | 5 |
+| Answer of your server to a webhook | 10 seconds |
+| Attempts to deliver an event | 8, over almost a day |
+| The previous secret after a change | Works for 1 day |
+
+## Scenarios
+
+| What | Limit |
+|---|---|
+| Steps in a scenario | 50 |
+| Branches inside branches | 5 levels |
+| Size of a scenario | 64 KB |
+| Branches of **Several Branches** | 10, and **Otherwise** |
+| Fields of a form or of a webhook | 20 |
+| Options of a choice | 20 |
+| Fields of **Set Fields** | 20 |
+| Items of **For Each** | 100, and 200 steps in all |
+| Wait or pause | 1 year |
+| Wait for a decision | From 1 minute |
+| Wait for a draft to be sent | From 5 minutes |
+| Steps carried out in one run | 1,000 |
+| Runs started by one application | 120 a minute |
+| Runs that start one another | 5 in a row |
+| Label of an outcome | 200 characters |
+| Note on a step | 1,000 characters |
+| Sticky notes | 30, up to 2,000 characters each |
+
+## HTTP Request and webhooks
+
+| What | Limit |
+|---|---|
+| Body of a request and of an answer | 64 KB |
+| Headers, query parameters | 20 each |
+| Waiting for the answer | 1–60 seconds |
+| Attempts with **Retry on Failure** | 3 |
+| Real requests in a test run | 10 |
+| Body of a request to a scenario | 16 KB |
+| Requests to steps of one application | 120 a minute |
+| Answer of a scenario to its caller | 20 seconds, 64 KB |
+| Access keys of an application | 50, up to 4,096 characters each |
+
+## Formulas
+
+| What | Limit |
+|---|---|
+| Length | 2,000 characters |
+| Nesting | 32 levels |
+| Items of a list | 1,000 |
+| Items one formula goes through | 10,000 |
+| Digits after the point | 18 |
+| Regular expression in a condition | 200 characters |
+
+## Tables
+
+| What | Limit |
+|---|---|
+| Tables of an application | 20 |
+| Columns | 30 |
+| Rows | 10,000 |
+| Size of a row | 8 KB |
+| Rows found or updated by one step | 100 |
+| Conditions of one step | 10 |
+
+If one of these is in your way, tell [support](https://support.v3.finance) what you are building.

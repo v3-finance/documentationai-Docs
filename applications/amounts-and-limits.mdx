@@ -1,0 +1,41 @@
+---
+title: "Amounts, networks and limits"
+description: "How amounts are written, which networks and tokens work, and how often you may call."
+---
+
+## Amounts
+
+An amount is a **decimal string in whole units of the token**: `"12.5"` is twelve and a half USDT.
+
+<Callout kind="alert">
+  Never turn an amount into a `number`. Floating point loses cents: `0.1 + 0.2` is not `0.3`. Keep strings, and use a decimal library for sums and comparisons.
+</Callout>
+
+- The fraction has no more digits than the token allows. Otherwise the answer is `INVALID_AMOUNT`.
+- `usdValue` is an estimate in dollars at the time of the operation. `null` means it was not estimated, which is not the same as zero.
+
+## Networks and tokens
+
+`GET /me` lists the networks and tokens of the vault. In requests use the short name of the network, `slug`, and the code of the token, `code`:
+
+```json
+{ "network": "tron", "asset": "usdt" }
+```
+
+Addresses of applications work in **Tron** today. Creating one in another network answers `APPLICATION_NETWORK_UNSUPPORTED`.
+
+The same token in two networks is two different tokens with different codes. Never guess a code: take it from `GET /me`.
+
+## Limits
+
+| What | Limit | Code |
+|---|---|---|
+| Requests by one key | 300 a minute | `API_KEY_RATE_LIMITED` |
+| Changes by one application | 60 a minute | `CALLS_RATE_LIMITED` |
+| New addresses of one application | 500 an hour | `APPLICATION_ADDRESS_RATE_LIMITED` |
+| New AML checks of one application | 60 an hour | `AML_CHECK_RATE_LIMITED` |
+| Size of a request | 16 KB | `BODY_TOO_LARGE` |
+
+Everything else, scenarios included, is in [Limits](/applications/reference/limits).
+
+The SDK waits out the first two by itself. In your own client, wait and repeat with a growing pause.

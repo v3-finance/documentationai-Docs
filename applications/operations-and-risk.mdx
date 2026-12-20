@@ -1,0 +1,98 @@
+---
+title: "Operations, risk and rates"
+description: "Find deposits and transfers, check an address for risk, convert an amount and keep operations categorized."
+---
+
+## Find operations
+
+```typescript
+const found = await app.operation.find({
+  direction: 'in',
+  asset: 'usdt',
+  since: '2026-12-01T00:00:00Z',
+})
+
+for (const operation of found.items) console.log(operation.operationId, operation.amountDecimal)
+if (found.truncated) console.log(`${found.total} in all, narrow the search`)
+```
+
+Without `addressId` the search covers every address the application may read: its own and those [opened to it](/applications/manage/data-access). Up to 50 operations come back, the newest first. To go through more, narrow the period with `since` and `until`.
+
+To learn about new operations do not search again and again: [events](/applications/receive-events) come by themselves.
+
+## Balances
+
+```typescript
+const { availableDecimal } = await app.address.balance({ addressId, asset: 'usdt' })
+```
+
+`availableDecimal` is what can be sent now. To see which of your addresses hold money, and how much in all:
+
+```typescript
+const { items, sumDecimal } = await app.address.find({ asset: 'usdt', minAmountDecimal: '10' })
+```
+
+Up to 100 addresses come back; `total` and `sumDecimal` cover everything that was found.
+
+## Check an address for risk
+
+```typescript
+async function mayPay(toAddress: string, payoutId: string): Promise<'yes' | 'no' | 'ask a person'> {
+  const check = await app.aml.check({ address: toAddress, network: 'tron' }, { idempotencyKey: `payout-${payoutId}-aml` })
+  if (check.state !== 'done') return 'ask a person'
+
+  const { internal, level } = check.output
+  if (internal) return 'yes' // an address of this vault
+  if (level === 'not_checked') return 'ask a person'
+  return level === 'high' || level === 'critical' ? 'no' : 'yes'
+}
+```
+
+| Level | |
+|---|---|
+| `minimal`, `low`, `medium`, `high`, `critical` | The risk the provider has found, from the lowest to the highest |
+| `not_checked` | The provider did not answer, or there was nothing to check |
+
+<Callout kind="alert">
+  `not_checked` does not mean “clean”. Decide what your service does in this case before it happens.
+</Callout>
+
+- A check may be a paid one, so it takes an idempotency key. A repeat with the same key returns the same answer; for a fresh look take a new key.
+- Check outside addresses. Addresses of the vault itself answer `internal: true` and are not checked.
+- A recent check of the same address is used again. Only new ones count towards the limit: 60 an hour per application, then `AML_CHECK_RATE_LIMITED`.
+- The vault's own AML rules apply to every transfer anyway, whether you check the address or not.
+
+## Convert an amount
+
+```typescript
+const rate = await app.rate.get({ asset: 'usdt', currency: 'EUR', amountDecimal: '100', amountIn: 'currency' })
+console.log(rate.assetAmountDecimal, 'USDT for 100 EUR at', rate.rateDecimal, 'as of', rate.asOf)
+```
+
+Currencies are `USD`, `EUR` and `RUB`. A token without a rate answers `RATE_NOT_SUPPORTED`, and a rate that cannot be had right now answers `RATES_UNAVAILABLE`. It is never zero.
+
+Operations and events carry `usdValue`, the estimate in dollars at the time of the operation. `null` means that there was no estimate.
+
+## Categorize an operation
+
+Categories are set up in the vault: “Payouts”, “Fees”, with their own fields. An administrator decides which of them applications may set.
+
+```typescript
+await app.operation.markup(
+  {
+    operationType: 'deposit',
+    operationId: depositId,
+    categoryId,
+    values: { order: '1001' }, // keys of the category's fields; null clears a field
+    counterpartyId,
+  },
+  { idempotencyKey: 'order-1001-markup' },
+)
+```
+
+- Only operations of the application's own addresses can be categorized.
+- Values are added to what is already there. Other fields stay as they are.
+- In the result, `category.state` is `written`, `unchanged` or `approval_required`: a category may ask people to approve its changes.
+- A category that is closed to applications answers `CATEGORY_NOT_ALLOWED`.
+
+Ask a vault administrator for the ids of categories. All fields are in [Operations, AML and rates](/applications/reference/operations).

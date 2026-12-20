@@ -1,0 +1,41 @@
+---
+title: "Errors and retries"
+description: "What happens when a step fails: stop, go on or take an error branch, and why a transfer is never repeated."
+---
+
+A step may fail: a policy refuses, the balance is too low, an outside server answers with an error. **On Error** decides what happens next.
+
+| On Error | What happens |
+|---|---|
+| Stop the Scenario | The run ends as failed. This is the default |
+| Continue | The run goes on. The result of the step has `error` instead of the usual fields, and a **Condition** can check it |
+| Continue on the Error Branch | Steps of the error branch run instead of the rest of the scenario |
+
+The choice exists for actions, HTTP requests, tables and **Set Fields**. Branches, waits and loops do not have it: their errors are mistakes in the scenario itself.
+
+## The error branch
+
+Inside it, `error.code` and `error.message` say what went wrong, and everything known before the step is still available. The run then ends as completed, because the scenario has dealt with the error.
+
+Inside **For Each** the branch ends the current item, and the loop goes on to the next one.
+
+The codes are the same as in the API: see [Error codes](/applications/reference/error-codes).
+
+## An unclear transfer always stops
+
+Sometimes the network does not say whether a transfer went out. That is not a refusal: the money may be gone. Such a run **stops for a person**, whatever is chosen in **On Error**, and the transfer is never sent again by itself. Check the transfer, then decide what to do.
+
+The same rule holds when the vault does not answer at all.
+
+<Callout kind="alert">
+  Never build a loop that repeats a transfer after an error. If a transfer was refused, the reason is in its code, and a person should see it.
+</Callout>
+
+## Retry on Failure
+
+Two steps may be tried again, because repeating them harms nobody:
+
+- **HTTP Request** — when there is no answer, or the server answers 5xx or 429;
+- **AML Check** — when the provider did not answer.
+
+Set 2 or 3 attempts in all and a pause of 1–60 seconds between them. Every attempt of a request carries the same `Idempotency-Key`.

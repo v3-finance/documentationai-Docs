@@ -1,0 +1,60 @@
+---
+title: "Ask people"
+description: "Notify the people of the application, ask them for a decision, or prepare a transfer for a person to send."
+---
+
+Some steps should not happen without a person. There are three ways to bring one in. All of them reach people on their phones, in the V3 app.
+
+## Tell them
+
+```typescript
+await app.people.notify(
+  { audience: 'managers', message: 'The payout address is running low: 40 USDT left' },
+  { idempotencyKey: 'low-balance-2026-12-20' },
+)
+```
+
+The title of the notification is always the name of the application. `managers` are people with the “Manage” level, `everyone` is everyone with a role in the application.
+
+## Ask them to decide
+
+```typescript
+const request = await app.decision.request(
+  { question: 'Refund 12.5 USDT for order 1001?', audience: 'managers', approvals: 1 },
+  { idempotencyKey: 'refund-0007-decision' },
+)
+await saveRequest('refund-0007', request.requestId)
+```
+
+`approvals` is how many people have to agree, from 1 to 10. One person who declines is enough to close the request.
+
+The answer comes as an `approval.resolved` event with the same `requestId`:
+
+```typescript
+if (event.kind === 'approval.resolved') {
+  const { requestId, status } = event.payload
+  if (status === 'approved') await refund(requestId)
+  else await closeRefund(requestId, status) // rejected or cancelled
+}
+```
+
+There is no time limit on a decision. If you no longer need it, withdraw it with `decision.cancel`. When people were faster, it answers with what they decided.
+
+## Prepare a transfer for them
+
+From an address of a person your service cannot send money, but it can prepare a draft. The person gets a notification, checks it and sends it from their phone, under their own policies and limits.
+
+```typescript
+const draft = await app.draft.create(
+  { personId, fromAddressId, toAddress, asset: 'usdt', amountDecimal: '12.5', note: 'Refund 0007' },
+  { idempotencyKey: 'refund-0007-draft' },
+)
+```
+
+What it needs:
+
+- an administrator opened this address to the application;
+- the person has a role in the application and may transfer from this address. Ask a vault administrator for `personId`;
+- the recipient is an address of the vault or of a counterparty in its directory.
+
+The outcome comes as a `draft.resolved` event: sent, failed, declined or deleted by the person. `draft.cancel` withdraws a draft that is not sent yet.

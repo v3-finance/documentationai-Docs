@@ -1,0 +1,40 @@
+---
+title: "Go live"
+description: "What a test key does not show, and a checklist before you take a live one."
+---
+
+A test key proves that your requests are right. Money, policies and people appear only with a live one.
+
+## Before you switch
+
+- The key is in a secrets manager, not in the code or the repository.
+- Every idempotency key is made of your own data, or saved before the call.
+- `OutcomeUnknownError` and 502 lead to a repeat with the same key, never to a new one.
+- `awaiting_approval` is handled: you save `requestId` and wait for the event.
+- Webhooks are checked, and a forged one gets 400.
+- The same event handled twice changes nothing the second time.
+- An unfamiliar kind of event gets a 2xx answer.
+- Amounts are never turned into a `number`.
+
+## The first real money
+
+<Steps>
+  <Step title="Take a live key">
+    With only the scopes your service needs. If transfers are among them, the administrator signs on their phone.
+  </Step>
+  <Step title="Check what will work">
+    `GET /me` has to list every action you use in `actions`. If one is missing, look at the scopes of the key and the rights of the application.
+  </Step>
+  <Step title="Receive a small deposit">
+    Create an address, send a small amount to it and check that the order is credited once.
+  </Step>
+  <Step title="Send a small transfer">
+    To an address of your own. Then repeat the call with the same key: you get the same `transferId` with `replayed: true`, and the money leaves once.
+  </Step>
+</Steps>
+
+## If something goes wrong
+
+An administrator can stop everything at once: pause the application, revoke the key, or withdraw the signature for transfers. Every change your service made is in the journal of calls in the **API** section, with its outcome. Reads are not written there.
+
+Questions: [support.v3.finance](https://support.v3.finance). Give the `callId`, never the key.

@@ -1,0 +1,219 @@
+---
+title: "Transfers and drafts"
+description: "Send money from addresses of the application, or prepare a transfer for a person to send."
+---
+
+{/* Generated from the API description by npm run site in applications-sdk. Do not edit by hand. */}
+
+A transfer goes from an address of the application. From addresses of people your service can only prepare a draft: the person sends it from their phone. Read [Send transfers](/applications/send-transfers) first: it explains how never to pay twice.
+
+## transfer.create
+
+Transfer from an address of the application. Where to, how much and whose signatures are needed is decided by the application's policies.
+
+`POST /actions/transfer.create` · scope `transfers` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.transfer.create({
+  fromAddressId: 'adr_9d3e',
+  toAddress: 'TExampleAddressOfTheRecipient',
+  asset: 'usdt',
+  amountDecimal: '12.5',
+  note: 'Payout 0042',
+}, { idempotencyKey: 'payout-0042' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/transfer.create \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: payout-0042" \
+  -H "Content-Type: application/json" \
+  -d '{"fromAddressId":"adr_9d3e","toAddress":"TExampleAddressOfTheRecipient","asset":"usdt","amountDecimal":"12.5","note":"Payout 0042"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "transferId": "tr_40c7",
+    "status": "confirmed",
+    "txHash": "7c2d4206c03a883dd9066d620335dc1be272a8dc733cfa3f6d10308faa37facc"
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="fromAddressId" param-type="string" required="true">
+  Id of an address of this application; up to 100 characters
+</ParamField>
+<ParamField body="toAddress" param-type="string" required="true">
+  The recipient's address in the network; up to 200 characters
+</ParamField>
+<ParamField body="asset" param-type="string" required="true">
+  Token code from `GET /me`, e.g. `usdt`; up to 40 characters
+</ParamField>
+<ParamField body="amountDecimal" param-type="string" required="true">
+  Amount in whole units of the token, a decimal string: `"12.5"`
+</ParamField>
+<ParamField body="note" param-type="string" required="false">
+  Comment for people, up to 500 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="transferId" field-type="string" required="true">
+    Id of the transfer
+  </ResponseField>
+  <ResponseField name="status" field-type="string" required="true">
+    Status of the transfer: `confirmed` — it is in the network
+  </ResponseField>
+  <ResponseField name="txHash" field-type="string | null" required="true">
+    Transaction hash in the network; null — not in the network yet
+  </ResponseField>
+</Expandable>
+
+## draft.create
+
+Prepare a transfer for a person, who sends it from their phone. The outcome comes as a `draft.resolved` event.
+
+`POST /actions/draft.create` · scope `drafts` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.draft.create({
+  personId: 'usr_2b90',
+  fromAddressId: 'adr_c118',
+  toAddress: 'TExampleAddressOfTheRecipient',
+  asset: 'usdt',
+  amountDecimal: '12.5',
+  note: 'Refund 0007',
+}, { idempotencyKey: 'refund-0007-draft' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/draft.create \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: refund-0007-draft" \
+  -H "Content-Type: application/json" \
+  -d '{"personId":"usr_2b90","fromAddressId":"adr_c118","toAddress":"TExampleAddressOfTheRecipient","asset":"usdt","amountDecimal":"12.5","note":"Refund 0007"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "draftId": "tdr_6e52"
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="personId" param-type="string" required="true">
+  Id of the person in V3 Finance; up to 100 characters
+</ParamField>
+<ParamField body="fromAddressId" param-type="string" required="true">
+  Id of a person's address that is open to the application; up to 100 characters
+</ParamField>
+<ParamField body="toAddress" param-type="string" required="true">
+  The recipient: an address of this vault or of a counterparty in the directory; up to 200 characters
+</ParamField>
+<ParamField body="asset" param-type="string" required="true">
+  Token code from `GET /me`, e.g. `usdt`; up to 40 characters
+</ParamField>
+<ParamField body="amountDecimal" param-type="string" required="true">
+  Amount in whole units of the token, a decimal string: `"12.5"`
+</ParamField>
+<ParamField body="note" param-type="string" required="false">
+  Comment for people; up to 500 characters
+</ParamField>
+<ParamField body="paymentId" param-type="string" required="false">
+  The expected payment this transfer pays; up to 100 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="draftId" field-type="string" required="true">
+    Id of the draft
+  </ResponseField>
+</Expandable>
+
+## draft.cancel
+
+Withdraw your draft. A transfer already sent is not cancelled: the answer says where it stands.
+
+`POST /actions/draft.cancel` · scope `drafts` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.draft.cancel({ draftId: 'tdr_6e52' }, { idempotencyKey: 'refund-0007-draft-cancel' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/draft.cancel \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: refund-0007-draft-cancel" \
+  -H "Content-Type: application/json" \
+  -d '{"draftId":"tdr_6e52"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "draftId": "tdr_6e52",
+    "status": "withdrawn",
+    "transferId": null,
+    "txHash": null,
+    "failureCode": null
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="draftId" param-type="string" required="true">
+  Id of the draft; up to 100 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="draftId" field-type="string" required="true">
+    Id of the draft
+  </ResponseField>
+  <ResponseField name="status" field-type="string" enum="withdrawn,discarded,sending,in_progress,confirmed,failed,rejected,cancelled" required="true">
+    `withdrawn` — the draft is no more; the rest tell what happened to it before that
+  </ResponseField>
+  <ResponseField name="transferId" field-type="string | null" required="true">
+    Id of the transfer
+  </ResponseField>
+  <ResponseField name="txHash" field-type="string | null" required="true">
+    Transaction hash in the network; null — not in the network yet
+  </ResponseField>
+  <ResponseField name="failureCode" field-type="string | null" required="true">
+    Why it did not go through; null — it did or there was no transfer
+  </ResponseField>
+</Expandable>

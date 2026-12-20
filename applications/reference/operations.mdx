@@ -1,0 +1,407 @@
+---
+title: "Operations, AML and rates"
+description: "Find deposits and transfers, categorize them, check an address for risk and get a rate."
+---
+
+{/* Generated from the API description by npm run site in applications-sdk. Do not edit by hand. */}
+
+Operations are deposits and transfers of the addresses the application may read: its own, and those of people that an administrator opened to it.
+
+## operation.find
+
+Find operations of the addresses the application may read, newest first, up to 50.
+
+`POST /actions/operation.find` · scope `read` · a read
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.operation.find({ direction: 'in', asset: 'usdt', since: '2026-12-01T00:00:00Z' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/operation.find \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"direction":"in","asset":"usdt","since":"2026-12-01T00:00:00Z"}'
+```
+
+```json
+{
+  "callId": null,
+  "state": "done",
+  "output": {
+    "total": "1",
+    "truncated": false,
+    "items": [
+      {
+        "operationType": "deposit",
+        "operationId": "dep_b7f2",
+        "direction": "in",
+        "addressId": "adr_9d3e",
+        "address": "TExampleAddressOfTheApplication",
+        "network": "tron",
+        "asset": "usdt",
+        "symbol": "USDT",
+        "amountDecimal": "100",
+        "usdValue": "99.96",
+        "otherAddress": "TExampleAddressOfTheCustomer",
+        "counterparty": {
+          "id": "cp_5f21",
+          "name": "Northwind Ltd"
+        },
+        "status": "credited",
+        "txHash": "7c2d4206c03a883dd9066d620335dc1be272a8dc733cfa3f6d10308faa37facc",
+        "createdAt": "2026-12-15T10:00:00.000Z"
+      }
+    ]
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="addressId" param-type="string" required="false">
+  Only this address. All the addresses the application may read by default; up to 100 characters
+</ParamField>
+<ParamField body="direction" param-type="string" enum="in,out" required="false">
+  `in` — money comes to you, `out` — money leaves
+</ParamField>
+<ParamField body="asset" param-type="string" required="false">
+  Token code from `GET /me`, e.g. `usdt`; up to 40 characters
+</ParamField>
+<ParamField body="counterpartyId" param-type="string" required="false">
+  Id of the counterparty; up to 100 characters
+</ParamField>
+<ParamField body="since" param-type="string" required="false">
+  From this time, ISO 8601; up to 40 characters
+</ParamField>
+<ParamField body="until" param-type="string" required="false">
+  Up to this time, ISO 8601; up to 40 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="total" field-type="string" required="true">
+    How many were found, a string of digits
+  </ResponseField>
+  <ResponseField name="truncated" field-type="boolean" required="true">
+    There are more than returned
+  </ResponseField>
+  <ResponseField name="items" field-type="array" required="true">
+    What was found
+
+    <ResponseField name="operationType" field-type="string" enum="transfer,deposit" required="true">
+      What kind of operation it is
+    </ResponseField>
+    <ResponseField name="operationId" field-type="string" required="true">
+      Id of the operation: a transfer or a deposit
+    </ResponseField>
+    <ResponseField name="direction" field-type="string" enum="in,out" required="true">
+      `in` — money comes to you, `out` — money leaves
+    </ResponseField>
+    <ResponseField name="addressId" field-type="string" required="true">
+      Id of the address
+    </ResponseField>
+    <ResponseField name="address" field-type="string" required="true">
+      The address in the network
+    </ResponseField>
+    <ResponseField name="network" field-type="string" required="true">
+      Short name of the network, e.g. `tron`
+    </ResponseField>
+    <ResponseField name="asset" field-type="string" required="true">
+      Token code from `GET /me`, e.g. `usdt`
+    </ResponseField>
+    <ResponseField name="symbol" field-type="string" required="true">
+      Ticker, e.g. `USDT`
+    </ResponseField>
+    <ResponseField name="amountDecimal" field-type="string" required="true">
+      Amount in whole units of the token, a decimal string: `"12.5"`
+    </ResponseField>
+    <ResponseField name="usdValue" field-type="string | null" required="false">
+      Estimate in dollars at the time of the operation; null — not estimated, which is not zero
+    </ResponseField>
+    <ResponseField name="otherAddress" field-type="string" required="true">
+      The address on the other side
+    </ResponseField>
+    <ResponseField name="counterparty" field-type="object | null" required="true">
+      The counterparty; null — none
+
+      <ResponseField name="id" field-type="string" required="true">
+        Id
+      </ResponseField>
+      <ResponseField name="name" field-type="string" required="true">
+        Name
+      </ResponseField>
+    </ResponseField>
+    <ResponseField name="status" field-type="string" required="true">
+      Status
+    </ResponseField>
+    <ResponseField name="txHash" field-type="string | null" required="true">
+      Transaction hash in the network; null — not in the network yet
+    </ResponseField>
+    <ResponseField name="createdAt" field-type="string" required="true">
+      When it happened
+    </ResponseField>
+  </ResponseField>
+</Expandable>
+
+## operation.markup
+
+Categorize an operation: the category, its fields, the counterparty.
+
+`POST /actions/operation.markup` · scope `markup` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.operation.markup({
+  operationType: 'deposit',
+  operationId: 'dep_b7f2',
+  categoryId: 'cat_12aa',
+  values: { order: '1001' },
+  counterpartyId: 'cp_5f21',
+}, { idempotencyKey: 'deposit-b7f2-category' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/operation.markup \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: deposit-b7f2-category" \
+  -H "Content-Type: application/json" \
+  -d '{"operationType":"deposit","operationId":"dep_b7f2","categoryId":"cat_12aa","values":{"order":"1001"},"counterpartyId":"cp_5f21"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "operationType": "deposit",
+    "operationId": "dep_b7f2",
+    "category": {
+      "id": "cat_12aa",
+      "name": "Order",
+      "state": "written",
+      "assignmentId": "oca_73d1",
+      "version": 1
+    },
+    "counterparty": {
+      "id": "cp_5f21",
+      "name": "Northwind Ltd"
+    }
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="operationType" param-type="string" enum="transfer,deposit" required="true">
+  What kind of operation it is
+</ParamField>
+<ParamField body="operationId" param-type="string" required="true">
+  Id of the operation: a transfer or a deposit; up to 100 characters
+</ParamField>
+<ParamField body="categoryId" param-type="string" required="false">
+  Id of the category. Only categories an administrator opened to applications; up to 100 characters
+</ParamField>
+<ParamField body="values" param-type="object" required="false">
+  Values of the category's fields by their keys, added to the current ones; null clears a field
+</ParamField>
+<ParamField body="counterpartyId" param-type="string | null" required="false">
+  The counterparty of the operation; null — there is none; up to 100 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="operationType" field-type="string" enum="transfer,deposit" required="true">
+    What kind of operation it is
+  </ResponseField>
+  <ResponseField name="operationId" field-type="string" required="true">
+    Id of the operation: a transfer or a deposit
+  </ResponseField>
+  <ResponseField name="category" field-type="object" required="false">
+    The category on the operation
+
+    <ResponseField name="id" field-type="string" required="true">
+      Id
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+    <ResponseField name="state" field-type="string" enum="written,unchanged,approval_required" required="true">
+      State
+    </ResponseField>
+    <ResponseField name="assignmentId" field-type="string" required="false">
+      Id of the category on the operation
+    </ResponseField>
+    <ResponseField name="version" field-type="number" required="false">
+      Version of the category on the operation
+    </ResponseField>
+    <ResponseField name="requestId" field-type="string" required="false">
+      Id of the request for signatures or a decision
+    </ResponseField>
+    <ResponseField name="requestStatus" field-type="string" required="false">
+      Status of the request for signatures
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="counterparty" field-type="object | null" required="false">
+    The counterparty; null — none
+
+    <ResponseField name="id" field-type="string" required="true">
+      Id
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+  </ResponseField>
+</Expandable>
+
+## aml.check
+
+The AML risk level of an outside address. A new check is paid; a check made within a day is reused.
+
+`POST /actions/aml.check` · scope `aml` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.aml.check({ address: 'TExampleAddressOfTheCustomer', network: 'tron' }, { idempotencyKey: 'check-northwind-2026-12-20' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/aml.check \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: check-northwind-2026-12-20" \
+  -H "Content-Type: application/json" \
+  -d '{"address":"TExampleAddressOfTheCustomer","network":"tron"}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "level": "low",
+    "internal": false,
+    "checkedAt": "2026-12-20T09:00:00.000Z"
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="address" param-type="string" required="true">
+  The outside address to check; up to 200 characters
+</ParamField>
+<ParamField body="network" param-type="string" required="true">
+  Short name of the network, e.g. `tron`; up to 40 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="level" field-type="string" enum="critical,high,medium,low,minimal,not_checked" required="true">
+    Risk level. `not_checked` does not mean “clean”: decide what to do with it
+  </ResponseField>
+  <ResponseField name="internal" field-type="boolean" required="true">
+    The address belongs to this vault, such addresses are not checked
+  </ResponseField>
+  <ResponseField name="checkedAt" field-type="string | null" required="true">
+    When the check was made; null — not checked
+  </ResponseField>
+</Expandable>
+
+## rate.get
+
+The market rate of a token in dollars, euros or rubles, and an amount converted by it. An estimate at the moment of the call, not a deal price.
+
+`POST /actions/rate.get` · scope `read` · a read
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.rate.get({ asset: 'usdt', currency: 'EUR', amountDecimal: '250' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/rate.get \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"asset":"usdt","currency":"EUR","amountDecimal":"250"}'
+```
+
+```json
+{
+  "callId": null,
+  "state": "done",
+  "output": {
+    "asset": "usdt",
+    "symbol": "USDT",
+    "currency": "EUR",
+    "rateDecimal": "0.86",
+    "assetAmountDecimal": "250",
+    "currencyAmountDecimal": "215",
+    "asOf": "2026-12-20T09:00:00.000Z"
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="asset" param-type="string" required="true">
+  Token code from `GET /me`, e.g. `usdt`; up to 40 characters
+</ParamField>
+<ParamField body="currency" param-type="string" enum="USD,EUR,RUB" required="true">
+  Currency of the estimate
+</ParamField>
+<ParamField body="amountDecimal" param-type="string" required="false">
+  The amount to convert
+</ParamField>
+<ParamField body="amountIn" param-type="string" enum="asset,currency" required="false">
+  What `amountDecimal` is given in: the token or the currency. The token by default
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="asset" field-type="string" required="true">
+    Token code from `GET /me`, e.g. `usdt`
+  </ResponseField>
+  <ResponseField name="symbol" field-type="string" required="true">
+    Ticker, e.g. `USDT`
+  </ResponseField>
+  <ResponseField name="currency" field-type="string" required="true">
+    Currency of the estimate
+  </ResponseField>
+  <ResponseField name="rateDecimal" field-type="string" required="true">
+    Price of one token in the currency
+  </ResponseField>
+  <ResponseField name="assetAmountDecimal" field-type="string | null" required="true">
+    The amount in the token; null when no amount was given
+  </ResponseField>
+  <ResponseField name="currencyAmountDecimal" field-type="string | null" required="true">
+    The amount in the currency; null when no amount was given
+  </ResponseField>
+  <ResponseField name="asOf" field-type="string" required="true">
+    The time of the rate
+  </ResponseField>
+</Expandable>
