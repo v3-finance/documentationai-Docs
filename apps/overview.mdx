@@ -1,42 +1,78 @@
 ---
-title: "Which app to use"
-description: "The phone, the web version and the Mac app: what each one can do and when to use which."
-keywords: [mobile, desktop, browser, iOS, Android, macOS]
+title: "Apps"
+description: "The phone app, the web version and the Mac app: what each one is for, how to get it and what only the phone can do."
+keywords: [mobile app, iOS, Android, desktop, macOS, browser, web app, download, install]
 ---
 
-V3 Custody has one account and several apps. They show the same data and are meant to be used together: the phone for money and signatures, a computer for everything that is easier on a big screen.
+V3 Custody is one account with several apps. They show the same data and are meant to be used together: **the phone for money and signatures, a computer for everything that is easier on a big screen.**
+
+<Columns cols="3">
+  <Card title="Phone" icon="smartphone" href="#phone">
+    iPhone and Android. Sends money, signs, confirms.
+  </Card>
+  <Card title="Web" icon="globe" href="#web">
+    app.v3.finance in any modern browser.
+  </Card>
+  <Card title="Mac" icon="laptop" href="#mac">
+    A native app for Macs with Apple silicon.
+  </Card>
+</Columns>
+
+## What each app can do
 
 | | Phone | Web | Mac |
-|---|---|---|---|
-| Balances, history, counterparties | Yes | Yes | Yes |
-| Create addresses, payments, counterparties | Yes | Yes | Yes |
+|---|:---:|:---:|:---:|
+| Balances, history, counterparties, payments | Yes | Yes | Yes |
+| Create addresses, payments and counterparties | Yes | Yes | Yes |
 | Prepare a transfer | Yes | As a draft | As a draft |
-| **Send money** | **Yes** | No | No |
-| **Sign and reject** | **Yes** | No | No |
+| **Send money** | **Yes** | | |
+| **Sign and reject requests** | **Yes** | | |
 | Confirm a sign-in on a computer | Yes | | |
-| End other sessions | Yes | No | No |
+| End other sessions | Yes | | |
 | Reports with snapshots | Yes | Payment reports | Payment reports |
-| Operations Journal, bulk categories | | Yes | Yes |
-| AML rules and settings | Confirm only | Yes | Yes |
-| Settings of applications, links and invitations | View | Yes | Yes |
-| Lock with Face ID or Touch ID | Yes | | Yes |
+| Operations Journal and categories in bulk | | Yes | Yes |
+| AML rules and settings | Confirm changes | Yes | Yes |
+| Applications, request links and invitations | View | Yes | Yes |
+| Lock with Face ID, Touch ID or a fingerprint | Yes | | Yes |
 
-## The phone
+## Phone
 
-The V3 Finance app for iPhone and Android. It is where money moves: sending, signing, confirming drafts and AML decisions. Ask your administrator how to install it. More in [Phone app](/apps/phone).
+The V3 Finance app for iPhone and Android is where money moves: sending, signing, confirming drafts, AML decisions and sign-ins on computers.
 
-## The web version
+- **Get it.** Ask your administrator how to install the app; the invitation comes by e-mail. The phone needs Face ID, a fingerprint or a passcode.
+- **Confirm every time.** Sending money and signing ask for Face ID, a fingerprint or the passcode every time, whatever the lock is set to. This cannot be switched off.
+- **Lock.** **Settings → Security → App lock** locks the app immediately, after 30 seconds or after 5 minutes. While it is locked, its content is hidden in the list of open apps.
+- **Scan.** The scanner reads a recipient's address, the code of a sign-in on a computer and the link of a payment request. An address on another network is refused.
+- **Hide amounts.** The eye button on the home screen hides amounts across the app when someone can see your screen.
+- **No offline queue.** The app never keeps a transfer to send later. If a request got no answer, check the history before you try again.
 
-[app.v3.finance](https://app.v3.finance), in any modern browser. Nothing to install. More in [Web version](/apps/web).
+## Web
 
-## The Mac app
+Open [app.v3.finance](https://app.v3.finance) and [sign in with your phone](/get-started/sign-in#on-a-computer). Nothing to install.
 
-For Macs with Apple silicon. Everything the web version has, plus notifications, a lock with Touch ID and keyboard shortcuts. More in [Mac app](/apps/mac).
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797797400532-6xak20zd026-web-history.webp?fm=auto&auto=compress%2Cformat" alt="The web version: the menu, the panel with filters, the list and the card" caption="Menu, filters, list and card: the same layout in every section" />
+
+- **Sections:** Addresses, History, Payments, Approvals, Counterparties and, for officers, AML Operations. The settings of the vault and your profile are under the vault icon and your picture.
+- **Share a link.** The open card is in the address bar. A colleague who opens the link sees the same address, operation or request, if they are allowed to.
+- **Prepare, then finish on the phone.** A transfer prepared on the web becomes a [draft](/transfers/drafts) that you send from the phone.
+
+## Mac
+
+For Macs with Apple silicon. Everything the web version has, plus a lock with Touch ID, system notifications and several windows side by side.
+
+- **Get it.** Ask your administrator or [support](/help-center/contact) for the download link. The app is signed and checked by Apple, and tells you when a new version is out.
+- **Sign in** by scanning the code it shows with the phone app.
+- **Lock.** **Settings → Security** locks the app after a time without activity or when the Mac sleeps. It opens again with Touch ID or the password of the Mac.
+- **Notifications** for requests waiting for you and your own payments. See [Notifications](/apps/notifications).
 
 ## Windows
 
 The Windows app is being tested and is not yet available to everyone.
 
-## Why the computer cannot send money
+## Try any app with demo data
 
-A browser and a computer are easier to get into than a phone that only you unlock. If someone takes over your session in a browser, the worst they can do is prepare a draft, and you will see it on your phone and delete it. See [Security](/security/overview).
+Every app opens with invented addresses, people and operations from **Try with Demo Data** on the sign-in screen. Nothing is sent anywhere. See [Demo data](/get-started/demo).
+
+## Why a computer cannot send money
+
+A browser or a computer is easier to get into than a phone that only you unlock. If someone takes over your session on a computer, the worst they can do is prepare a draft, and you will see it on your phone and delete it. See [Security](/security/overview).

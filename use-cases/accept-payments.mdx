@@ -1,0 +1,77 @@
+---
+title: "Accept payments from customers"
+description: "Give each customer or order its own address, see every deposit at once, match it to the invoice and keep risky money aside."
+keywords: [accounts receivable, incoming payments, invoices, deposit address, merchant]
+---
+
+Customers pay you in USDT or USDC. You want to know at once who paid, which invoice it was for, and whether the money is clean. The simplest reliable way is one address per customer, or per order.
+
+```mermaid
+flowchart LR
+  A["Address for<br/>the customer"] --> B["Customer pays"]
+  B --> C["Credited at once"]
+  C --> D{"Risk check"}
+  D -->|"clean"| E["Available"]
+  D -->|"risky, if a rule says so"| F["Held for an<br/>AML officer"]
+  E --> G["Invoice settled"]
+```
+
+## Set up once
+
+<Steps>
+  <Step title="Decide how to split addresses" icon="wallet" title-type="h3">
+    One address per customer is easy to read: every deposit on it is theirs. One address per order is exact: the deposit tells you which order was paid. Make as many as you need, and group them in [folders](/addresses/folders).
+  </Step>
+  <Step title="Add customers to the directory" icon="contact" title-type="h3">
+    With customers as [counterparties](/counterparties/overview), deposits from their addresses show their names, and the history and reports can be filtered by customer.
+  </Step>
+  <Step title="Decide what happens to risky money" icon="shield-check" title-type="h3">
+    Your AML officer can add a rule that [holds risky deposits](/aml/deposits) until somebody has looked at them. Without such a rule, every deposit is available at once.
+  </Step>
+</Steps>
+
+## For each invoice
+
+<Steps>
+  <Step title="Create the address" icon="plus" title-type="h3">
+    [Create an address](/addresses/create) with a label the team will recognize: the customer's name or the order number.
+  </Step>
+  <Step title="Expect the payment" icon="calendar" title-type="h3">
+    Create an [expected payment](/payments/manage) to receive: amount, asset, due date, customer, and your address. Switch on **Settle by itself when the money arrives**.
+  </Step>
+  <Step title="Send the customer the address" icon="qr-code" title-type="h3">
+    **Show QR** gives a code and the address to copy. [Receive money](/addresses/receive) explains what to tell the customer: which network and which token.
+  </Step>
+  <Step title="The money arrives" icon="bell" title-type="h3">
+    The deposit is on the books as soon as the network reports it, and the owner of the address gets a notification. The payment is settled by itself, or partly, if the customer paid less.
+  </Step>
+</Steps>
+
+## What you get
+
+- **No guessing who paid.** The address says whose money it is, the payment says which invoice.
+- **A list of who owes you.** **Receivables and Payables** shows unpaid invoices by customer and by age. See [Payment reports](/payments/reports).
+- **Clean books.** Every deposit carries the sender, the risk of the sender's address at that moment, and the network transaction.
+- **Risky money stays aside.** A held deposit is on the address, but nobody can spend it until an officer decides.
+
+<Callout kind="info">
+  A deposit is never credited twice. If the network sends the same event again, V3 Custody recognizes it.
+</Callout>
+
+## Do it with your own software
+
+An online shop or a billing system can create an address for each order and learn about payments by itself through the [Application API](/applications/accept-payments): create the address, wait for the `deposit.credited` event, mark the order paid.
+
+## Related
+
+<Columns cols="3">
+  <Card title="Receive money" href="/addresses/receive" icon="arrow-down-to-line">
+    What to send to the payer.
+  </Card>
+  <Card title="Held deposits" href="/aml/deposits" icon="shield-alert">
+    Why money can be held and what happens next.
+  </Card>
+  <Card title="Accept payments by API" href="/applications/accept-payments" icon="code">
+    One address per order, automatically.
+  </Card>
+</Columns>

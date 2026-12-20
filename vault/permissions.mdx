@@ -1,0 +1,99 @@
+---
+title: "Who can do what"
+description: "Roles and rights in one place: what a member, a vault administrator, an AML officer and V3 Finance can do."
+keywords: [permissions, roles, access control, RBAC, admin rights, matrix]
+---
+
+Rights in V3 Custody come from two places, and it helps to keep them apart:
+
+- **Roles** decide what a person can see and manage: member, vault administrator, AML officer.
+- **Policies** decide what a person can *do* with money and the directory: send, up to what amount, to whom, with whose signature. A role never replaces a policy.
+
+A vault administrator and an AML officer are members too: everything a member can do, they can do as well.
+
+## The roles
+
+<Columns cols="2">
+  <Card title="Member" icon="user" href="/vault/members">
+    Works with their own addresses and with those shared with them, as far as the policies of their groups allow.
+  </Card>
+  <Card title="Vault administrator" icon="eye" href="/vault/members#roles">
+    Sees the whole vault and manages applications, request links, invitations and AML officers.
+  </Card>
+  <Card title="AML officer" icon="shield-check" href="/aml/officer">
+    Decides on risky money and keeps the AML rules.
+  </Card>
+  <Card title="V3 Finance" icon="building" href="/vault/set-up">
+    The platform administrator: creates the vault, adds people, writes groups, policies and categories.
+  </Card>
+</Columns>
+
+## What each role can see
+
+| | Member | Vault administrator | AML officer |
+|---|:---:|:---:|:---:|
+| Own addresses and those shared with you | Yes | Yes | Yes |
+| Every address, operation, request and report of the vault | — | Yes | — |
+| Full AML checks and the AML operations of the vault | — | Yes | Yes |
+| Other members | Those made visible to you | Everyone | Those made visible to you |
+
+## What each role can do
+
+<Tabs>
+  <Tab title="Money">
+    | | Member | Vault administrator | AML officer |
+    |---|:---:|:---:|:---:|
+    | Send from own and shared addresses | By policy | By policy | By policy |
+    | Send from someone else's address | — | — | — |
+    | Sign a request | If the policy names you | If the policy names you | If the policy names you |
+    | Withdraw your own transfer or request | Yes | Yes | Yes |
+    | Decide on a held deposit | — | — | Yes, except their own |
+
+    Withdrawing someone else's transfer and returning the money of a stuck transfer are done by V3 Finance.
+  </Tab>
+  <Tab title="Addresses and books">
+    | | Member | Vault administrator | AML officer |
+    |---|:---:|:---:|:---:|
+    | Create addresses | By policy | By policy | By policy |
+    | Share your own address or folder | Yes | Yes | Yes |
+    | Add and change counterparties | By policy | By policy | By policy |
+    | Set categories on operations | By category | By category | By category |
+    | Create expected payments, change your own | Yes | Yes | Yes |
+  </Tab>
+  <Tab title="Settings">
+    | | Member | Vault administrator | AML officer |
+    |---|:---:|:---:|:---:|
+    | Appoint AML officers | — | Yes | — |
+    | Change AML rules and settings | — | Yes | Yes |
+    | Request links and invitations for senders | — | Yes | — |
+    | Create applications, give roles in them, issue API keys | — | Yes | — |
+    | Pause or archive an application, take back its permission to send | — | Yes | — |
+  </Tab>
+</Tabs>
+
+**By policy** means: only if a policy of one of your groups allows it, within its limits and with the signatures it asks for. With no policy, the answer is no.
+
+## What only V3 Finance does
+
+The platform administrator at V3 Finance sets up the frame in which everyone works:
+
+- creates the vault, adds and removes people, ends their sessions;
+- keeps groups, policies, limits and categories;
+- decides who sees whom in the list of members;
+- appoints vault administrators;
+- sets the rights and policies of applications;
+- withdraws someone else's transfer and returns the money of a stuck one.
+
+Write to [support](/help-center/contact) or to your contact at V3 Finance for any of these.
+
+## Signers
+
+A signer is not a role. Anyone becomes a signer of a request when the policy behind it names them, directly, through a group, or as one of the AML officers. The list is taken when the request is created: changing the policy later does not change requests already waiting. The person who prepared a transfer usually cannot sign it themselves.
+
+## Roles in an application
+
+People who work with an [application](/applications/overview) have their own two levels, **View** and **Manage**, given by a vault administrator. They decide who sees the application and who can change its scenarios. See [People of an application](/applications/manage/people).
+
+<Callout kind="info">
+  **To see is not to send.** A vault administrator sees every address, but cannot send from an address that is not theirs or not shared with them. Seeing more never means being allowed more.
+</Callout>

@@ -23,6 +23,21 @@ An **expected payment** is a plan: a client will pay you 2,000 USDT by the 30th,
 
 ## States
 
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> Expected
+  Expected --> PartlySettled: part of the money
+  Expected --> OnItsWay: transfer sent
+  PartlySettled --> Settled: the rest
+  OnItsWay --> Settled: confirmed
+  Expected --> Closed: closed by hand
+  PartlySettled --> Closed: closed by hand
+  Expected --> Cancelled: a mistake
+  PartlySettled: Partly Settled
+  OnItsWay: On Its Way
+```
+
 | State | Meaning |
 |---|---|
 | **Expected** | Nothing has come or gone yet |

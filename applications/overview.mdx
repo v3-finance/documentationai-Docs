@@ -18,6 +18,19 @@ flowchart LR
   N -->|"events"| S
 ```
 
+## Scenarios or the API?
+
+Both act in the name of the same application, with the same rights and policies. Choose by who builds it and where the logic lives.
+
+| | Scenarios | Application API |
+|---|---|---|
+| **Who builds it** | Anyone with the Manage level in the application | A developer |
+| **How** | Steps on a canvas at applications.v3.finance | Your code, with the TypeScript SDK or plain HTTP |
+| **Where it runs** | In V3 | On your servers |
+| **What starts it** | An event in the vault, a person pressing **Run**, or a webhook | Your code, whenever it decides |
+| **Good for** | Alerts, routine transfers, reacting to deposits, asking people | A checkout, billing, payroll, your own product |
+| **Start here** | [Scenarios](/applications/scenarios/overview) | [Quickstart](/applications/quickstart) |
+
 ## What you can build
 
 <Columns cols="2">

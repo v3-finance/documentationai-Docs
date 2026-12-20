@@ -54,6 +54,16 @@ While a request waits, the person who made it can withdraw it: **Withdraw Reques
 
 ## Request statuses
 
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> Waiting: request created
+  Waiting --> Approved: enough signatures
+  Waiting --> Declined: one rejection
+  Waiting --> Withdrawn: the author takes it back
+  Waiting: Waiting for signatures
+```
+
 | Status | Meaning |
 |---|---|
 | **Waiting for signatures** | Still collecting |

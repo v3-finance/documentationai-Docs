@@ -1,0 +1,66 @@
+---
+title: "Keep risk under control"
+description: "Check every counterparty address, stop risky transfers, hold risky deposits for review and keep a trail an auditor can follow."
+keywords: [compliance, AML, KYT, risk management, audit trail, sanctions]
+---
+
+Digital money comes with a question: who was on the other side? V3 Custody checks the risk of addresses on both sides of your operations and lets your AML officer decide what to do with risky money. Everything that happens stays on the record.
+
+```mermaid
+flowchart LR
+  A["Transfer"] --> B["Risk of the<br/>recipient"]
+  B -->|"rule: forbid"| X["Refused"]
+  B -->|"rule: ask"| O["AML officer signs"]
+  B -->|"fine"| N["Network"]
+  O --> N
+  D["Deposit"] --> E["Risk of the<br/>sender"]
+  E -->|"rule: hold"| H["Held for review"]
+  E -->|"fine"| V["Available"]
+  H -->|"released"| V
+```
+
+## Set up once
+
+<Steps>
+  <Step title="Appoint AML officers" icon="user-check" title-type="h3">
+    An [AML officer](/aml/officer) is a member who decides on risky money. A vault administrator appoints them. Keep at least two, so that one officer's absence does not stop the work.
+  </Step>
+  <Step title="Write the AML rules" icon="shield-check" title-type="h3">
+    [AML rules](/aml/rules) apply to everyone in the vault. They can forbid transfers to high-risk addresses, ask an officer to sign, and hold risky deposits. They only add protection: a rule never allows what a policy forbids.
+  </Step>
+  <Step title="Decide how much members see" icon="eye" title-type="h3">
+    Members see as much of a check as the vault allows, from a short summary up to the full answer of the provider. Officers and administrators always see everything.
+  </Step>
+</Steps>
+
+## Every day
+
+- **Before a transfer**, the person sees the risk of the recipient's address. If a rule says so, the transfer is refused, or waits for an officer's signature.
+- **After a deposit**, the sender's address is checked. A risky deposit is credited, but [held](/aml/deposits) until an officer releases or blocks it. The owner of the address sees that it is under review, not why.
+- **When the provider does not answer**, a rule never lets money pass silently and never refuses blindly: it asks an officer.
+- **Officers decide on the phone.** On a computer they prepare a decision; it takes effect when they confirm it on the phone.
+
+## A trail for the auditor
+
+- Every operation keeps the risk of the other side **as it was at that moment**, even if it changes later.
+- Every transfer keeps who prepared it, who signed, who rejected and why, with the times.
+- The [ledger](/history/ledger) is append-only: entries are never edited or deleted, a correction is a new entry.
+- Changes to AML rules keep their history, and a change that makes them weaker made on a computer waits for confirmation on the phone.
+
+<Callout kind="info">
+  **“Risk not checked” is not “no risk”.** If an address has not been checked, V3 Custody says so and never shows it as safe.
+</Callout>
+
+## Related
+
+<Columns cols="3">
+  <Card title="Risk checks" href="/aml/overview" icon="shield">
+    What is checked and what the levels mean.
+  </Card>
+  <Card title="AML rules" href="/aml/rules" icon="scroll-text">
+    What a rule can do.
+  </Card>
+  <Card title="For AML officers" href="/aml/officer" icon="user-check">
+    The officer's day.
+  </Card>
+</Columns>

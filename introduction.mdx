@@ -1,73 +1,145 @@
 ---
-title: "What is V3 Custody"
+title: "V3 Custody documentation"
 metaTitle: "V3 Custody documentation"
-description: "Run your company's digital money as a team: addresses, rules, signatures and books in one place."
-keywords: [custody, treasury, USDT, team wallet, corporate wallet]
+description: "Guides for the teams that run their company's digital money in V3 Custody, and for the developers who connect their software to it."
+keywords: [custody, treasury, USDT, team wallet, corporate wallet, crypto payments for business]
 ---
 
-V3 Custody is where a company keeps its digital money and works with it as a team. Everyone sees what they are supposed to see, every transfer is checked against your rules before it leaves, and every movement is on the books by itself.
+V3 Custody is where a company keeps its digital money and works with it as a team. Every transfer is checked against your rules before it leaves, the right people sign on their phones, and every movement is on the books by itself.
 
-<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797797388384-u5sru247so-web-addresses.webp?fm=auto&auto=compress%2Cformat" alt="The list of addresses and the card of one of them in the web version" caption="Addresses in the web version. All screens in this documentation show demo data." priority="true" />
-
-## What you can do with it
+## Start with what you need
 
 <Columns cols="3">
-  <Card title="Hold and receive" href="/addresses/overview" icon="wallet">
-    As many addresses as you need: for a department, a client, a project or a single order.
+  <Card title="I have just been invited" icon="rocket" href="/get-started/quickstart" cta="Your first day">
+    Sign in, find your addresses, receive and send your first transfer.
   </Card>
-  <Card title="Send under control" href="/transfers/send" icon="send">
-    Limits, allowed recipients and signatures are checked before the money moves.
+  <Card title="I am setting up a vault" icon="settings" href="/vault/set-up" cta="Plan your vault">
+    People, groups, limits, recipients and signers, decided before you start.
   </Card>
-  <Card title="Decide together" href="/control/approvals" icon="pen-line">
-    The right people sign on their phones and see why they are being asked.
+  <Card title="I sign transfers" icon="pen-line" href="/control/approvals" cta="Approvals">
+    What you will be asked to sign, what you see and how to decide.
   </Card>
-  <Card title="Know who you deal with" href="/aml/overview" icon="shield-check">
-    The risk of an address is checked when you send to it and when money comes from it.
+  <Card title="I am an AML officer" icon="shield-check" href="/aml/officer" cta="For AML officers">
+    Risky deposits, risky recipients and the rules of your vault.
   </Card>
-  <Card title="Keep the books" href="/history/overview" icon="book-open">
-    Every operation with its counterparty, category, documents and entries in the ledger.
+  <Card title="I am a developer" icon="code" href="/applications/quickstart" cta="API quickstart">
+    From an API key to the first deposit in a few minutes.
   </Card>
-  <Card title="Plan" href="/payments/overview" icon="calendar">
-    Who owes you, whom you owe, and whether the money will be enough.
-  </Card>
-  <Card title="Take payment requests" href="/payment-requests/overview" icon="inbox">
-    People outside fill in a form, and you turn it into a payment in one step.
-  </Card>
-  <Card title="Report" href="/reports/overview" icon="chart-column">
-    Turnover, statements and balances on any date, from the same ledger.
-  </Card>
-  <Card title="Automate" href="/applications/overview" icon="blocks">
-    Scenarios without code, an API and an SDK for your own software.
+  <Card title="I want to look around" icon="flask-conical" href="/get-started/demo" cta="Open the demo">
+    The real product with invented data, no account needed.
   </Card>
 </Columns>
 
-## Who it is for
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797797388384-u5sru247so-web-addresses.webp?fm=auto&auto=compress%2Cformat" alt="The list of addresses and the card of one of them in the web version" caption="Addresses in the web version. All screens in this documentation show demo data." priority="true" />
 
-Companies in which digital money is part of daily work and several people handle it: payment services and online shops, exchange desks, treasuries with several teams, agencies that pay contractors, accountants who have to explain every number.
+## Solve a business task
 
-It is not a personal wallet and not a trading platform.
+<Columns cols="2">
+  <Card title="Pay suppliers and contractors" icon="send" href="/use-cases/pay-suppliers" horizontal={true}>
+    Only to known recipients, with the right signatures.
+  </Card>
+  <Card title="Accept payments from customers" icon="arrow-down-to-line" href="/use-cases/accept-payments" horizontal={true}>
+    An address per customer, every deposit matched to its invoice.
+  </Card>
+  <Card title="Run a treasury with several teams" icon="building-2" href="/use-cases/treasury" horizontal={true}>
+    Each team in its lane, management sees everything.
+  </Card>
+  <Card title="Pay many people at once" icon="users" href="/use-cases/bulk-payouts" horizontal={true}>
+    From an Excel file, a scenario or your own software.
+  </Card>
+  <Card title="Keep risk under control" icon="shield-alert" href="/use-cases/compliance" horizontal={true}>
+    Risk checks on both sides and a trail for the auditor.
+  </Card>
+  <Card title="See how it all works" icon="workflow" href="/get-started/how-it-works" horizontal={true}>
+    Vaults, policies, signatures and the ledger in ten minutes.
+  </Card>
+</Columns>
+
+## Explore the product
+
+<Columns cols="3">
+  <Card title="Addresses and balances" href="/addresses/overview" icon="wallet">
+    As many addresses as you need, and balances that always add up.
+  </Card>
+  <Card title="Transfers" href="/transfers/send" icon="send">
+    Prepared on any device, sent from the phone.
+  </Card>
+  <Card title="Policies and approvals" href="/control/policies" icon="scale">
+    Limits, allowed recipients and signatures.
+  </Card>
+  <Card title="Risk checks" href="/aml/overview" icon="shield-check">
+    The risk of every address you deal with.
+  </Card>
+  <Card title="History and books" href="/history/overview" icon="book-open">
+    Every operation with its counterparty, category and ledger entries.
+  </Card>
+  <Card title="Expected payments" href="/payments/overview" icon="calendar">
+    Who owes you, whom you owe, and whether the money will be enough.
+  </Card>
+  <Card title="Payment requests" href="/payment-requests/overview" icon="inbox">
+    People outside fill in a form, you turn it into a payment.
+  </Card>
+  <Card title="Reports" href="/reports/overview" icon="chart-column">
+    Turnover, statements and balances on any date.
+  </Card>
+  <Card title="Applications" href="/applications/overview" icon="blocks">
+    Scenarios without code, an API and an SDK.
+  </Card>
+</Columns>
 
 ## Three ideas behind it
 
-**Nothing is allowed until a rule allows it.** A new member can do nothing at all. Policies open exactly what each group needs: which actions, up to what amount, to whom and with whose signature.
-
-**Money leaves only from a phone.** On a computer you look, plan and prepare. A person sends and signs on their own phone, and confirms with Face ID, a fingerprint or the passcode. Someone who gets into your browser cannot send anything.
-
-**A balance is always explained.** It is not a number someone typed in. It is the sum of ledger entries, and from any balance you can go down to the operation behind it. Entries are never edited or deleted.
-
-## Where to go next
-
-<Columns cols="2">
-  <Card title="I have just been invited" href="/get-started/quickstart" icon="rocket">
-    Sign in and do your first day's work step by step.
+<Columns cols="3">
+  <Card title="Nothing is allowed until a rule allows it" icon="lock" href="/control/policies">
+    A new member can do nothing. Policies open exactly what each group needs: which actions, up to what amount, to whom, with whose signature.
   </Card>
-  <Card title="I want to look around first" href="/get-started/demo" icon="flask-conical">
-    Open the product with demo data, without an account.
+  <Card title="Money leaves only from a phone" icon="smartphone" href="/security/overview">
+    On a computer you look, plan and prepare. Sending and signing happen on a phone, with Face ID, a fingerprint or the passcode.
   </Card>
-  <Card title="I am setting up a vault" href="/vault/set-up" icon="settings">
-    Decide on people, groups, limits and recipients.
+  <Card title="A balance is always explained" icon="scale" href="/history/ledger">
+    It is the sum of ledger entries, never a typed-in number. Entries are never edited or deleted.
   </Card>
-  <Card title="I am a developer" href="/applications/quickstart" icon="code">
-    From an API key to the first deposit.
+</Columns>
+
+## Build on V3 Custody
+
+Your own software can act in the name of an application: create addresses, learn about deposits, send transfers within the limits you set.
+
+```typescript
+import { ApplicationClient } from '@v3finance/applications-sdk'
+
+const app = new ApplicationClient({ apiKey: process.env.V3_API_KEY! })
+
+const result = await app.address.create(
+  { network: 'tron', label: 'Order 1001' },
+  { idempotencyKey: 'order-1001-address' },
+)
+
+if (result.state === 'done') console.log('Pay to', result.output.address)
+```
+
+<Columns cols="3">
+  <Card title="API quickstart" icon="zap" href="/applications/quickstart">
+    A key, an address and a deposit.
+  </Card>
+  <Card title="Recipes" icon="chef-hat" href="/applications/recipes/overview">
+    Payouts, refunds, reconciliation, sweeps.
+  </Card>
+  <Card title="API reference" icon="book-marked" href="/applications/reference/actions">
+    Every action, field and error code.
+  </Card>
+</Columns>
+
+## Need help?
+
+<Columns cols="3">
+  <Card title="Help Center" icon="life-buoy" href="/help-center">
+    Answers to common questions and fixes for common problems.
+  </Card>
+  <Card title="Contact support" icon="mail" href="/help-center/contact">
+    Write to the team behind V3 Custody.
+  </Card>
+  <Card title="What is new" icon="sparkles" href="/changelog">
+    Every release, newest first.
   </Card>
 </Columns>

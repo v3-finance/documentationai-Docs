@@ -1,5 +1,7 @@
 {
   "name": "V3 Custody",
+  "logo-light": "https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797799484068-vlgwz0875il-v3-custody-logo-light.png",
+  "logo-dark": "https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797799486936-m51wxnk275-v3-custody-logo-dark.png",
   "favicon": "https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797797455879-l717fdbczdr-favicon.png",
   "customCss": [
     {
@@ -9,16 +11,16 @@
   "initialRoute": "introduction",
   "colors": {
     "light": {
-      "brand": "#04449c"
+      "brand": "#196cd4"
     },
     "dark": {
-      "brand": "#5599F6"
+      "brand": "#4da3ff"
     }
   },
   "navigation": {
     "tabs": [
       {
-        "tab": "Documentation",
+        "tab": "Product",
         "icon": "book",
         "groups": [
           {
@@ -26,9 +28,9 @@
             "icon": "rocket",
             "pages": [
               {
-                "title": "What is V3 Custody",
+                "title": "Welcome",
                 "path": "introduction",
-                "icon": "home"
+                "icon": "house"
               },
               {
                 "title": "How it works",
@@ -39,6 +41,11 @@
                 "title": "Your first day",
                 "path": "get-started/quickstart",
                 "icon": "zap"
+              },
+              {
+                "title": "Set up your vault",
+                "path": "vault/set-up",
+                "icon": "clipboard-list"
               },
               {
                 "title": "Sign in",
@@ -58,33 +65,38 @@
             ]
           },
           {
-            "group": "Vault and team",
-            "icon": "building-2",
+            "group": "Use cases",
+            "icon": "briefcase",
             "pages": [
               {
-                "title": "Vaults",
-                "path": "vault/overview",
-                "icon": "vault"
+                "path": "use-cases/pay-suppliers",
+                "title": "Pay suppliers",
+                "icon": "send"
               },
               {
-                "title": "Plan your vault",
-                "path": "vault/set-up",
-                "icon": "clipboard-list"
+                "path": "use-cases/accept-payments",
+                "title": "Accept payments",
+                "icon": "arrow-down-to-line"
               },
               {
-                "title": "Members and roles",
-                "path": "vault/members",
+                "path": "use-cases/treasury",
+                "title": "Treasury for several teams",
+                "icon": "building-2"
+              },
+              {
+                "path": "use-cases/bulk-payouts",
+                "title": "Pay many people at once",
                 "icon": "users"
               },
               {
-                "title": "Groups",
-                "path": "vault/groups",
-                "icon": "users-round"
+                "path": "use-cases/compliance",
+                "title": "Keep risk under control",
+                "icon": "shield-alert"
               }
             ]
           },
           {
-            "group": "Addresses",
+            "group": "Addresses and balances",
             "icon": "wallet",
             "pages": [
               {
@@ -121,6 +133,11 @@
                 "title": "Networks and assets",
                 "path": "addresses/assets",
                 "icon": "coins"
+              },
+              {
+                "path": "addresses/rates",
+                "title": "Asset pages and rates",
+                "icon": "chart-line"
               }
             ]
           },
@@ -323,28 +340,44 @@
             ]
           },
           {
-            "group": "Apps",
+            "group": "Team and access",
+            "icon": "building-2",
+            "pages": [
+              {
+                "title": "Vaults",
+                "path": "vault/overview",
+                "icon": "vault"
+              },
+              {
+                "title": "Members and roles",
+                "path": "vault/members",
+                "icon": "users"
+              },
+              {
+                "title": "Groups",
+                "path": "vault/groups",
+                "icon": "users-round"
+              },
+              {
+                "path": "vault/permissions",
+                "title": "Who can do what",
+                "icon": "key-round"
+              }
+            ]
+          },
+          {
+            "group": "Apps and notifications",
             "icon": "monitor-smartphone",
             "pages": [
               {
-                "title": "Which app to use",
+                "title": "Apps",
                 "path": "apps/overview",
-                "icon": "monitor-smartphone"
+                "icon": "app-window"
               },
               {
-                "title": "Phone app",
-                "path": "apps/phone",
-                "icon": "smartphone"
-              },
-              {
-                "title": "Web version",
-                "path": "apps/web",
-                "icon": "globe"
-              },
-              {
-                "title": "Mac app",
-                "path": "apps/mac",
-                "icon": "laptop"
+                "path": "apps/notifications",
+                "title": "Notifications",
+                "icon": "bell"
               }
             ]
           },
@@ -1009,6 +1042,21 @@
       "source": "/api-reference/:slug*",
       "destination": "/applications/reference/actions",
       "statusCode": 301
+    },
+    {
+      "source": "/apps/phone",
+      "destination": "/apps/overview",
+      "statusCode": 301
+    },
+    {
+      "source": "/apps/web",
+      "destination": "/apps/overview",
+      "statusCode": 301
+    },
+    {
+      "source": "/apps/mac",
+      "destination": "/apps/overview",
+      "statusCode": 301
     }
   ],
   "seo": {
@@ -1026,5 +1074,22 @@
       "How do I accept payments through the API?"
     ],
     "ai-assistant:placeholder": "Ask about V3 Custody"
+  },
+  "background": {
+    "decoration": "gradient"
+  },
+  "navbar": {
+    "actions": {
+      "primary": {
+        "title": "Open V3 Custody",
+        "link": "https://app.v3.finance"
+      },
+      "links": [
+        {
+          "title": "Support",
+          "link": "https://support.v3.finance"
+        }
+      ]
+    }
   }
 }

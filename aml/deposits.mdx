@@ -6,6 +6,18 @@ keywords: [frozen funds, under review, quarantine, incoming AML]
 
 If your vault has a rule for deposits, money from a risky sender is **held**. It is on the address and in the balance, but it cannot be spent until an AML officer decides.
 
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> UnderReview: risky deposit arrives
+  UnderReview --> Released: officer releases
+  UnderReview --> NotReleased: officer rejects
+  NotReleased --> Released: new facts
+  Released --> [*]: money is available
+  UnderReview: Under review
+  NotReleased: Not released
+```
+
 ## What the owner of the address sees
 
 The deposit appears at once, marked **Under review**: “The money has arrived and is under review. It will become available after a decision — nothing is required from you.”

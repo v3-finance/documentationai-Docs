@@ -14,6 +14,14 @@ The balance of an address is not a single number. Some of the money may be promi
 | **Not released** | A deposit an AML officer has rejected | No |
 | **On account** | All of the above together | |
 
+```mermaid
+flowchart TB
+  T["On account<br/>1,057 USDT"] --> A["Available<br/>657 USDT"]
+  T --> R["Reserved<br/>400 USDT"]
+  R -->|"signed and sent"| G["Gone to the network"]
+  R -->|"rejected"| A
+```
+
 **Example.** There are 1,057 USDT on the address. A transfer of 400 USDT is waiting for a signature. You see: on account 1,057, reserved 400, available 657. If the request is rejected, the 400 become available again.
 
 <Callout kind="info">
@@ -22,9 +30,11 @@ The balance of an address is not a single number. Some of the money may be promi
 
 ## The total
 
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797800163858-gbrrxo6gs2a-web-balance-total.webp?fm=auto&auto=compress%2Cformat" alt="The total balance: available, reserved, on account, and the same by asset" caption="Open the total to see what it is made of: by asset and by network" />
+
 Above the list of addresses there is one total for everything you can see, including what others have shared with you. Open it to see what it consists of, by asset and by address.
 
-Different assets are never added up as they are: 100 USDT and 1 ETH have no common sum. The total is an **estimate** in dollars or euros at the market rate. Choose the currency in **Settings → General → Estimates In**.
+Different assets are never added up as they are: 100 USDT and 1 ETH have no common sum. The total is an **estimate** in dollars or euros at the market rate. Choose the currency in **Settings → General → Estimates In**. How rates work, and the page of each asset: [Asset pages and rates](/addresses/rates).
 
 The sign **≈** means that the estimate is not complete, because one of the assets has no rate. The line below says which one. The amounts of the assets themselves are always exact.
 

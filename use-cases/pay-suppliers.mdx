@@ -1,0 +1,80 @@
+---
+title: "Pay suppliers and contractors"
+description: "Plan what you owe, pay only known recipients, collect the right signatures and keep every payment explained."
+keywords: [accounts payable, vendor payments, outgoing payments, supplier, invoice]
+---
+
+Your company pays suppliers and contractors in USDT. You want every payment planned, sent only to addresses you have checked, signed by the right people, and easy to find later. Here is how the parts of V3 Custody fit together for that.
+
+```mermaid
+flowchart LR
+  A["Invoice or<br/>payment request"] --> B["Expected payment"]
+  B --> C["Transfer"]
+  C --> D{"Rules"}
+  D -->|"within the limit"| F["Network"]
+  D -->|"above the limit"| E["Signers"]
+  E --> F
+  F --> G["Payment settled<br/>and on the books"]
+```
+
+## Set up once
+
+<Steps>
+  <Step title="Put your suppliers in the directory" icon="contact" title-type="h3">
+    Add each supplier as a [counterparty](/counterparties/overview) with the addresses they gave you. From then on every transfer to those addresses shows the supplier's name, and the history can be filtered by supplier.
+  </Step>
+  <Step title="Make a group of trusted recipients" icon="users" title-type="h3">
+    Put the suppliers you have checked into a counterparty group, for example *Approved suppliers*. Adding someone to it is a decision in itself, and it can require a signature.
+  </Step>
+  <Step title="Ask V3 Finance to write the policy" icon="scale" title-type="h3">
+    A typical policy for the team that pays: transfers only to *Approved suppliers* ([allowed recipients](/control/recipients)), no more than a set amount per day ([limits](/control/limits)), and a second signature above a threshold ([approvals](/control/approvals)).
+  </Step>
+  <Step title="Choose who signs" icon="pen-line" title-type="h3">
+    Usually the head of finance, or two of three people. Signers decide on their phones and see the amount, the recipient, the risk of the address and why they are asked.
+  </Step>
+</Steps>
+
+## Every day
+
+<Steps>
+  <Step title="Record what you owe" icon="calendar" title-type="h3">
+    Create an [expected payment](/payments/manage) to pay for each invoice: amount, asset, due date and supplier. If the supplier sends you a [payment request](/payment-requests/overview), one click turns it into such a payment.
+  </Step>
+  <Step title="Set money aside, if it matters" icon="lock" title-type="h3">
+    **Set Money Aside** reserves the amount on your address so that nothing else spends it before the due date.
+  </Step>
+  <Step title="Pay" icon="send" title-type="h3">
+    Press **Pay** on the phone, or **Prepare Transfer** on a computer to make a draft for the phone. The amount and the recipient are filled in from the payment.
+  </Step>
+  <Step title="Signers sign, the money goes" icon="badge-check" title-type="h3">
+    If the policy asks for signatures, the signers get a notification. When enough of them sign, the transfer goes to the network. One rejection stops it, and the reserved money comes back.
+  </Step>
+  <Step title="It is settled and explained" icon="book-open" title-type="h3">
+    The payment is marked as paid, the operation appears in the history with the supplier, and you can add a [category](/history/categories) and attach the invoice.
+  </Step>
+</Steps>
+
+## What you get
+
+- **No payment to a stranger.** A mistyped or swapped address is refused before any money moves, because it is not on the list.
+- **Big amounts never go alone.** Above your threshold, someone else has to sign.
+- **A clear picture of what you owe.** The [payment reports](/payments/reports) show what is due this week, who you owe and what was paid late.
+- **An answer for the auditor.** Every transfer keeps who prepared it, who signed it and when, and the documents attached to it.
+
+<Callout kind="tip">
+  Pay contractors in bulk? Invite them to send [groups of payment requests from Excel](/payment-requests/groups), or let your own software do it through the [Application API](/applications/recipes/payouts).
+</Callout>
+
+## Related
+
+<Columns cols="3">
+  <Card title="Allowed recipients" href="/control/recipients" icon="list-checks">
+    Pay only the counterparties you trust.
+  </Card>
+  <Card title="Expected payments" href="/payments/overview" icon="calendar">
+    Plan, reserve and settle.
+  </Card>
+  <Card title="Approvals" href="/control/approvals" icon="pen-line">
+    Who signs and how.
+  </Card>
+</Columns>

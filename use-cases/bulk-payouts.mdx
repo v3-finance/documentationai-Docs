@@ -1,0 +1,67 @@
+---
+title: "Pay many people at once"
+description: "Three ways to pay a list: a group of payment requests from Excel, a scenario without code, or your own software through the API."
+keywords: [mass payouts, bulk payments, batch transfers, affiliates, contractors, payroll]
+---
+
+You pay dozens of contractors, partners or affiliates every week. Typing each transfer by hand is slow and error-prone. V3 Custody gives three ways to handle a list, depending on where the list comes from. In all three, the same policies, limits and signatures apply as to a single transfer.
+
+| The list comes from | Use | Who acts |
+|---|---|---|
+| The people you pay, as an Excel file | [A group of payment requests](#from-an-excel-file) | People in your team decide and pay |
+| A table you keep, or an event | [A scenario](#with-a-scenario) | An application, by rules you set |
+| Your own system | [The Application API](#from-your-own-software) | Your software, with its own key |
+
+## From an Excel file
+
+Good when a partner or a contractor sends you the list.
+
+<Steps>
+  <Step title="Invite the sender" icon="mail" title-type="h3">
+    An administrator [invites](/payment-requests/set-up) the person by e-mail. They sign in on the page for payment requests.
+  </Step>
+  <Step title="They upload the list" icon="file-spreadsheet" title-type="h3">
+    From 2 to 100 rows at once, typed in or taken from an Excel file: what for, amount, asset, network, recipient address, preferred date. The columns are in [Groups and Excel](/payment-requests/groups).
+  </Step>
+  <Step title="You go through the rows" icon="list-checks" title-type="h3">
+    Keep, change or reject each row. Nothing is saved until the last step.
+  </Step>
+  <Step title="Accept the group in one step" icon="check-check" title-type="h3">
+    The rows you kept become expected payments in a new deal, the rest are rejected. The sender sees the decision on their page.
+  </Step>
+  <Step title="Pay" icon="send" title-type="h3">
+    Pay the payments from the phone, as usual. When all of them are paid, the sender gets one e-mail for the whole group.
+  </Step>
+</Steps>
+
+## With a scenario
+
+Good when the list is in a table or comes with a webhook, and the rules are simple. A [scenario](/applications/scenarios/overview) goes through the rows with **For Each** and sends a transfer for each one from the addresses of its application.
+
+What keeps it safe:
+
+- the application can do only what its [policies](/applications/manage/rights-and-policies) allow: to whom, up to how much per transfer and per day;
+- transfers need a one-time signature on the phone of the administrator who switched the scenario on;
+- each transfer has its own key, so a repeated run never pays twice.
+
+## From your own software
+
+Good when your billing or payroll system already knows whom to pay. It sends one request per row through the [Application API](/applications/send-transfers). The [payout recipe](/applications/recipes/payouts) shows how to check the list, send it, and handle every answer: sent, waiting for signatures, refused, or unknown.
+
+<Callout kind="alert">
+  Whatever the way, check addresses before you pay. A payment to a wrong address cannot be taken back. The safest setup is a policy that pays only [allowed recipients](/control/recipients).
+</Callout>
+
+## Related
+
+<Columns cols="3">
+  <Card title="Groups and Excel" href="/payment-requests/groups" icon="file-spreadsheet">
+    The file, the columns, the decision.
+  </Card>
+  <Card title="Scenarios" href="/applications/scenarios/overview" icon="workflow">
+    Automations without code.
+  </Card>
+  <Card title="Pay out a list by API" href="/applications/recipes/payouts" icon="code">
+    A complete example.
+  </Card>
+</Columns>

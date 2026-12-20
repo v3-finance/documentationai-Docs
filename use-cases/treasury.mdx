@@ -1,0 +1,63 @@
+---
+title: "Run a treasury with several teams"
+description: "One vault for the whole company: each team works with its own addresses and limits, management sees everything, big decisions take two people."
+keywords: [treasury management, corporate treasury, departments, segregation of duties, multi-team]
+---
+
+Several teams handle digital money: operations pays, sales receives, finance watches and reports. They should not get in each other's way, nobody should be able to move a large sum alone, and management needs the whole picture.
+
+```mermaid
+flowchart TB
+  V["Vault"] --> O["Operations<br/>pays, up to a limit"]
+  V --> S["Sales<br/>receives"]
+  V --> F["Finance<br/>signs and reports"]
+  V --> A["Vault administrator<br/>sees everything"]
+```
+
+## Shape the vault
+
+<Steps>
+  <Step title="One vault, several groups" icon="building-2" title-type="h3">
+    A [vault](/vault/overview) is the boundary of people, addresses and books. Keep one vault for one set of books, and split the work with [groups](/vault/groups): *Operations*, *Sales*, *Finance*.
+  </Step>
+  <Step title="Give each group exactly what it needs" icon="scale" title-type="h3">
+    Nothing is allowed until a [policy](/control/policies) allows it. Operations may pay up to a limit, and only to approved counterparties. Sales may create addresses but not send. Finance signs what is above the limits.
+  </Step>
+  <Step title="Organize addresses by team or project" icon="folder" title-type="h3">
+    An address belongs to the person who created it. Put the addresses of a team into a [folder](/addresses/folders) and [share](/addresses/sharing) it with the group: to look at, or to work with.
+  </Step>
+  <Step title="Appoint someone who sees everything" icon="eye" title-type="h3">
+    A [vault administrator](/vault/members#roles) sees all addresses, operations, requests and reports, without being able to send from other people's addresses. It suits a CFO or a controller.
+  </Step>
+</Steps>
+
+## Day to day
+
+- **Each team sees its own work.** Members see their addresses and what is shared with them. The balance at the top is the sum of exactly that.
+- **Large amounts need two people.** Above the threshold in the policy, a signer from Finance has to approve on their phone. The person who prepared a transfer usually cannot sign it themselves.
+- **Money moves between teams like any transfer.** A transfer from one of your addresses to another is still checked by the rules, and the history marks it as internal.
+- **Everyone describes what they do.** [Categories](/history/categories) and comments make the books readable: what the money was for, which project, which invoice.
+
+## What management gets
+
+- **The whole picture in one place.** Balances per address, per asset and in dollars, on any date. See [Balances](/addresses/balances).
+- **Reports by team.** [Reports](/reports/overview) show turnover by address, folder, owner, counterparty or category, and statements that tie out with the ledger.
+- **A trail for every decision.** Who prepared a transfer, who signed, who rejected and why. Nothing on the books is edited or deleted.
+
+<Callout kind="info">
+  **To see is not to send.** A vault administrator watches everything, but sends only from their own addresses and from those shared with them, and only as policies allow.
+</Callout>
+
+## Related
+
+<Columns cols="3">
+  <Card title="Plan your vault" href="/vault/set-up" icon="clipboard-list">
+    The decisions to make before you start.
+  </Card>
+  <Card title="Who can do what" href="/vault/permissions" icon="key-round">
+    Roles and rights in one table.
+  </Card>
+  <Card title="Reports" href="/reports/overview" icon="chart-column">
+    Turnover, statements, balances on a date.
+  </Card>
+</Columns>

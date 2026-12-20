@@ -1,0 +1,45 @@
+---
+title: "Asset pages and market rates"
+description: "The page of an asset: its market rate and chart, your balance across networks, recent operations and contracts. How estimates in dollars and euros are made."
+keywords: [exchange rate, price, market rate, USD value, valuation, chart, asset page]
+---
+
+An **asset** is what the money is, such as USDT, whatever network it lives on. Every asset your vault works with has its own page: its market rate, how much of it you hold, where it lives and what happened to it lately.
+
+## Open an asset page
+
+In the web version, open the total balance above the list of addresses and click the name of an asset under **By Assets**.
+
+## What is on the page
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797800161044-vvo2s7n7rgb-web-asset.webp?fm=auto&auto=compress%2Cformat" alt="The page of USDT: its rate, the chart for a month and the balance" caption="The page of an asset in the web version: rate, chart and balance" />
+
+| Part | What it shows |
+|---|---|
+| **Rate** | The market rate in your currency of estimates, and how it changed over a day, a week, a month, a year or all the time |
+| **Chart** | The rate over the period you chose |
+| **Balance** | How much of the asset you hold, on all networks together |
+| **Operations** | The latest deposits and transfers in this asset |
+| **Networks** | Where the asset lives, with the contract of each token, so you can check it in an explorer |
+| **Addresses** | Your addresses that hold the asset |
+
+<Callout kind="info">
+  **One asset, several tokens.** USDT on Tron and USDT on Ethereum are the same asset but different tokens. The asset page adds them up for you; a transfer is always made in one token, from the balance on its own network. See [Networks and assets](/addresses/assets).
+</Callout>
+
+## Estimates in dollars and euros
+
+Amounts of different assets cannot be added up as they are, so V3 Custody shows an **estimate**: the amount times the market rate.
+
+- **Choose the currency** in **Settings → General → Estimates In**: US dollars or euros.
+- **Rates are market rates.** Stablecoins are valued at the market too, not fixed at one dollar.
+- **An operation keeps the value of its moment.** The dollar value of a transfer or a deposit is written when it happens, at the rate of that moment, and does not change later. Reports use these values.
+- **No rate, no guess.** If there is no rate for an asset, its estimate is empty and the total gets the sign **≈**. A rate older than an hour is not used.
+
+## Where the estimates appear
+
+- the total balance and the balance of each address;
+- the value of each operation in the history and its card;
+- totals and turnover in [reports](/reports/overview).
+
+The amounts of the assets themselves are always exact, to the last digit. An estimate is only a guide.
