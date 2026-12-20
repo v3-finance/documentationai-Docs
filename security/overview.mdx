@@ -1,47 +1,85 @@
 ---
 title: "Security"
-description: "How V3 Custody protects your money: keys nobody sees, money that moves only from a phone, rules before signing, and what you can do yourself."
-keywords: [security model, keys, phishing, 2FA, protection]
+description: "How V3 Custody protects your assets: managed keys, device-bound authorization, server-side policy enforcement, passwordless access and an append-only ledger."
+keywords: [security model, keys, device authorization, biometrics, phishing, protection, defense in depth]
 ---
 
-## Keys nobody sees
+V3 Custody is built on defense in depth. No single person, device or credential can move funds on its own: every transfer passes independent controls on the server, on the device that authorizes it, and in the signing infrastructure.
 
-The keys of your addresses are kept by a separate signing service. Nobody sees them: not the apps, not the people in your vault, not applications and not the API. There is no seed phrase to write down, so there is none to lose or to have stolen. The signing service signs a transaction only after it has passed every check.
+| Layer | Control |
+|---|---|
+| **Keys** | Generated and held in isolated signing infrastructure. Never exposed to people, apps or the API |
+| **Devices** | Transfers and approvals are authorized only on a registered phone, with biometric confirmation for every action |
+| **Policy** | Policies, limits, allowed recipients, signatures and AML rules are enforced by the server before signing |
+| **Access** | Passwordless sign-in. Computers are signed in by approval from the phone |
+| **Approvals** | Signers are fixed when a request is created. A single rejection is a veto |
+| **Records** | An append-only ledger. Corrections are new entries |
 
-## Money moves only from the phone
+## Key management
 
-Sending and signing happen only in the V3 Finance app on the phone, and each time with Face ID, a fingerprint or the passcode. The server enforces this, not just the screen: a session from a browser or a computer is refused, whatever someone does with it.
+Private keys are generated and held in V3's dedicated signing infrastructure, isolated from the apps, the API and the members of your vault. Keys never leave this infrastructure and never reach a user device. There is no seed phrase for your staff to store, back up or expose.
 
-What this means in practice: if someone takes over your browser, they can at most prepare a draft. You will see it on your phone and delete it.
+The signing infrastructure signs a transaction only after the server has completed every check for it.
 
-## Rules before the signature
+## Device-bound authorization
 
-Every transfer is checked before it is signed: policies, limits, allowed recipients, signatures and AML rules. A refused transfer never reaches the network, so there is nothing to undo.
+Sending funds and approving requests are authorized only in the V3 Finance app on a registered phone. Each of these actions requires the device owner to authenticate at that moment with Face ID, Touch ID or a fingerprint, with the device passcode as the system fallback. This cannot be turned off.
 
-## No passwords
+The model relies on the security that modern phones provide in hardware:
 
-You sign in with a link from your e-mail on the phone and with the phone on a computer. There is no password to guess, reuse or phish.
+- **Biometrics stay on the device.** Face ID, Touch ID and fingerprint matching run in the phone's secure hardware. V3 never receives biometric data.
+- **Credentials are kept in protected storage.** The session credential is stored in the operating system's secure storage: the Keychain on iOS and Keystore-backed storage on Android.
+- **Fail closed.** If authentication fails or is cancelled, the action is not performed.
 
-## Signatures that cannot be changed on the way
+The server enforces this boundary, not only the interface. Sessions of the web version and the desktop app belong to a separate class: they can view data and prepare drafts, but the API refuses them any transfer or approval, whichever client is used. A compromised computer can therefore produce no more than a draft, which appears on the owner's phone and can be deleted there.
 
-The signers of a request are fixed when it is created. The counterparty of a transfer cannot be changed while it waits for signatures. One rejection stops it.
+## Server-side policy enforcement
 
-## Books nobody can rewrite
+The server evaluates every transfer before it is signed: the policies of the initiator's groups, cumulative limits, allowed recipients, required signatures and the AML rules of the vault. A transfer that fails any check is never signed and never reaches the network, so there is nothing to reverse.
 
-Ledger entries are never changed or deleted. Corrections are new entries, so the past always reads the same.
+Signers see the amount, the recipient, the recipient's risk and the reason their signature is required before they decide.
 
-## What you can do
+## Passwordless access
 
-- **Approve sign-ins only when you started them.** A QR code sent to you is an attempt to get into your account.
-- **Never share the sign-in e-mail.** Its QR code is the same as the link.
-- **Compare addresses in full.** Fraudsters make addresses that look alike at the beginning and the end.
-- **Distrust new payment details sent by e-mail.** Call the person you know.
-- **Use [allowed recipients](/control/recipients)** and a daily limit.
-- **Turn on the app lock** and keep your phone's software up to date.
-- **Look at your sessions** from time to time: [Devices and sessions](/security/sessions).
+There are no passwords to guess, reuse or phish.
 
-Nobody from V3 Finance will ever ask you for a code, for a sign-in link or to approve a sign-in.
+- **Phone:** a one-time sign-in link sent to your work e-mail.
+- **Web and desktop app:** device authorization (OAuth 2.0 Device Authorization Grant, RFC 8628). The computer shows a one-time code; you approve it in the app on your phone. The code is valid for five minutes and works once.
 
-## Report a problem
+Sessions on a computer expire 30 days after sign-in and are never extended. They cannot approve sign-ins on other devices or manage other sessions. V3 platform administrator accounts cannot approve a sign-in on a computer at all.
 
-If you think somebody has access to your account, tell your administrator and write to [support](/help-center/contact) at once.
+## Desktop app protection
+
+The desktop app for Mac and Windows adds the protection of the operating system:
+
+- **Protected credentials.** On Mac, the session credential is kept in the Keychain, bound to this device and never synced. On Windows, it is encrypted with a key protected by the TPM.
+- **App lock.** The app locks after a period of inactivity and when the computer sleeps. It unlocks with Touch ID or the Mac password, or with Windows Hello.
+- **Confirmation of sensitive changes.** Granting access to an address and AML decisions require the same confirmation before they are submitted. AML decisions made on a computer take effect only after they are confirmed on the phone.
+
+## Tamper-resistant approvals
+
+- **Signers are fixed** when a request is created. Later changes to policies or groups do not affect requests in progress.
+- **The counterparty is locked** while a transfer waits for signatures.
+- **A single rejection is a veto.** The transfer is stopped and the reserved funds are released.
+
+## Append-only ledger
+
+Ledger entries are never changed or deleted; corrections are recorded as new entries. Every entry balances, an address cannot go below zero, and a reserve belongs to exactly one transfer. These rules are enforced at the storage layer, independently of application code, so the history of your books always reads the same.
+
+## Your part
+
+Security is shared. These practices close the gaps that technology cannot:
+
+- **Approve a sign-in only if you started it yourself.** A sign-in code received from someone else is an attempt to access your account.
+- **Do not forward sign-in e-mails.** The QR code in the e-mail works like the link.
+- **Verify every address in full before you approve.** Address-poisoning attacks use addresses whose first and last characters match a familiar one.
+- **Confirm changed payment details through a known channel,** never by replying to the message that announced them.
+- **Restrict transfers** with [allowed recipients](/control/recipients) and limits.
+- **Turn on the app lock** and keep the operating system of your devices up to date.
+- **Review your sessions** regularly: [Devices and sessions](/security/sessions).
+
+V3 Finance will never ask you for a sign-in code or a sign-in link, or ask you to approve a sign-in.
+
+## Report a security concern
+
+If you suspect unauthorized access to your account, inform your vault administrator and contact [support](/help-center/contact) immediately.

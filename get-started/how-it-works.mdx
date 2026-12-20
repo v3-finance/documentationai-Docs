@@ -4,7 +4,7 @@ description: "The parts of V3 Custody and how money passes through them: vault, 
 keywords: [concepts, architecture, vault]
 ---
 
-Ten minutes here will save you hours later: the rest of the documentation uses these few words.
+This page introduces the concepts that the rest of the documentation builds on.
 
 ## The parts
 
@@ -71,11 +71,11 @@ You need both. Access to an address without a policy for transfers lets you look
 
 ## Who holds the keys
 
-The keys of your addresses are kept by a separate signing service. Neither the apps nor the people, the API or applications ever see them, and there is no seed phrase to copy, lose or leak. The signing service is asked to sign only after a transfer has passed every check.
+Private keys are generated and held in V3's isolated signing infrastructure. They never leave it: the apps, the API, applications and the members of your vault have no access to them, and there is no seed phrase to store or expose. A transaction is signed only after the server has completed every check for it. See [Security](/security/overview).
 
 ## Where you work
 
-| | Phone | Web and Mac |
+| | Phone | Web and desktop |
 |---|---|---|
 | Look at balances, history and reports | Yes | Yes |
 | Create addresses, counterparties and payments | Yes | Yes |

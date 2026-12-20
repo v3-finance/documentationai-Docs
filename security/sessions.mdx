@@ -1,41 +1,49 @@
 ---
 title: "Devices and sessions"
-description: "See where you are signed in, end sessions, and what to do when a phone is lost."
-keywords: [sign out everywhere, lost phone, stolen phone, active sessions]
+description: "Review where you are signed in, end sessions, and what to do when a device is lost or stolen."
+keywords: [sign out everywhere, lost phone, stolen phone, active sessions, devices]
 ---
 
-## See your sessions
+## Review your sessions
 
 - **Phone:** **Settings → Security → Devices**.
-- **Web and Mac:** **Settings → Security**, to look only.
+- **Web and desktop app:** **Settings → Security**, view only.
 
-Each line shows the kind of device (phone, web, Mac, the applications site) and when you signed in.
+Each entry shows the type of client (phone, web, desktop app or the applications site), when it was signed in, when it was last active and when it expires.
 
-<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797797447206-la6yjdn08cq-web-security.webp?fm=auto&auto=compress%2Cformat" alt="The list of sessions: web version, mobile app and Mac app" caption="Settings → Security on the web: your sessions, to look at" />
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797802183858-ehkdy4myaxs-mac-security.webp?fm=auto&auto=compress%2Cformat" alt="Settings, Security: app lock, this computer and the list of sessions" caption="Settings → Security in the desktop app: app lock and your active sessions" />
 
 ## End a session
 
-Only the phone can end sessions: tap **End** next to a session, or **End all other sessions**. This is deliberate: someone who got into your browser must not be able to throw out your phone.
+Sessions are ended from the phone: tap **End** next to a session, or **End all other sessions**.
 
-A session on a computer also ends by itself 30 days after sign-in.
+Web and desktop sessions can see the list but cannot end other sessions. This keeps the phone, the device that authorizes money, out of reach of a compromised computer.
 
-## If a phone is lost
+Sessions on a computer also expire automatically 30 days after sign-in; activity does not extend them. To sign out of the computer you are using, use **Sign Out** in its settings.
+
+## If a phone is lost or stolen
+
+Any transfer or approval in the app still requires your Face ID, fingerprint or device passcode. Revoke the device anyway, to remove any remaining risk:
 
 <Steps>
-  <Step title="Tell your administrator" icon="phone" title-type="h3">
-    They can block your access at once. Without your face, finger or passcode nobody can send money from the app, but do not take the chance.
+  <Step title="Inform your administrator" icon="phone" title-type="h3">
+    Your administrator can revoke your access to the vault immediately.
   </Step>
   <Step title="Sign in on a new phone" icon="smartphone" title-type="h3">
-    Ask for a new sign-in link.
+    Request a new sign-in link.
   </Step>
   <Step title="End the session of the lost phone" icon="log-out" title-type="h3">
     On the new phone: **Settings → Security → Devices**, then **End** next to the old one.
   </Step>
-  <Step title="Check what happened" icon="search" title-type="h3">
-    Look at your history and at **Mine in Approval**: is there anything you did not do?
+  <Step title="Review recent activity" icon="search" title-type="h3">
+    Check your history and **Mine in Approval** for anything you did not initiate.
   </Step>
 </Steps>
 
+## If a computer is lost or stolen
+
+End its session from your phone. A session on a computer cannot send funds or approve requests, and its credential is held in the protected storage of the operating system.
+
 ## Several accounts
 
-If you have accounts in several vaults, each has its own sessions. Switching accounts on the phone is in **Settings → Account → Accounts on this device**.
+If you have accounts in several vaults, each account has its own sessions. To switch accounts on the phone, open **Settings → Account → Accounts on this device**.

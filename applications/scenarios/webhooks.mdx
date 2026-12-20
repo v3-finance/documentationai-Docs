@@ -100,6 +100,6 @@ A refusal has the same shape as in the API: `{ "error": { "code", "message", "de
 | `WEBHOOK_RATE_LIMITED` | 429 | More than 120 requests a minute |
 | `WEBHOOK_RUN_FAILED` | 500 | The run failed before it answered |
 
-An unknown scenario and a wrong key give the same answer on purpose: nobody can find out which scenarios exist.
+An unknown scenario and a wrong key return the same answer by design, so the endpoint does not reveal which scenarios exist.
 
 After a timeout or a 5xx, repeat the request with the same `Idempotency-Key`.

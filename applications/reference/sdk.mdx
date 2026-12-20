@@ -136,7 +136,7 @@ Every error of a request extends `V3Error`.
 |---|---|---|
 | `ApiError` | The API refused: nothing was done | Branch on `code` |
 | `OutcomeUnknownError` | A change was sent, there is no clear answer | Repeat with the same key |
-| `ConnectionError` | A read got no answer | Just repeat |
+| `ConnectionError` | A read got no answer | Retry |
 | `WebhookError` | A webhook cannot be trusted | Answer 400 |
 
 How to handle each of them is in [Errors](/applications/errors).
