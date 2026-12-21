@@ -136,10 +136,12 @@ The field makes the step wait for **one** event, not for any event of the kind. 
 
 | Event | Found by |
 |---|---|
-| Deposit credited | The address |
+| Deposit credited | The address or the deposit |
+| Transfer settled | The transfer (`transferId`) |
+| Approval resolved | The request for a decision (`requestId`) |
+| Draft resolved | The draft (`draftId`) |
 | Payment request decided, Payment request updated | The request (`requestId`) or the number in your system (`reference`) |
 | Calendar payment settled | The payment (`paymentId`) |
-| Approval resolved | The request for a decision |
 
 On the canvas the step says what it waits for: “Payment Request from step 1”.
 
