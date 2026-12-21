@@ -86,6 +86,21 @@ export async function onEvent(headers: Record<string, string>, body: Buffer) {
 
 The whole program is in `examples/05-payment-requests.ts` of the [TypeScript SDK](/applications/typescript-sdk).
 
+## Follow one order in a scenario
+
+Instead of a program on the broker's side, the order can be followed by a scenario of the application. It waits for **this** order and **this** payment, not for any:
+
+| Step | What it does |
+|---|---|
+| Started by webhook | The broker sends the order: reference, amount, address |
+| Submit Payment Request | Creates the request; its result has `requestId` |
+| Wait for: Payment Request Decided | Found by **Payment Request from step 1**. The result has the decision and, when accepted, the payment with its `paymentId` |
+| Condition | Decision = Accepted |
+| Wait for: Calendar payment settled | Found by **Payment from step 2**: wakes when this payment is paid in full |
+| HTTP Request | Tells the broker |
+
+To follow every movement instead of the end, wait for **Payment Request Updated** found by the same request, with an extra condition on `change`, for example `transfer_sent`. One wait catches one event; for every change, use the subscription above.
+
 ## What the broker can and cannot do
 
 | Can | Cannot |

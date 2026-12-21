@@ -96,7 +96,15 @@ The application's policy may ask people to sign these changes. The step waits fo
 | Wait for an event | Waits until something happens, [below](#wait-for-an-event) |
 | Outcome | Says how the run ended, as the log will show it: a label of up to 200 characters, and whether it is a success, needs attention, is a failure or neutral |
 
-A step inside a branch is not visible after the branch: it may not have run.
+After the branches of a **Condition** or **Several Branches** join, the steps inside them are visible again, marked with the branch they run on. Such a step may not have run, so its data is taken with a fallback. For example, a deal takes the counterparty created on the **No** branch, or the one found before the condition if nothing was created:
+
+```text
+ifEmpty(steps.created.output.counterpartyId, steps.found.output.counterpartyId)
+```
+
+The editor writes this for you: drop the field of the branch step onto a parameter that already holds the other value. Without a fallback the step is marked, because on the other branch the run would stop. The **Yes** branch may stay empty when **No** has steps: “found — go on, not found — create it first”.
+
+Steps on an error branch and on **Not approved**, **Timed out** and **Not sent** branches are not visible after them: the path ends there.
 
 ## Prepare Transfer
 
@@ -123,6 +131,19 @@ Agreed, the scenario goes on. Rejected, withdrawn or out of time, it goes along 
 ## Wait for an event
 
 The scenario sleeps until the event it needs. Choose the event, the field it is found by, and how long to wait, up to a year. For a payment it is “Deposit credited”, `deposit.credited`, found by the address that an earlier step created.
+
+The field makes the step wait for **one** event, not for any event of the kind. Events of other addresses, requests or payments do not wake it. A scenario *started* by an event runs on every such event; **Wait for an event** waits for the one whose field matches.
+
+| Event | Found by |
+|---|---|
+| Deposit credited | The address or the deposit |
+| Transfer settled | The transfer (`transferId`) |
+| Approval resolved | The request for a decision (`requestId`) |
+| Draft resolved | The draft (`draftId`) |
+| Payment request decided, Payment request updated | The request (`requestId`) or the number in your system (`reference`) |
+| Calendar payment settled | The payment (`paymentId`) |
+
+On the canvas the step says what it waits for: “Payment Request from step 1”.
 
 An extra condition makes it wait for the right one, for example for a deposit of at least the expected amount. Events that do not fit are skipped, up to 20 of them.
 
