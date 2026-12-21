@@ -1,0 +1,166 @@
+---
+title: "Connect an accounting system"
+description: "Receivables through the API and events, payables through an approval scenario, and the books in sync — a complete integration of an ERP with an application."
+---
+
+An accounting system meets an application in three places: invoices to customers that should be paid in crypto, supplier invoices that should be approved and paid, and the books that should match what really happened. This guide uses all four [patterns](/applications/integrate/patterns): code where the ERP owns the logic, scenarios where people decide.
+
+```mermaid
+flowchart LR
+  subgraph ERP
+    R["Customer invoices"]
+    P["Supplier invoices"]
+    B["Books"]
+  end
+  R -- "API: address, expected payment" --> A["Application"]
+  A -- "subscription: deposits, settled payments" --> B
+  P -- "webhook" --> S["Scenario: approve and pay"]
+  S -- "HTTP: paid" --> B
+```
+
+| Flow | How | Needs |
+|---|---|---|
+| Customer invoices | Your code with an API key | Scopes `addresses`, `payments`, `read` |
+| Incoming money | A subscription to events | A subscription with `deposit.credited`, `payment.settled` |
+| Supplier invoices | The [invoice scenario](/applications/cookbook/invoice-approval) | Its webhook key |
+| The books | Events, or a daily read of operations | Scope `read` |
+
+## Customer invoices
+
+When the ERP issues an invoice, create an address for it and an expected payment that people see in the V3 calendar. The ERP's invoice number is the idempotency key of both: a repeat after a crash creates nothing twice.
+
+```typescript
+import { ApplicationClient } from '@v3finance/applications-sdk'
+
+const app = new ApplicationClient({ apiKey: process.env.V3_API_KEY! })
+
+export async function issueInvoice(invoice: { number: string; customerId: string; amountDecimal: string; dueAt: string }) {
+  const address = await app.address.create(
+    { network: 'tron', label: `Invoice ${invoice.number}` },
+    { idempotencyKey: `invoice-${invoice.number}-address` },
+  )
+  if (address.state !== 'done') throw new Error('Creating an address needs a signature')
+
+  const payment = await app.payment.create(
+    {
+      direction: 'in',
+      asset: 'usdt',
+      amountDecimal: invoice.amountDecimal,
+      title: `Invoice ${invoice.number}`,
+      dueAt: invoice.dueAt,
+    },
+    { idempotencyKey: `invoice-${invoice.number}` },
+  )
+  if (payment.state !== 'done') throw new Error('Creating a payment needs a signature')
+
+  await erp.invoices.attach(invoice.number, {
+    addressId: address.output.addressId,
+    address: address.output.address, // print this on the invoice
+    paymentId: payment.output.paymentId,
+  })
+}
+```
+
+Print the address on the invoice in full, with the network and the token.
+
+## Incoming money
+
+Add a subscription in **API → Subscriptions** for `deposit.credited` and `payment.settled`. When a deposit comes to an invoice's address, link it to the expected payment; when the payment is settled in full, book it.
+
+```typescript
+import { verifyWebhook, WebhookError } from '@v3finance/applications-sdk'
+
+export async function POST(request: Request): Promise<Response> {
+  let event
+  try {
+    event = await verifyWebhook({
+      headers: request.headers,
+      body: await request.text(),
+      secret: process.env.V3_WEBHOOK_SECRET!,
+    })
+  } catch (error) {
+    if (error instanceof WebhookError) return new Response(null, { status: 400 })
+    throw error
+  }
+  if (await erp.events.seen(event.id)) return new Response(null, { status: 204 })
+
+  if (event.kind === 'deposit.credited') {
+    const { depositId, addressId } = event.payload
+    const invoice = await erp.invoices.byAddress(addressId)
+    if (invoice) {
+      await app.payment.allocate(
+        { paymentId: invoice.paymentId, operationType: 'deposit', operationId: depositId },
+        { idempotencyKey: `invoice-${invoice.number}-${depositId}` },
+      )
+    }
+  }
+
+  if (event.kind === 'payment.settled') {
+    const { paymentId, amountDecimal, asset } = event.payload
+    await erp.receipts.post({ paymentId, amountDecimal, asset }) // your ERP's own call
+  }
+
+  await erp.events.remember(event.id)
+  return new Response(null, { status: 204 })
+}
+```
+
+- **Answer fast.** The next event is sent after your `2xx`. In production, write the event to a queue and do the work there.
+- **A deposit may be smaller than the invoice.** The payment then becomes `partial`; `payment.settled` comes only when it is paid in full.
+- **An overpayment** is linked as far as the payment needs; the rest stays on the address, visible in the deposit.
+- **New kinds of events appear.** Accept the ones you do not know with `204`.
+
+<Callout kind="info">
+  No code for the second half? The scenario [Post settled payments to accounting](/applications/cookbook/erp-sync) does the `payment.settled` part on the site, if your ERP has an HTTP API.
+</Callout>
+
+## Supplier invoices
+
+Payables need people: the [invoice scenario](/applications/cookbook/invoice-approval) checks the supplier, asks two managers and pays. The ERP only starts it. Many ERPs run scripts in Python:
+
+```python
+import os
+import requests
+
+def send_for_approval(invoice):
+    response = requests.post(
+        os.environ["V3_INVOICE_HOOK"],
+        headers={
+            "Authorization": f"Bearer {os.environ['V3_SCENARIO_KEY']}",
+            "Idempotency-Key": f"invoice-{invoice['number']}",
+        },
+        json={
+            "invoice": invoice["number"],
+            "payee": invoice["supplier_address"],
+            "amount": invoice["amount"],  # a string such as "960.00"
+        },
+        timeout=30,
+    )
+    if response.status_code in (200, 202):  # 200: a repeat of the same invoice
+        return response.json()["runId"]
+    error = response.json()["error"]
+    raise RuntimeError(f"{error['code']}: {error['message']}")
+```
+
+The answer is `202` with a `runId`: the approval takes hours or days, so the scenario does not answer in the same request. To learn the outcome, end each branch of the scenario with an **HTTP Request** to the ERP, or watch `transfer.settled` in the same subscription and match it by the comment `Invoice INV-7740`.
+
+## The books
+
+Events are the fastest way to keep the books current. Once a day, compare them with what really happened, so a missed event or a manual operation is noticed the next morning:
+
+```typescript
+const { items, truncated } = await app.operation.find({
+  since: '2026-12-20T00:00:00Z',
+  until: '2026-12-21T00:00:00Z',
+})
+```
+
+`operation.find` returns up to 50 operations per call, newest first; narrow the window when `truncated` is true. The complete daily job is in [Reconcile](/applications/recipes/reconcile).
+
+## Checklist
+
+- One API key for the ERP, test first, with only `addresses`, `payments` and `read`. Transfers are left to the scenario and its policy.
+- The webhook key of the invoice scenario and the subscription secret are kept on the ERP's server, never in a client.
+- Idempotency keys come from ERP numbers: `invoice-1043`, `invoice-1043-address`.
+- Amounts travel as strings, from the ERP to V3 Finance and back.
+- Different tokens are booked separately; they are never added up into one number.

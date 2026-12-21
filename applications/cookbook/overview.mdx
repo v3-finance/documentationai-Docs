@@ -1,0 +1,56 @@
+---
+title: "Scenario cookbook"
+description: "Seven complete scenarios built on the site, step by step: payments for orders, invoice approval, collecting money, batch payouts, deposit screening, accounting and refunds."
+---
+
+Each example is a whole scenario that you can rebuild on the canvas in a few minutes. Every page has a picture of the canvas, a table with the settings of every step, what happens on each path, and ideas for changing it.
+
+The examples use a demo application with a main address called **Treasury**. Replace the addresses, tokens and amounts with your own.
+
+<Columns cols="2">
+  <Card title="Accept payments for orders" href="/applications/cookbook/checkout" icon="shopping-cart">
+    A shop asks for an address, the customer pays, the shop learns the result. Full, partial and missing payments.
+  </Card>
+  <Card title="Approve and pay supplier invoices" href="/applications/cookbook/invoice-approval" icon="file-check">
+    Only known counterparties, a risk check, two signatures, payment and a notification.
+  </Card>
+  <Card title="Collect money on the main address" href="/applications/cookbook/sweep" icon="merge">
+    Move each deposit to Treasury, with people deciding on risky ones. Or collect everything on request.
+  </Card>
+  <Card title="Pay out a list" href="/applications/cookbook/batch-payouts" icon="list-ordered">
+    A batch from your system: a balance check, a transfer per line, a log and a report.
+  </Card>
+  <Card title="Screen deposits to people's addresses" href="/applications/cookbook/deposit-screening" icon="shield-alert">
+    Check every sender, keep a record and raise the alarm by risk level.
+  </Card>
+  <Card title="Post settled payments to accounting" href="/applications/cookbook/erp-sync" icon="book-open-check">
+    Send a receipt to your ERP when an expected payment is settled, with retries and a fallback.
+  </Card>
+  <Card title="Refund through a person" href="/applications/cookbook/refund-draft" icon="undo-2">
+    Prepare a refund from a person's address and wait until they send it from the phone.
+  </Card>
+</Columns>
+
+## What each example uses
+
+| Example | Starts | Moves money | Asks people | Calls outside | Needs |
+|---|---|---|---|---|---|
+| Accept payments | Webhook | No | Notifies | Yes | Addresses, Categories, People |
+| Invoice approval | Webhook | Yes | Decides | No | People, AML, a transfer policy |
+| Collect money | Event, webhook | Yes | Decides | No | AML, People, a transfer policy |
+| Pay out a list | Webhook | Yes | Notifies | No | People, a transfer policy |
+| Deposit screening | Event | No | Notifies | Yes | AML, People, data access |
+| Accounting | Event | No | Notifies | Yes | Payments, People |
+| Refund | On call | Through a person | Sends a draft | No | Drafts, data access |
+
+“Needs” lists the [rights and policies](/applications/manage/rights-and-policies) the application must have. A scenario that moves money is switched on by a vault administrator with a signature: see [Scenarios that move money](/applications/ui/money-scenarios).
+
+## Patterns you will see
+
+- **Respond early.** A scenario started by a webhook answers the caller first, then waits for money or people. A request that waits for a payment would time out.
+- **Wait with a deadline.** Every wait has a time limit and a branch for it. Nothing hangs forever.
+- **End every branch with an Outcome.** The list of runs then explains itself: `Order 2045 paid`, `Invoice not approved`.
+- **Risk not checked is not “no risk”.** When an AML check cannot be made, the scenario asks a person instead of going on as if the sender were clean.
+- **Keep the rules in the policy.** A scenario decides the order of things; how much and where to is enforced by the application's policies, which the scenario cannot change.
+
+New to the editor? Start with [Build your first scenario](/applications/ui/first-scenario).

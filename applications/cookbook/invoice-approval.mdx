@@ -1,0 +1,100 @@
+---
+title: "Approve and pay supplier invoices"
+description: "Your accounting system sends an invoice; the scenario pays only known counterparties, checks the risk, shows the amount in dollars, waits for two managers and pays from the main address."
+---
+
+A classic control: nobody pays an invoice alone, and money goes only to suppliers that are already in the directory. The accounting system sends the invoice; people decide on their phones; the scenario does the rest and tells everyone.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806836505-sgfdafxcsab-apps-canvas-invoice-v3.webp?fm=auto&auto=compress%2Cformat" alt="The invoice scenario on the canvas" caption="Unknown payees end at once. Known ones are checked, valued in dollars, approved by two people and paid" />
+
+- **Starts:** By webhook, from the accounting system
+- **Moves money:** Yes, from Treasury
+- **Rights of the application:** People, AML
+- **Policy:** Transfers only to counterparties of the group “Suppliers”, up to 5,000 USDT per transfer
+- **Switched on by:** A vault administrator, with a signature on the phone
+
+## Build it
+
+**Trigger: By webhook**, with three fields:
+
+| Key | Label | Type |
+|---|---|---|
+| `invoice` | Invoice number | Text |
+| `payee` | Supplier address | Address |
+| `amount` | Amount, USDT | Amount |
+
+An **Address** field accepts only a valid address, so a typo in the payee is refused before anything starts.
+
+**Steps:**
+
+| # | Step | Kind | Settings |
+|---|---|---|---|
+| 1 | Whose address is it? | Find counterparty | Address `{{ event.payee }}`, network Tron |
+| 2 | A known counterparty? | Condition | `{{ steps.who.output.found }}` is true |
+| 3 | Check the risk | AML Check | Address `{{ event.payee }}`, network Tron |
+| 4 | Value in dollars | Get Rate | USDT in USD, amount `{{ event.amount }}` |
+| 5 | Two managers approve | Request a decision | People with the “Manage” level, **2** must agree, wait up to 3 days. Question below |
+| 6 | Pay from Treasury | Transfer | From Treasury to `{{ event.payee }}`, USDT, `{{ event.amount }}`, comment `Invoice {{ event.invoice }}` |
+| 7 | Tell everyone | Notification | Everyone with access: `Invoice {{ event.invoice }} paid: {{ event.amount }} USDT to {{ steps.who.output.name }}` |
+| 8 | Outcome | Outcome | `Invoice {{ event.invoice }} paid`, Success |
+
+Steps 3–8 are on the **Yes** branch of step 2. The **No** branch has one **Outcome**: `Not a counterparty in the directory`, Failure.
+
+The **Not approved** branch of step 5 ends with an **Outcome** `Invoice not approved` that needs attention. It is taken when someone rejects, when the question is withdrawn and when three days pass.
+
+**The question** of step 5 gives the people everything they need on one screen:
+
+```text
+Pay invoice {{ event.invoice }} to {{ steps.who.output.name }}: {{ event.amount }} USDT (${{ steps.usd.output.currencyAmountDecimal }}). Risk: {{ steps.aml.output.level }}.
+```
+
+On the phone it reads: *Pay invoice INV-7740 to Northwind Logistics: 960.00 USDT ($959.62). Risk: minimal.*
+
+## Why two layers of control
+
+The decision in step 5 and the policy of the application do different jobs:
+
+| | Decision step | Application policy |
+|---|---|---|
+| Who changes it | The “Manage” level, by editing the scenario — and then an administrator signs the new version | Only a platform administrator |
+| What it is good at | A question with context: the invoice, the supplier, the risk, the value in dollars | Hard limits: recipients, amounts per transfer and per day, signatures from an amount |
+| If it is missing | The scenario pays without asking | No transfer at all: no policy means no action |
+
+Keep the hard rules in the policy. Here it allows transfers only to the group “Suppliers” and up to 5,000 USDT each, so even a mistake in the scenario cannot pay a stranger or a large sum.
+
+## What the runs look like
+
+| Invoice | What happened | Outcome |
+|---|---|---|
+| INV-7731, 1,840.00 USDT | Two managers approved, paid, everyone notified | `Invoice INV-7731 paid` |
+| INV-7735 | The payee is not in the directory | `Not a counterparty in the directory` |
+| INV-7736 | A manager rejected it | `Invoice not approved` |
+| INV-7740 | Waits for the second signature | Waiting for signatures |
+| INV-7742, 5,200.00 USDT | Approved by people, refused by the policy: over the limit per transfer | Failed |
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806002153-5dztq230q07-apps-ui-run-waiting.webp?fm=auto&auto=compress%2Cformat" alt="An invoice waiting for two managers" caption="The run shows the question, who decides, how many signatures are needed and until when it waits" />
+
+The last case is the policy doing its job: people approved, but the limit is stricter than people. The run shows the reason and the money stays on Treasury.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806005076-p092dvqi9p-apps-ui-run-failed.webp?fm=auto&auto=compress%2Cformat" alt="An invoice refused by the policy" caption="Approved by both managers, the transfer of 5,200.00 USDT was blocked by the application's policy" />
+
+## The accounting system's side
+
+Send the invoice when it is booked. The invoice number makes a good idempotency key: a repeat never starts a second approval.
+
+```bash
+curl https://connect.v3.finance/hooks/scn_dab2 \
+  -H "Authorization: Bearer $SCENARIO_KEY" \
+  -H "Idempotency-Key: invoice-INV-7740" \
+  -H "Content-Type: application/json" \
+  -d '{"invoice":"INV-7740","payee":"TNorthwindPy3e8Fq2Lm9Xb4Vt6Np8Wd7K","amount":"960.00"}'
+```
+
+A **Respond to webhook** step does not fit here: the answer would have to wait days for people. To tell your system the outcome, end each branch with an **HTTP Request** to it, or subscribe it to `transfer.settled` events in **API → Subscriptions**.
+
+## Change it
+
+- **Signatures from an amount.** Leave the decision step for context and let the policy require two signatures only above 1,000 USDT. Small invoices then need one decision, large ones need both.
+- **Higher risk, more eyes.** Add a **Condition** after the AML check: high, critical and not checked go to a decision of three people, the rest to two.
+- **Pay the next morning.** Put a **Pause** before the transfer, or start a separate scenario on call that pays the approved invoices kept in a table.
+- **Expected payments.** Keep the invoice as an expected payment, and after the transfer add **Link to a payment**, so the calendar shows it settled. See [Expected payments](/applications/expected-payments).

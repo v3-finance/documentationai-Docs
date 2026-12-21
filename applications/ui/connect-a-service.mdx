@@ -1,0 +1,102 @@
+---
+title: "Connect your service"
+description: "Everything on the site that connects an outside system: API keys, the journal of calls, event subscriptions, scenario webhooks and access keys for outgoing requests."
+---
+
+Your website, till or accounting system can talk to an application in three ways, and all of them are set up on the site:
+
+| Direction | What you set up | Where |
+|---|---|---|
+| Your system calls the application | An **API key** | **API → Keys** |
+| The application tells your system what happened | A **subscription** to events | **API → Subscriptions** |
+| Your system starts a scenario, or a scenario calls your system | A **webhook key** of the scenario, and an **access key** for the outgoing request | The settings of the scenario, **Access keys** |
+
+Keys and subscriptions are managed by a vault administrator. Everyone with access to the application sees them, without the secrets.
+
+## Issue an API key
+
+<Steps>
+  <Step title="Start with a test key">
+    Open **API → Keys** and press **Issue Key…**. Give it the name of the service, `Shop website`, choose **Test**, the scopes it needs and the term: 30, 90 or 365 days.
+
+    A test key checks every request the same way and does nothing: it answers with samples marked `test: true`. Build the integration on it.
+  </Step>
+  <Step title="Copy the key">
+    The key is shown once. Copy it into the secrets of your server, never into a web page or a mobile app. V3 Finance keeps only a fingerprint, so a lost key is replaced, not recovered.
+
+    The same window offers a ready request that checks the key.
+  </Step>
+  <Step title="Issue a live key">
+    When the integration works, issue a live key with the same scopes. Give each service its own key: then one can be revoked without touching the others.
+  </Step>
+  <Step title="Sign transfers, if the key sends money">
+    A live key with the **Transfer** scope sends nothing until the administrator who issued it signs on the phone. Press **Ask for a Signature**: the request comes to your V3 app. Everything else the key may do works at once.
+  </Step>
+</Steps>
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806013169-4h54hik51el-apps-ui-api-keys.webp?fm=auto&auto=compress%2Cformat" alt="API keys of an application" caption="Three keys, one of them a test key. Below the list, ready requests for the address, the key check, an action and the event feed" />
+
+The list shows what each key may do, its last request and until when it is valid. If the last request was refused, the line says why. A key that has a scope the application itself has no right for is marked as such.
+
+**Revoke…** stops a key at once. Work that was in progress is not lost: idempotency keys belong to the application, so a repeat with a new key is still recognized.
+
+## Watch the calls
+
+**API → Calls** is the journal of what services did with their keys: which key, which action, what was received and what was returned. Filter it by key and by outcome: refused, waiting, completed.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806015955-n4a9qgy16o-apps-ui-api-calls.webp?fm=auto&auto=compress%2Cformat" alt="The journal of API calls" caption="Three addresses created by the shop's key. Each call shows its idempotency key, what came in and what went back" />
+
+- Only changes made with live keys are listed. Reads and test calls are not.
+- Every answer to a change carries a `callId`. Search for it here when you debug a request.
+- A refused call shows the code and the message, exactly as your service received them.
+
+## Subscribe to events
+
+Instead of asking the feed for news, let the application send events to your server.
+
+<Steps>
+  <Step title="Add a subscription">
+    Open **API → Subscriptions** and press **Add Subscription…**. Give the https address of your endpoint and, if needed, only some kinds of events. An application may have up to five subscriptions.
+  </Step>
+  <Step title="Keep the secret">
+    The `whsec_…` secret is shown once. Your server uses it to check that a request came from V3 Finance. See [Receive events](/applications/receive-events).
+  </Step>
+  <Step title="Send a test event">
+    **Test** on the card of the subscription sends a sample event and shows what your server answered. Answer `200` within ten seconds and do the work afterwards.
+  </Step>
+</Steps>
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806029020-wi7dldyqura-apps-ui-api-subs.webp?fm=auto&auto=compress%2Cformat" alt="Event subscriptions" caption="Two subscriptions: the shop gets deposits and transfers, the accounting system gets settled calendar payments" />
+
+If your server does not accept an event, delivery is retried less and less often for almost a day. Then the subscription stops and the people who manage the application get a notification. Nothing is lost: resume it from where it stopped, or with new events only.
+
+To replace the secret, use **Replace Secret…**: the previous one keeps working for another day, enough to put the new one in place.
+
+## Start a scenario from your system
+
+A scenario with the **By webhook** trigger has its own address and key, separate from API keys: a webhook key opens one scenario and nothing else.
+
+1. Open the scenario, **Settings**, and press **Issue key**. Copy it: it is shown once.
+2. Copy the **request example**: it already has the address and the fields the scenario expects.
+3. Send it from your server with the key in `Authorization` and an `Idempotency-Key` of your own.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805991105-efe5p3ztgbh-apps-ui-settings-webhook.webp?fm=auto&auto=compress%2Cformat" alt="The webhook of a scenario" caption="The address, the key, the time of the last request and a request example with the fields the scenario expects" />
+
+The scenario can answer the same request with a **Respond to webhook** step, for example with a payment address. **Replace key** issues a new key and stops the old one at once. See [Scenario webhooks](/applications/scenarios/webhooks).
+
+## Let a scenario call your system
+
+A scenario reaches your system with an **HTTP Request** step. If your API needs a token, keep it in **Access keys** rather than in the scenario:
+
+1. A vault administrator opens **Access keys** and adds a key: a name such as `SHOP_TOKEN`, the only host it may be sent to, and the value.
+2. In the HTTP Request, put it in a header: `Authorization: Bearer {{ secret("SHOP_TOKEN") }}`.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806010478-go9u24yrf5t-apps-ui-access-keys.webp?fm=auto&auto=compress%2Cformat" alt="Access keys of an application" caption="Three access keys, each bound to the one host it may be sent to" />
+
+Nobody sees the value again, and runs show only the name of the header. A key goes only to its own host: a request elsewhere is refused when the scenario is saved and again when it runs. See [Access keys](/applications/scenarios/access-keys).
+
+On your side, every request of a scenario carries an `Idempotency-Key` that stays the same when the request is repeated. Use it to recognize a repeat.
+
+## A complete example
+
+A shop starts the checkout scenario by a webhook and gets a payment address in the answer; the scenario calls the shop back when the order is paid, with a token from **Access keys**. The code of both sides is in [A shop with a checkout scenario](/applications/integrate/shop).

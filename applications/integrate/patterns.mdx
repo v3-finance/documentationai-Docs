@@ -1,0 +1,97 @@
+---
+title: "API, scenarios or both"
+description: "Four ways to connect a system to an application, when each one fits, and how to combine them without doing the same work twice."
+---
+
+An application can be driven in two ways: by **scenarios** built on the site, and by **your own code** through the Application API. They are not rivals. Both act in the name of the same application, under the same rights and policies, and most real integrations use them together.
+
+## Four patterns
+
+### 1. Scenario only
+
+Everything happens inside V3 Finance. Your systems, if any, are reached with HTTP requests from the scenario.
+
+```mermaid
+flowchart LR
+  E["Event in the vault"] --> S["Scenario"]
+  S --> P["People on their phones"]
+  S --> X["Your ERP or chat over HTTP"]
+```
+
+**Fits when** the logic is a sequence of steps and no one wants to run a server: collect money on the main address, screen deposits, post receipts to an ERP that has an HTTP API.
+
+Examples: [Collect money](/applications/cookbook/sweep), [Screen deposits](/applications/cookbook/deposit-screening), [Post settled payments to accounting](/applications/cookbook/erp-sync).
+
+### 2. Your code only
+
+Your backend calls the API with a key and reads events from the feed or receives them at an endpoint.
+
+```mermaid
+flowchart LR
+  B["Your backend"] -- "API key" --> A["Application API"]
+  A -- "events" --> B
+```
+
+**Fits when** the logic belongs in your product — prices, customer accounts, retries of your own — or when you need loops and data the steps do not cover.
+
+Examples: [Accept payments](/applications/accept-payments), [Send transfers](/applications/send-transfers), the [API recipes](/applications/recipes/overview).
+
+### 3. Your system starts a scenario
+
+Your system sends a request to a scenario webhook and gets an answer from the scenario in the same request. The scenario does the work — waits for money, asks people — and calls your system back when it is done.
+
+```mermaid
+sequenceDiagram
+  participant You as Your system
+  participant S as Scenario
+  You->>S: POST /hooks/scn_… (order, invoice, batch)
+  S-->>You: answer: address, accepted, refused
+  Note over S: waits for money or people
+  S->>You: HTTP callback with an access key
+```
+
+**Fits when** your system knows *what* should happen but the *how* — waiting, deciding, notifying — is better kept where people can see and change it. The scenario key opens one scenario and nothing else, so the calling system needs no API key at all.
+
+Examples: [Accept payments for orders](/applications/cookbook/checkout), [Approve supplier invoices](/applications/cookbook/invoice-approval), [Pay out a list](/applications/cookbook/batch-payouts). Code: [A shop with a checkout scenario](/applications/integrate/shop).
+
+### 4. Your code and scenarios side by side
+
+Your backend uses the API for what it does best, scenarios handle the rest, and both see the same events.
+
+```mermaid
+flowchart LR
+  B["Shop backend"] -- "API: create addresses, read balances" --> A["Application"]
+  A -- "subscription: deposits" --> B
+  A --> S1["Scenario: collect to Treasury"]
+  A --> S2["Scenario: screen deposits"]
+  ERP["ERP"] -- "webhook: invoices" --> S3["Scenario: approve and pay"]
+```
+
+**Fits** most companies after the first month: the product team owns the code, finance and compliance own the scenarios.
+
+## How to choose
+
+| Question | Scenario | Your code |
+|---|---|---|
+| Who changes the logic? | People with the “Manage” level, on the site | Developers, with a release |
+| Where do you see what happened? | Runs, step by step, on the site | Your logs, plus API → Calls |
+| Waiting for money or people | A step with a deadline | Your own state and timers |
+| Loops | Up to 100 items per **For Each** | Anything |
+| Outside systems | HTTP requests with access keys | Anything your code can call |
+| Sending money | A signature on each version, plus the policy | A signature on the key, plus the policy |
+
+## Rules that hold for every pattern
+
+- **One application, one set of rules.** Scenarios and keys share the application's rights and policies. A key cannot do more than its application, and neither can a scenario.
+- **The policy decides where money goes.** Whatever pattern you choose, recipients, limits and signatures are enforced by the policies of the application, set by a platform administrator.
+- **Do the work in one place.** If a scenario already collects deposits to Treasury, your code should not do it too. Two movers for the same money lead to refused transfers at best.
+- **Events come to everyone.** A deposit starts every scenario that waits for it and reaches every subscription. That is fine, as long as only one of them acts on it.
+- **Idempotency everywhere.** Take keys from your own data — `order-2045`, `invoice-INV-7740` — for API calls and scenario webhooks alike. A repeat then finds the first result instead of doing the work again.
+
+## Security checklist
+
+- Keep API keys, scenario keys and subscription secrets on servers only, one key per service, and revoke one at the first sign of a leak.
+- Use a **test** key until the integration works; a test key never does anything.
+- Give a key only the scopes it needs. A key that reads balances does not need `transfers`.
+- Check the signature of every event your endpoint receives; drop the rest. See [Receive events](/applications/receive-events).
+- Answer callbacks from scenarios only when they carry your access key, and treat a repeated `Idempotency-Key` as the same request.

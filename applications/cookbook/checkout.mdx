@@ -1,0 +1,125 @@
+---
+title: "Accept payments for orders"
+description: "A shop sends an order, gets a payment address in the same request, and is told when the customer has paid — in full, in part or not at all."
+---
+
+The shop does not keep a wallet and writes almost no code: one request to start the scenario, one endpoint to hear the result. Everything in between is the scenario.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806830995-cvimtqizft-apps-canvas-checkout-v3.webp?fm=auto&auto=compress%2Cformat" alt="The checkout scenario on the canvas" caption="The address goes back to the shop at once; the scenario then waits up to 30 minutes and takes one of three branches" />
+
+- **Starts:** By webhook, from the shop's server
+- **Moves money:** No, it only receives. Collecting the money is a [separate scenario](/applications/cookbook/sweep)
+- **Rights of the application:** Addresses, Categories, People
+- **Also needs:** An access key `SHOP_TOKEN` for the shop's API, and a category “Order” open to applications
+- **Switched on by:** A vault administrator, because it sends an access key
+
+## How it works
+
+```mermaid
+sequenceDiagram
+  participant Shop
+  participant Scenario
+  participant Customer
+  Shop->>Scenario: order 2045, 310.00 USDT
+  Scenario->>Scenario: create an address
+  Scenario-->>Shop: address TNiBmu…NEDKY
+  Shop->>Customer: shows the address
+  Customer->>Scenario: pays 310.00 USDT
+  Scenario->>Scenario: marks the deposit as order 2045
+  Scenario->>Shop: POST /orders/2045/paid
+```
+
+## Build it
+
+**Trigger: By webhook**, with two fields:
+
+| Key | Label | Type |
+|---|---|---|
+| `orderId` | Order number | Text |
+| `amount` | Amount, USDT | Amount |
+
+A request with any other field, or without these two, is refused with `400` before a run starts.
+
+**Steps:**
+
+| # | Step | Kind | Settings |
+|---|---|---|---|
+| 1 | Address for the order | Create address | Network: Tron. Label: `Order {{ event.orderId }}` |
+| 2 | Give the address to the shop | Respond to webhook | Code `200`, JSON: `orderId`, `address` = `{{ steps.address.output.address }}`, `network` = `tron` |
+| 3 | Wait for the payment | Wait for an event | Deposit credited, matched by **Application address** = `{{ steps.address.output.addressId }}`. Extra condition: `{{ received.asset }}` equals USDT. Wait no longer than 30 minutes |
+| 4 | How much came? | Several Branches | See below |
+
+**Branches of step 4**, checked in order:
+
+| Branch | Condition | Steps |
+|---|---|---|
+| Paid in full | `{{ steps.paid.output.timedOut }}` is no, and `{{ steps.paid.output.event.amountDecimal }}` is at least `{{ event.amount }}` | Categorize operation → HTTP Request → Outcome |
+| Paid in part | `{{ steps.paid.output.timedOut }}` is no | Notification → Outcome |
+| Otherwise | — the time is up | HTTP Request → Outcome |
+
+**Paid in full:**
+
+| Step | Kind | Settings |
+|---|---|---|
+| Mark the deposit as an order | Categorize operation | Deposit `{{ steps.paid.output.event.depositId }}`, category Order: order number `{{ event.orderId }}`, channel `site`, paid — yes |
+| Tell the shop | HTTP Request | `POST https://shop.example.com/api/orders/{{ event.orderId }}/paid`. Header `Authorization: Bearer {{ secret("SHOP_TOKEN") }}`. JSON body: `amount`, `txHash` from the deposit. **Retry on Failure**: 3 tries, 30 seconds apart |
+| Outcome | Outcome | `Order {{ event.orderId }} paid`, Success |
+
+**Paid in part:** a **Notification** to the people with the “Manage” level — `Order {{ event.orderId }}: received {{ steps.paid.output.event.amountDecimal }} of {{ event.amount }} USDT` — and an **Outcome** `Paid in part` that needs attention.
+
+**Otherwise:** an **HTTP Request** `POST …/orders/{{ event.orderId }}/cancel` with the same header, and an **Outcome** `Not paid in 30 minutes`, neutral.
+
+<Callout kind="info">
+  The wait in step 3 does not miss a deposit that arrives while the scenario is still answering the shop: an event that came on the way to the step is kept for it.
+</Callout>
+
+## The shop's side
+
+Start the scenario when the customer opens the payment page. Use the order number in the idempotency key: a repeated request returns the same address instead of creating another.
+
+```bash
+curl https://connect.v3.finance/hooks/scn_0bf5 \
+  -H "Authorization: Bearer $SCENARIO_KEY" \
+  -H "Idempotency-Key: order-2045" \
+  -H "Content-Type: application/json" \
+  -d '{"orderId":"2045","amount":"310.00"}'
+```
+
+```json
+{ "orderId": "2045", "address": "TNiBmuV5aXUr5PXUhv9ex6KPtPLC4NEDKY", "network": "tron" }
+```
+
+When the order is paid, the scenario calls the shop:
+
+```http
+POST /api/orders/2045/paid HTTP/1.1
+Host: shop.example.com
+Authorization: Bearer <SHOP_TOKEN>
+Idempotency-Key: <the same on every retry>
+Content-Type: application/json
+
+{ "amount": "310.00", "txHash": "6d18c79dedef582e9ec0b0c6c8f02a93885b2cb85820b9cefbd258697c949f66" }
+```
+
+Answer `2xx` quickly and mark the order paid only once per `Idempotency-Key`: a retry after a timeout carries the same key. The code of both sides in Node.js is in [A shop with a checkout scenario](/applications/integrate/shop).
+
+## What the runs look like
+
+| Run | What happened | Outcome |
+|---|---|---|
+| Order 2045, 310.00 USDT | Paid in full, categorized, the shop was told | `Order 2045 paid` |
+| Order 2042, 75.00 USDT | 50.00 USDT arrived, the managers were told | `Paid in part` |
+| Order 2044 | Nothing arrived in 30 minutes, the order was cancelled | `Not paid in 30 minutes` |
+| Order 2046 | The customer has not paid yet | Waiting for a deposit |
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805999362-uhayzg6iui-apps-ui-run-step.webp?fm=auto&auto=compress%2Cformat" alt="The log of a paid order" caption="The run of order 2045: the shop got the address, the payment arrived, and the request to the shop returned 200" />
+
+## Test it
+
+Press **Test**, enter an order number and an amount, and choose the answer of **Wait for the payment**: an example deposit, a deposit you describe yourself, or the time running out. Describe a deposit below the order's amount to see the **Paid in part** branch. Nothing is created and the shop is not called; to try the request to the shop on its own, use **Run Step**.
+
+## Change it
+
+- **A longer window.** Set **Wait no longer than** to a day for invoices paid by bank-like customers. The address keeps receiving after the deadline; the money is simply not tied to the order any more.
+- **Overpayment.** “Paid in full” accepts any amount above the order's. To return the difference, add a step that starts [Refund through a person](/applications/cookbook/refund-draft), or let the [collect scenario](/applications/cookbook/sweep) move everything to Treasury and settle with the customer separately.
+- **No callback.** Instead of the HTTP request, subscribe the shop to `deposit.credited` events in **API → Subscriptions** and match them by address. See [Connect your service](/applications/ui/connect-a-service).

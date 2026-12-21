@@ -23,6 +23,9 @@ curl https://connect.v3.finance/hooks/scn_4b1d \
 - The body is a JSON object of up to 16 KB. Steps read it as `event.orderId`, `event.amountDecimal`.
 - `Idempotency-Key` is optional, 8–100 letters, digits, `-` and `_`. With it, a repeated request finds the same run instead of starting another one. Without it, every request starts a run.
 
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805991105-efe5p3ztgbh-apps-ui-settings-webhook.webp?fm=auto&auto=compress%2Cformat" alt="The webhook of a scenario" caption="The address, the key and a request example with the fields the scenario expects, in the settings of the scenario" />
+
 The answer is `202`: the run has begun, not finished.
 
 ```json

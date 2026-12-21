@@ -1,0 +1,102 @@
+---
+title: "Pay out a list"
+description: "Your system sends a batch of payouts; the scenario checks that Treasury can cover it, answers at once, sends each payout, logs every line and reports how many went out."
+---
+
+Payroll to contractors, cashback, partner commissions: a list of recipients and amounts that should go out together. The scenario takes the list in one request, refuses it if the money is not there, and otherwise works through it line by line, keeping a log your team can open on the site.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806839319-73iu53ldb82-apps-canvas-payouts-v3.webp?fm=auto&auto=compress%2Cformat" alt="The payout scenario on the canvas" caption="The batch is counted and checked against the balance. Refused at once, or accepted and paid line by line inside For Each" />
+
+- **Starts:** By webhook, from your system
+- **Moves money:** Yes, from Treasury
+- **Rights of the application:** People
+- **Policy:** Transfers to counterparties of the group “Payees”, a limit per transfer and per day
+- **Also needs:** A table “Payout log”
+- **Switched on by:** A vault administrator, with a signature on the phone
+
+## The request
+
+The trigger has no described fields, so it accepts any JSON object up to 16 KB: enough for about a hundred lines.
+
+```json
+{
+  "payouts": [
+    { "reference": "Payout 5521", "address": "TPy1a2B3c4D5e6F7g8H9j1K2m3N4p5Q6rS", "amountDecimal": "45.00" },
+    { "reference": "Payout 5522", "address": "TPy2b3C4d5E6f7G8h9J1k2M3n4P5q6R7sT", "amountDecimal": "80.50" },
+    { "reference": "Payout 5523", "address": "TREFUSE3c4D5e6F7g8H9j1K2m3N4p5Q6rS", "amountDecimal": "60.00" }
+  ]
+}
+```
+
+Amounts are strings: a JSON number may lose digits on the way.
+
+## The log table
+
+Create it in **Tables → New table…** before you build the scenario:
+
+| Column | Key | Type |
+|---|---|---|
+| Reference | `reference` | Text |
+| Address | `address` | Text |
+| Amount | `amount` | Amount |
+| Transfer | `transferId` | Text |
+| Sent | `sent` | Yes or no |
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806007727-uonk5ygz8p-apps-ui-tables.webp?fm=auto&auto=compress%2Cformat" alt="The payout log" caption="Every line of every batch, with the transfer it produced. A refused line has no transfer and “Sent” is no" />
+
+## Build it
+
+| # | Step | Kind | Settings |
+|---|---|---|---|
+| 1 | Count the batch | Set Fields | `total`, type Amount: `sum(event.payouts, item.amountDecimal)`. `count`: `len(event.payouts)` |
+| 2 | Money on Treasury | Address Balance | Treasury, USDT |
+| 3 | Enough money? | Condition | `{{ steps.funds.output.availableDecimal }}` is less than `{{ steps.sum.output.total }}` |
+
+**Yes — not enough:**
+
+| Step | Kind | Settings |
+|---|---|---|
+| Refuse the batch | Respond to webhook | Code `409`, JSON: `error` = `insufficient_funds`, `available` = `{{ steps.funds.output.availableDecimal }}` |
+| Outcome | Outcome | `Not enough money on Treasury`, Failure |
+
+**No — enough:**
+
+| Step | Kind | Settings |
+|---|---|---|
+| Accept the batch | Respond to webhook | Code `202`, JSON: `count`, `total` |
+| For each payee | For Each | List `{{ event.payouts }}`. **What to collect**: `ifEmpty(steps.pay.output.transferId, "")` |
+| ↳ Send | Transfer | From Treasury to `{{ item.address }}`, USDT, `{{ item.amountDecimal }}`, comment `{{ item.reference }}`. **On Error: Continue** |
+| ↳ Write to the log | Table | Insert into “Payout log”: reference, address, amount, transfer `ifEmpty(steps.pay.output.transferId, "")`, sent `not isEmpty(steps.pay.output.transferId)` |
+| Report to managers | Notification | People with the “Manage” level: `Payout batch: {{ count(steps.each.output.results, item != "") }} of {{ steps.each.output.count }} sent, {{ steps.sum.output.total }} USDT in all` |
+| Outcome | Outcome | `{{ count(steps.each.output.results, item != "") }} of {{ steps.each.output.count }} payouts sent`, Success |
+
+## Why it is built this way
+
+**Answer before paying.** The caller gets `202` with the count and the total right away; a hundred transfers would not fit into the 20 seconds a webhook waits. To learn the result, read the log table, subscribe to `transfer.settled`, or add an **HTTP Request** at the end that posts the report back.
+
+**Check the balance first.** Without it, the first lines would be paid and the rest would fail on a low balance, leaving a half-paid batch. The check is not a guarantee, since another transfer may spend the money a second later, but it catches the common case before anything moves.
+
+**Continue past a refused line.** With **On Error: Continue**, one payee that the policy refuses does not stop the other ninety-nine. The refused line is still logged, with an empty transfer and **Sent** set to no.
+
+**Count what was sent, not what failed.** With **Continue**, the loop does not count a refused line as failed, because the scenario handled it. So the scenario collects the transfer id of every line, empty when there is none, and counts the non-empty ones.
+
+**Never pay twice.** Each transfer inside **For Each** has its own idempotency. If the same batch arrives again with the same `Idempotency-Key`, it finds the same run; with a new key it would be a new batch, so take the key from the batch itself, for example its date: `payouts-2026-12-21`.
+
+<Callout kind="alert">
+  Do not loop back to retry a refused payout. A refusal has a reason — a limit, a recipient outside the group, an AML rule — and a person should see it in the log.
+</Callout>
+
+## What the runs look like
+
+| Batch | What happened | Outcome |
+|---|---|---|
+| Three lines, 185.50 USDT | Payouts 5521 and 5522 paid; 5523 refused by the policy: the recipient is outside the group | `2 of 3 payouts sent` |
+| 900.00 USDT | Treasury had less, the caller got `409` | `Not enough money on Treasury` |
+
+## Change it
+
+- **Approve the batch.** Put **Request a decision** after **Accept the batch**: one signature for the whole list, with the count and total in the question. The policy can still ask for signatures on single large lines.
+- **Pay from a file kept on the site.** Fill the table from your system, start the scenario on call, and let it **Find rows** where `sent` is no instead of taking the list from the request.
+- **Different tokens.** Add `asset` to each line and use `{{ item.asset }}` in the transfer. Check the balance per token: totals of different tokens are never added up.
+
+The API version of this job is in [Pay out a list](/applications/recipes/payouts).

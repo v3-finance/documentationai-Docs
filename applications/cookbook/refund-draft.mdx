@@ -1,0 +1,65 @@
+---
+title: "Refund through a person"
+description: "A support agent fills in a form on the site; the scenario prepares the refund from a store's address, and the person responsible for that address sends it from the phone."
+---
+
+Money on the addresses of people is sent only by people. When a refund has to come from such an address — the till of a store, say — the scenario does everything except the sending: it prepares the transfer, puts it on the phone of the right person and waits until they send it under their own policies and limits.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806847672-f325atvl4hn-apps-canvas-refund-v3.webp?fm=auto&auto=compress%2Cformat" alt="The refund scenario on the canvas" caption="One Prepare Transfer step with two ways out: sent, or not sent" />
+
+- **Starts:** On call: a person fills in a form on the site and presses **Run**
+- **Moves money:** Only through the person who sends the draft
+- **Rights of the application:** Drafts
+- **Also needs:** [Data access](/applications/manage/data-access) to the store's address
+- **Switched on by:** The “Manage” level
+
+## Build it
+
+**Trigger: On call**, with three fields:
+
+| Key | Label | Type |
+|---|---|---|
+| `orderId` | Order number | Text |
+| `address` | Refund to | Address |
+| `amount` | Amount, USDT | Amount |
+
+**Steps:**
+
+| # | Step | Kind | Settings |
+|---|---|---|---|
+| 1 | Prepare the refund for Maria | Prepare Transfer | Who sends: Maria Chen. From: the store's address. To `{{ event.address }}`, USDT, `{{ event.amount }}`, comment `Refund for order {{ event.orderId }}`. Wait up to a day |
+| 2 | Outcome | Outcome | `Refunded order {{ event.orderId }}`, Success |
+
+The **Not sent** branch of step 1 ends with an **Outcome** `Refund not sent: {{ steps.draft.output.outcome }}` that needs attention. It is taken when the person deletes the draft, when the transfer is rejected or fails, and when the day runs out.
+
+## Who can be the recipient
+
+A draft goes only to an address of the vault or to an address of a counterparty in the directory. An address typed into a form is not enough on its own: otherwise anyone who can run the scenario could send money anywhere through someone else's phone.
+
+So keep customers who receive refunds in the directory. If the address is new, add it first — with **Add address to counterparty**, which the application's policy may send to people for a signature — and run the refund after that.
+
+## Who can be the sender
+
+The person chosen in **Who sends** must have access to the application and the right to transfer from the store's address. They send the draft under **their own** policies, limits and signatures: the scenario cannot raise them.
+
+## On the phone
+
+Maria gets a notification and opens the draft. It shows who prepared it — the application — the full recipient address, the counterparty it belongs to, the amount and the comment. She checks it and sends it, or deletes it if something is wrong.
+
+- **Sent:** the scenario goes on with `transferId` and `txHash`.
+- **Deleted, rejected or failed:** the **Not sent** branch.
+- **The day is up:** a draft that is not sent yet is withdrawn from the phone, and the scenario takes **Not sent**. If Maria has already sent it and the transfer waits for signatures, the scenario waits for its outcome.
+
+## Run it
+
+Open the scenario, press **Run** and fill in the form. The run waits until Maria acts, and **Runs** shows it as waiting for the draft.
+
+**Stop run** withdraws a draft that is not sent yet. A draft that is already sent cannot be taken back by the scenario: the transfer is in the hands of the person and their policies.
+
+## Change it
+
+- **Pick the sender by the store.** Add a **Choice** field “Store” and a **Several Branches** step with one **Prepare Transfer** per store and its person.
+- **Ask first.** Put **Request a decision** before the draft: a manager approves the refund, then the cashier sends it.
+- **Refund from the application's own address.** If the money is on an address of the application, a **Transfer** step can send it directly — then the scenario moves money and needs a policy and a signature, see [Scenarios that move money](/applications/ui/money-scenarios).
+
+The same with the API: [Refund](/applications/recipes/refunds).

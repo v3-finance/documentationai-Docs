@@ -1,0 +1,94 @@
+---
+title: "Scenarios that move money"
+description: "How a scenario with transfers is switched on, signed and changed, what still checks every transfer, and how money on people's addresses is handled."
+---
+
+A scenario with a **Transfer** step sends money without a person at the moment of sending. That is the point of it, so V3 Finance asks for more before such a scenario runs, and keeps checking every transfer after that.
+
+## What protects the money
+
+Four independent checks stand between a scenario and a transfer. Each of them can stop it on its own:
+
+| Check | Who sets it | What it decides |
+|---|---|---|
+| A signature on the scenario | A vault administrator, on the phone | That this version of the scenario may send money at all |
+| Policies of the application | A platform administrator | Where to, how much per transfer and per period, and whose signatures a transfer needs |
+| AML rules of the vault | The vault | Which recipients and senders are blocked or need an AML officer |
+| Signatures on a transfer | People named in a policy | Whether this particular transfer goes, when a policy asks for them |
+
+The scenario cannot change any of them: it has no step that signs, votes or edits a policy.
+
+## Switch it on
+
+Only a vault administrator can switch on a scenario that sends money.
+
+<Steps>
+  <Step title="Press Switch On">
+    The administrator opens the scenario and presses **Switch On**. A window explains that the scenario transfers money by itself, so switching it on is confirmed on the phone, once per version.
+  </Step>
+  <Step title="Sign on the phone">
+    A request comes to the administrator's phone in the V3 app. Check what the scenario does before you sign: where its transfers go, from which addresses, what amounts.
+
+    The scenario switches on by itself as soon as it is signed. If you close the window on the site, the scenario stays in **Waiting for signatures**; switch it on later.
+
+    <Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806227176-2liqzkvielp-apps-ui-signature-admin2.webp?fm=auto&auto=compress%2Cformat" alt="A scenario waiting for a signature" caption="The scenario waits for the administrator's signature. The banner says who signs and what to do after that" />
+  </Step>
+  <Step title="If the request was declined">
+    The scenario stays off. **Ask for a Signature Again** sends a new request.
+  </Step>
+</Steps>
+
+<Callout kind="alert">
+  The signature belongs to the administrator who gave it. If that person stops being a vault administrator, every transfer of the scenario is refused until another administrator signs.
+</Callout>
+
+## Change it
+
+A signature covers **one version**. A changed scenario is a new version, so:
+
+1. Switch the scenario off. Switching off needs no signature.
+2. Edit and save it. Runs already in progress finish on the old version.
+3. Switch it on again and sign the new version.
+
+This is deliberate: nobody can quietly change where a signed scenario sends money.
+
+## Start it
+
+A scenario that sends money cannot be started with **Run** on the site: the site cannot sign, so it cannot start a payment by hand. Start such a scenario **on an event** or **by a webhook** from your own system.
+
+A webhook key of a scenario that sends money is issued by a vault administrator. Keep it on a server: anyone who holds it can start the scenario, although every transfer still goes through the checks above.
+
+## Each transfer, one by one
+
+When a run reaches a **Transfer** step:
+
+- **The policy allows it** — the transfer is sent, and the step returns `transferId`, `status` and `txHash`.
+- **The policy asks for signatures** — the run waits; people get a request on their phones. Signed and sent, the run goes on. Rejected, the step fails.
+- **The policy or an AML rule forbids it** — the step fails with the reason. Money stays where it was.
+- **The outcome is unclear** — the run stops for a person and the transfer is never sent again by itself.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806005076-p092dvqi9p-apps-ui-run-failed.webp?fm=auto&auto=compress%2Cformat" alt="A transfer refused by a policy" caption="A transfer of 5,200.00 USDT was refused by a policy of the application. The run shows the reason and the step that failed" />
+
+Every transfer of a run has its own idempotency, also inside **For Each**. A repeat of the same work never pays twice for what was already sent.
+
+## Money on people's addresses
+
+A scenario never sends money from an address of a person. It can only **prepare** a transfer: the **Prepare Transfer** step puts a draft on the phone of a chosen person, who checks it and sends it under their own policies and limits. The scenario waits for the outcome. See [Refund through a person](/applications/cookbook/refund-draft).
+
+## An example
+
+This scenario collects the money from the addresses of an application to its main address. It takes the minimum to leave behind from a webhook, finds the addresses that hold more, and moves each balance with a transfer.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806850448-b1tmytby2it-apps-canvas-collect-v3.webp?fm=auto&auto=compress%2Cformat" alt="The Collect balances scenario" caption="Find Addresses, a check that there is anything to collect, and a transfer for each address" />
+
+The transfers go to an address of the vault, so the application's policy can allow exactly that and nothing else: “only to addresses of the vault”. A mistake in the scenario then cannot send money anywhere outside.
+
+The whole scenario is in [Collect money on the main address](/applications/cookbook/sweep).
+
+## A checklist before you sign
+
+- The recipients are fixed in the scenario or come from the directory, not from free text of a webhook.
+- The policy of the application allows only what the scenario needs: the recipients, the token, a limit per transfer and per day.
+- Large amounts need a signature in the policy, or a **Request a decision** step before the transfer.
+- Every branch ends with an **Outcome**, and **Notify about failures** is on.
+- The scenario was tried with **Test Run**: no money moves in a test.

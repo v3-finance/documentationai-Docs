@@ -466,6 +466,139 @@
             ]
           },
           {
+            "group": "Work on the site",
+            "icon": "mouse-pointer-click",
+            "pages": [
+              {
+                "title": "Build your first scenario",
+                "path": "applications/ui/first-scenario",
+                "icon": "play"
+              },
+              {
+                "title": "Watch and debug runs",
+                "path": "applications/ui/runs",
+                "icon": "history"
+              },
+              {
+                "title": "Scenarios that move money",
+                "path": "applications/ui/money-scenarios",
+                "icon": "shield-check"
+              },
+              {
+                "title": "Connect your service",
+                "path": "applications/ui/connect-a-service",
+                "icon": "plug"
+              }
+            ]
+          },
+          {
+            "group": "Scenarios",
+            "icon": "workflow",
+            "pages": [
+              {
+                "title": "Scenarios",
+                "path": "applications/scenarios/overview",
+                "icon": "workflow"
+              },
+              {
+                "title": "Triggers",
+                "path": "applications/scenarios/triggers",
+                "icon": "play"
+              },
+              {
+                "title": "Steps",
+                "path": "applications/scenarios/steps",
+                "icon": "list-checks"
+              },
+              {
+                "title": "Data and formulas",
+                "path": "applications/scenarios/data",
+                "icon": "braces"
+              },
+              {
+                "title": "Conditions",
+                "path": "applications/scenarios/conditions",
+                "icon": "split"
+              },
+              {
+                "title": "Errors and retries",
+                "path": "applications/scenarios/errors",
+                "icon": "alert-circle"
+              },
+              {
+                "title": "Test a scenario",
+                "path": "applications/scenarios/testing",
+                "icon": "flask-conical"
+              },
+              {
+                "title": "Runs",
+                "path": "applications/scenarios/runs",
+                "icon": "history"
+              },
+              {
+                "title": "Scenario webhooks",
+                "path": "applications/scenarios/webhooks",
+                "icon": "webhook"
+              },
+              {
+                "title": "Access keys",
+                "path": "applications/scenarios/access-keys",
+                "icon": "key-round"
+              },
+              {
+                "title": "Tables",
+                "path": "applications/scenarios/tables",
+                "icon": "table"
+              }
+            ]
+          },
+          {
+            "group": "Scenario cookbook",
+            "icon": "book-open",
+            "pages": [
+              {
+                "title": "All examples",
+                "path": "applications/cookbook/overview",
+                "icon": "layout-grid"
+              },
+              {
+                "title": "Accept payments for orders",
+                "path": "applications/cookbook/checkout",
+                "icon": "shopping-cart"
+              },
+              {
+                "title": "Approve and pay invoices",
+                "path": "applications/cookbook/invoice-approval",
+                "icon": "file-check"
+              },
+              {
+                "title": "Collect money on the main address",
+                "path": "applications/cookbook/sweep",
+                "icon": "merge"
+              },
+              {
+                "title": "Pay out a list",
+                "path": "applications/cookbook/batch-payouts",
+                "icon": "list-ordered"
+              },
+              {
+                "title": "Screen deposits",
+                "path": "applications/cookbook/deposit-screening",
+                "icon": "shield-alert"
+              },
+              {
+                "title": "Post payments to accounting",
+                "path": "applications/cookbook/erp-sync",
+                "icon": "book-open-check"
+              },
+              {
+                "title": "Refund through a person",
+                "path": "applications/cookbook/refund-draft",
+                "icon": "undo-2"
+              }
+            ]
+          },
+          {
             "group": "API guides",
             "icon": "list-checks",
             "pages": [
@@ -507,7 +640,28 @@
             ]
           },
           {
-            "group": "Recipes",
+            "group": "Integrations",
+            "icon": "plug",
+            "pages": [
+              {
+                "title": "API, scenarios or both",
+                "path": "applications/integrate/patterns",
+                "icon": "git-fork"
+              },
+              {
+                "title": "A shop with a checkout scenario",
+                "path": "applications/integrate/shop",
+                "icon": "shopping-cart"
+              },
+              {
+                "title": "Connect an accounting system",
+                "path": "applications/integrate/accounting",
+                "icon": "book-open-check"
+              }
+            ]
+          },
+          {
+            "group": "API recipes",
             "icon": "chef-hat",
             "pages": [
               {
@@ -586,67 +740,6 @@
                 "title": "HTTP API",
                 "path": "applications/http-api",
                 "icon": "terminal"
-              }
-            ]
-          },
-          {
-            "group": "Scenarios",
-            "icon": "workflow",
-            "pages": [
-              {
-                "title": "Scenarios",
-                "path": "applications/scenarios/overview",
-                "icon": "workflow"
-              },
-              {
-                "title": "Triggers",
-                "path": "applications/scenarios/triggers",
-                "icon": "play"
-              },
-              {
-                "title": "Steps",
-                "path": "applications/scenarios/steps",
-                "icon": "list-checks"
-              },
-              {
-                "title": "Data and formulas",
-                "path": "applications/scenarios/data",
-                "icon": "braces"
-              },
-              {
-                "title": "Conditions",
-                "path": "applications/scenarios/conditions",
-                "icon": "split"
-              },
-              {
-                "title": "Errors and retries",
-                "path": "applications/scenarios/errors",
-                "icon": "alert-circle"
-              },
-              {
-                "title": "Test a scenario",
-                "path": "applications/scenarios/testing",
-                "icon": "flask-conical"
-              },
-              {
-                "title": "Runs",
-                "path": "applications/scenarios/runs",
-                "icon": "history"
-              },
-              {
-                "title": "Scenario webhooks",
-                "path": "applications/scenarios/webhooks",
-                "icon": "webhook"
-              },
-              {
-                "title": "Access keys",
-                "path": "applications/scenarios/access-keys",
-                "icon": "key-round"
-              },
-              {
-                "title": "Tables",
-                "path": "applications/scenarios/tables",
-                "icon": "table"
               }
             ]
           },

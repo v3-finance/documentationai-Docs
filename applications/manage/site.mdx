@@ -9,6 +9,9 @@ Scenarios and keys live on [applications.v3.finance](https://applications.v3.fin
 
 Open the site and scan the QR code with the V3 app on your phone. The site sees the applications you have access to, in all your vaults. It cannot send money or sign, whoever has signed in: that stays on the phone.
 
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805951298-h82ryzpai9n-apps-ui-apps.webp?fm=auto&auto=compress%2Cformat" alt="The list of applications" caption="After signing in: the applications you have access to, in all your vaults" />
+
 ## Sections of an application
 
 <ExpandableGroup>
@@ -32,6 +35,8 @@ Open the site and scan the QR code with the V3 app on your phone. The site sees 
   </Expandable>
 </ExpandableGroup>
 
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805954093-qeitza3rm2-apps-ui-overview.webp?fm=auto&auto=compress%2Cformat" alt="The overview of an application" caption="Overview: what needs attention, recent runs, the balance per token and what the application may do" />
+
 ## The API section
 
 ### Keys
@@ -40,11 +45,15 @@ The list shows the name of a key, what it is allowed, its last request and until
 
 An administrator issues a key with **Issue Key…**: a name, test or live, the scopes and the term. The key is shown once. A live key with transfers then waits for a signature on the phone. **Revoke…** stops a key at once.
 
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806013169-4h54hik51el-apps-ui-api-keys.webp?fm=auto&auto=compress%2Cformat" alt="API keys" caption="Keys with their scopes, last request and term. Below, ready requests to check a key and call an action" />
+
 ### Calls
 
 The journal of what services did with their keys: the key, the action, the state, what was received and what was returned. Filter it by key and by outcome: refused, waiting, completed.
 
 Reads and requests of test keys are not listed. Every answer to a change carries a `callId`: it opens the call here.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806015955-n4a9qgy16o-apps-ui-api-calls.webp?fm=auto&auto=compress%2Cformat" alt="The journal of calls" caption="A call opened: the key, the action, the idempotency key, what came in and what went back" />
 
 ### Events
 
@@ -60,3 +69,7 @@ An administrator adds an address for events with **Add Subscription…** and cho
 - delete the subscription.
 
 How to write the receiving side is in [Receive events](/applications/receive-events).
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806029020-wi7dldyqura-apps-ui-api-subs.webp?fm=auto&auto=compress%2Cformat" alt="Event subscriptions" caption="Two subscriptions with the kinds of events they receive, and a ready example of the receiving side" />
+
+A step-by-step guide to all of this: [Connect your service](/applications/ui/connect-a-service).

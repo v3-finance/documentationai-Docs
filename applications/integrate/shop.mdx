@@ -1,0 +1,146 @@
+---
+title: "A shop with a checkout scenario"
+description: "The code on the shop's side for the checkout scenario: start it for an order, show the address, accept the callback safely and handle every answer."
+---
+
+The [checkout scenario](/applications/cookbook/checkout) does the waiting and the bookkeeping. The shop needs two small pieces of code: one that starts the scenario for an order, and one endpoint that hears the result. This page shows both in TypeScript with Node.js and Express; any language that sends HTTP requests will do.
+
+```mermaid
+sequenceDiagram
+  participant C as Customer
+  participant Shop as Shop backend
+  participant S as Checkout scenario
+  C->>Shop: opens the payment page
+  Shop->>S: POST /hooks/scn_… { orderId, amount }
+  S-->>Shop: { address, network }
+  Shop-->>C: shows the address and a QR code
+  C->>S: pays
+  S->>Shop: POST /api/orders/{id}/paid
+  Shop-->>C: “Payment received”
+```
+
+## What the shop keeps
+
+| Setting | Where it comes from |
+|---|---|
+| `V3_CHECKOUT_HOOK` | The address in the settings of the scenario: `https://connect.v3.finance/hooks/scn_…` |
+| `V3_SCENARIO_KEY` | **Issue key** in the same place. Shown once |
+| `SHOP_TOKEN` | A token your shop issues for V3 Finance. The same value goes to **Access keys** of the application, bound to your shop's host |
+
+The shop needs no API key: a scenario key opens this one scenario and nothing else.
+
+## 1. Start the scenario for an order
+
+```typescript
+type Checkout =
+  | { kind: 'address'; address: string; network: string }
+  | { kind: 'later' } // the scenario did not answer within 20 seconds
+  | { kind: 'refused'; code: string; field?: string }
+
+export async function startCheckout(order: { id: string; amountDecimal: string }): Promise<Checkout> {
+  const response = await fetch(process.env.V3_CHECKOUT_HOOK!, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.V3_SCENARIO_KEY}`,
+      'Idempotency-Key': `order-${order.id}`, // the same order always gets the same run
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ orderId: order.id, amount: order.amountDecimal }),
+    signal: AbortSignal.timeout(30_000),
+  })
+
+  if (response.status === 200) {
+    const { address, network } = await response.json()
+    return { kind: 'address', address, network }
+  }
+  if (response.status === 202) return { kind: 'later' }
+
+  const { error } = await response.json()
+  return { kind: 'refused', code: error.code, field: error.details?.field }
+}
+```
+
+- **Amounts are strings.** Send `"310.00"`, never a JavaScript number.
+- **The idempotency key is the order.** A customer who reloads the page gets the same address, not a new one.
+- **`202` is not an error.** It means the scenario has not answered yet. Call `startCheckout` again with the same order a few seconds later: the same key picks up the answer.
+- **After a timeout or a `5xx`, repeat** with the same key. A repeat never starts a second run.
+
+What a refusal means:
+
+| Code | What to do |
+|---|---|
+| `WEBHOOK_INPUT_INVALID` | A field does not fit: `details.field` names it. Fix the request |
+| `WEBHOOK_KEY_INVALID` | The key is wrong or was replaced. Take the new one from the settings of the scenario |
+| `SCENARIO_OFF` | The scenario is switched off. Show “Payment is temporarily unavailable” |
+| `WEBHOOK_RATE_LIMITED` | More than 120 requests a minute. Retry after a short pause |
+| `IDEMPOTENCY_KEY_REUSED` | The same order came with a different amount. Use a new key for a changed order, such as `order-2045-v2` |
+| `WEBHOOK_RUN_FAILED` | The run failed before answering. The reason is in the run on the site |
+
+## 2. Show the address
+
+Show the address in full, with the network and the exact amount, and a QR code. Tell the customer which token to send: a payment in another token does not count for this order.
+
+```text
+Send exactly 310.00 USDT (Tron) to
+TNiBmuV5aXUr5PXUhv9ex6KPtPLC4NEDKY
+The address is valid for 30 minutes.
+```
+
+## 3. Accept the callback
+
+The scenario calls `POST /api/orders/{id}/paid` with your token and a JSON body. Check the token, recognize repeats, and answer fast.
+
+```typescript
+import express from 'express'
+import { timingSafeEqual } from 'node:crypto'
+
+const app = express()
+app.use(express.json())
+
+function fromV3(header: string | undefined): boolean {
+  const expected = Buffer.from(`Bearer ${process.env.SHOP_TOKEN}`)
+  const given = Buffer.from(header ?? '')
+  return given.length === expected.length && timingSafeEqual(given, expected)
+}
+
+app.post('/api/orders/:id/paid', async (req, res) => {
+  if (!fromV3(req.header('authorization'))) return res.sendStatus(401)
+
+  const key = req.header('idempotency-key')
+  if (!key) return res.sendStatus(400)
+  if (await db.callbacks.seen(key)) return res.sendStatus(204) // a retry: already handled
+
+  const order = await db.orders.get(req.params.id)
+  if (!order) return res.sendStatus(404)
+
+  const { amount, txHash } = req.body as { amount: string; txHash: string }
+  await db.transaction(async (tx) => {
+    await tx.callbacks.remember(key)
+    await tx.orders.markPaid(order.id, { amount, txHash })
+  })
+  res.sendStatus(204)
+})
+
+app.post('/api/orders/:id/cancel', async (req, res) => {
+  if (!fromV3(req.header('authorization'))) return res.sendStatus(401)
+  await db.orders.cancelIfUnpaid(req.params.id)
+  res.sendStatus(204)
+})
+```
+
+- **Answer within ten seconds.** The scenario waits up to ten by default; do slow work afterwards.
+- **A retry carries the same `Idempotency-Key`.** The scenario makes up to three tries when the shop does not answer or answers `5xx` or `429`. Remember the key in the same transaction that marks the order paid.
+- **`cancel` only an unpaid order.** A late payment may arrive after the deadline; it stays on the address and the [collect scenario](/applications/cookbook/sweep) moves it to Treasury. Settle such cases with the customer by hand.
+- **Never accept a callback without the token.** Anyone can send a request to a public URL.
+
+## 4. Test it end to end
+
+1. In the editor, use **Test Run** with a sample order: nothing is created, the shop is not called.
+2. Use **Run Step** on **Tell the shop** to send one real request to your staging shop and see its answer.
+3. Switch the scenario on and pay a small real order. Follow it in **Runs**: every step shows what it sent and received.
+
+## Where to go next
+
+- Let a person refund an overpayment: [Refund through a person](/applications/cookbook/refund-draft).
+- Do the same without a scenario, entirely in your backend: [Accept payments](/applications/accept-payments).
+- See every call and event of the application: [Connect your service](/applications/ui/connect-a-service).

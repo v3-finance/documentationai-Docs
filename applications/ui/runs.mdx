@@ -1,0 +1,71 @@
+---
+title: "Watch and debug runs"
+description: "Read the log of a run, see what each step received and returned, find why a run stopped and what it is waiting for."
+---
+
+Every time a scenario starts, it leaves a **run**: what started it, which steps it went through, what each of them received and returned, and how it ended. Runs are visible to everyone with access to the application. This guide shows how to read them.
+
+## The list of runs
+
+Open **Runs** in the application. The newest runs are at the top. Each line shows the scenario, its **Outcome** label, a short summary of the data that started it and how long it took.
+
+- **With an error**, **In progress** and **Completed** filter by state.
+- **All scenarios** narrows the list down to one scenario.
+- A failed run shows its reason right in the list, so you rarely have to open it to know what went wrong.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805996611-849aqaj22w4-apps-ui-runs.webp?fm=auto&auto=compress%2Cformat" alt="The list of runs and the log of one run" caption="On the left, the runs of all scenarios. On the right, a run of the checkout scenario: what started it and every step it went through" />
+
+The **Outcome** labels are worth a minute of thought when you build a scenario: `Order 2045 paid` and `Not paid in 30 minutes` read much better in this list than a generic “Completed”.
+
+## Inside a run
+
+The header shows the scenario, the state, the time, how long it took and the version it ran on. **Open in Editor** opens exactly that version on the canvas.
+
+Below it, **Steps** lists every step in the order it ran. The line of a step tells you the most important part without opening it: which branch a condition took, which code an HTTP request got, what amount a transfer sent.
+
+Click a step to see its **Input** and **Output**: the parameters with the values they took, and the result the step passed on.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805999362-uhayzg6iui-apps-ui-run-step.webp?fm=auto&auto=compress%2Cformat" alt="A step of a run, opened" caption="The HTTP request to the shop: the address, the body that was sent, the response code and the answer" />
+
+<Callout kind="info">
+  Access keys never appear in a run: a header that carries one is listed by its name only. See [Access keys](/applications/scenarios/access-keys).
+</Callout>
+
+## A run that waits
+
+A run may stop for a while: for a deposit, for people to decide, for a person to send a draft, for a request from another system, for a pause. The header then says what exactly it is waiting for, who has to act and until when.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806002153-5dztq230q07-apps-ui-run-waiting.webp?fm=auto&auto=compress%2Cformat" alt="A run waiting for a decision" caption="An invoice waits for two managers. They answer on their phones; after the deadline the run takes the “Not approved” branch" />
+
+While a run waits, it holds no money, except for a transfer that waits for signatures: its amount stays reserved until people decide. **Stop run** ends a run that is no longer needed: no new steps begin, and a question to people or a draft that is not sent yet is withdrawn from the phones.
+
+## A run that failed
+
+The red line at the top gives the reason in plain words and **Open Step** leads to the step that failed. Open it to see the values it worked with.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806005076-p092dvqi9p-apps-ui-run-failed.webp?fm=auto&auto=compress%2Cformat" alt="A failed run" caption="The transfer was blocked by a policy of the application. The step shows the recipient and the amount it tried to send" />
+
+Common reasons and what to do:
+
+| The run says | Why | What to do |
+|---|---|---|
+| The transfer is blocked by the application's policy | No policy of the application allows this recipient or amount, or a limit is used up. When the policy names the reason, the run shows it instead | Check the recipient and the amount. If the transfer should go through, ask the platform administrator to adjust the application's policy |
+| The transfer is blocked by the vault's AML rule | An AML rule of the vault forbids this transfer | Nothing in the scenario changes this. Ask the AML officer of the vault |
+| Together with the application's other transfers created in the same minute, it exceeds what the policy allows | Several transfers at the same moment went over a limit together | Space the transfers out, or ask for a higher limit |
+| This scenario version's transfers are not signed, or the person who signed is no longer an administrator | The version that ran has no valid signature | A vault administrator switches the scenario off and on again to ask for a signature |
+| Not allowed for the application | The application has no right for this action | Ask the platform administrator to open the right, or remove the step |
+| No value for … | A step refers to data that did not come: a field absent in this event, or a step on a branch that did not run | Wrap the value in `ifEmpty`, or check it with **Condition** first |
+| A response code of 4xx or 5xx | The outside service refused or failed | Open the step: the response body usually says why. Add **Retry on Failure** for 5xx, or an error branch |
+
+A failed run is not repeated by itself. If the reason is fixed, start the work again: send the webhook again, or press **Run** for a scenario started on call. Every transfer has its own idempotency, so a repeat never pays twice for what was already sent.
+
+## A transfer with an unclear outcome
+
+Sometimes the network does not say whether a transfer went out. That is not a refusal: the money may be gone. Such a run **stops for a person**, whatever is chosen in **On Error**, and the transfer is never sent again by itself. Check the transfer in V3 before you do anything else. See [Errors and retries](/applications/scenarios/errors).
+
+## Know without looking
+
+- **Notify about failures** in the settings of a scenario sends the people with the “Manage” level a notification when a run fails or stops for a person, at most once an hour per scenario.
+- **Overview** of the application shows what needs attention, such as a scenario waiting for a signature, and the latest runs with their outcomes.
+
+More about states and starting a run by hand: [Runs](/applications/scenarios/runs).

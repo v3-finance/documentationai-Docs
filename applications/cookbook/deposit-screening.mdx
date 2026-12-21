@@ -1,0 +1,69 @@
+---
+title: "Screen deposits to people's addresses"
+description: "Check the sender of every deposit to the addresses of your stores or team, keep a record, alert the compliance chat on critical risk and ask a person when the risk could not be checked."
+---
+
+The addresses of people — a store till, a sales manager, a branch — receive money too. This scenario watches them on behalf of compliance: it checks every sender, writes the result to a table and raises the alarm in proportion to the risk.
+
+It only watches. A scenario cannot hold, move or return money on people's addresses; holding a deposit is the job of the vault's AML rules.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806842058-3z5o8hsc282-apps-canvas-screening-v3.webp?fm=auto&auto=compress%2Cformat" alt="The screening scenario on the canvas" caption="Each deposit is checked and recorded, then one of four branches runs: critical, high, not checked, or nothing to do" />
+
+- **Starts:** On event: Deposit to our address
+- **Moves money:** No
+- **Rights of the application:** AML, People
+- **Also needs:** [Data access](/applications/manage/data-access) to the addresses to watch, a table “Deposit screening”, an access key `CHAT_TOKEN`
+- **Switched on by:** A vault administrator, because it sends an access key
+
+## Open the addresses to the application
+
+**Deposit to our address** comes only for addresses that a vault administrator has opened to the application, one by one or as a folder. Opening a folder is the easy way: an address added to the folder later is watched too, and the scenario reacts only to deposits that arrive after the address was opened.
+
+## Build it
+
+**Trigger: On event, Deposit to our address.** No run condition: every deposit is checked.
+
+| # | Step | Kind | Settings |
+|---|---|---|---|
+| 1 | Check the sender | AML Check | Address `{{ event.fromAddress }}`, network `{{ event.network }}` |
+| 2 | Record the check | Table | Insert into “Deposit screening”: deposit `{{ event.depositId }}`, from `{{ event.fromAddress }}`, amount `{{ event.amountDecimal }}`, risk `{{ steps.aml.output.level }}` |
+| 3 | By risk level | Several Branches | Four branches, below |
+
+| Branch | Condition | Steps |
+|---|---|---|
+| Critical | risk equals `critical` | **Post to the compliance chat** (HTTP Request) → **Tell the managers** (Notification) → **Outcome** `Critical risk reported`, Failure |
+| High | risk equals `high` | **Tell the managers** → **Outcome** `High risk reported`, needs attention |
+| Not checked | risk equals `not_checked` | **Ask to check by hand** (Notification: `The risk of a deposit of {{ event.amountDecimal }} USDT could not be checked. Please check the sender`) → **Outcome** `Risk not checked`, needs attention |
+| Otherwise | — | **Outcome** `No action needed`, Success |
+
+**Post to the compliance chat:** `POST https://chat.example.com/api/messages`, header `Authorization: Bearer {{ secret("CHAT_TOKEN") }}`, JSON body:
+
+```json
+{ "channel": "compliance", "deposit": "{{ event.depositId }}", "amount": "{{ event.amountDecimal }}", "from": "{{ event.fromAddress }}" }
+```
+
+Put the record **before** the branches, as here. Then the table holds every check, including the ones that needed no action, and an auditor can see that nothing was skipped.
+
+<Callout kind="alert">
+  “Not checked” is a branch of its own on purpose. A check that could not be made says nothing about the sender, and treating it as “no action needed” would hide exactly the deposits nobody looked at.
+</Callout>
+
+## What the runs look like
+
+| Deposit | Sender risk | Outcome |
+|---|---|---|
+| 95.00 USDT to Store till | minimal | `No action needed` |
+| 380.00 USDT to Store till | high | `High risk reported` |
+| 1,250.00 USDT to Store till | critical | `Critical risk reported`, the chat got a message |
+
+## Things to know
+
+- **A check costs money.** A new AML check is paid; a check of the same address within a day is reused. An application may make up to 60 paid checks an hour. A busy till may need a run condition, for example only deposits above an amount.
+- **Who gets the notifications.** People with the “Manage” level in the application. If the owner of the address should not learn about a risk, do not give them a role in this application.
+- **A table holds up to 10,000 rows.** For a busy address, keep only what needs attention, or start a new table each quarter.
+
+## Change it
+
+- **One message a day instead of many.** Write every check to the table only, and start a separate scenario on call that finds today's high and critical rows and posts one summary.
+- **Mark the deposit.** Categorizing operations of people's addresses is not open to applications; keep the conclusion in the table, linked by `depositId`.
+- **React to transfers too.** A second scenario on **Transfer from our address** can check the recipient of every transfer a person sends.

@@ -1,0 +1,117 @@
+---
+title: "Build your first scenario"
+description: "From an empty canvas to a working scenario: choose a trigger, narrow it down, add steps, pass data between them, test and switch it on."
+---
+
+This guide builds a small but complete scenario: when a large USDT deposit arrives at an address of the application, the people who manage it get a notification on their phones. It moves no money, so it takes about ten minutes and no signatures.
+
+**You need** the “Manage” level in the application and the **People** right of the application. See [People and access](/applications/manage/people) and [Rights and policies](/applications/manage/rights-and-policies).
+
+<Steps>
+  <Step title="Create the scenario">
+    Open the application on [applications.v3.finance](https://applications.v3.finance), go to **Scenarios** and press **Create Scenario…**. Choose **Empty canvas**, name the scenario `Large deposit alert` and press **Open Editor**.
+
+    <Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805959853-ahwhyddwqje-apps-ui-create.webp?fm=auto&auto=compress%2Cformat" alt="The Create Scenario dialog" caption="Start from an empty canvas or from a ready-made scenario" />
+
+    A ready-made scenario is a good start too: **Payment intake**, **Notify about a deposit** and **Approve an invoice** open with their steps in place, and you change what you need.
+
+    Nothing is stored until you press **Create**. Until then the badge next to the name says **Not saved**.
+  </Step>
+  <Step title="Choose what starts it">
+    Click the first node on the canvas. **When should it run?** lists every trigger: seven events of the vault, and two other ways — **On call**, when a person presses **Run**, and **By webhook**, when another system sends a request.
+
+    Choose **Deposit credited**.
+
+    <Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805963159-aso4rdloi9d-apps-ui-trigger-picker.webp?fm=auto&auto=compress%2Cformat" alt="The list of triggers" caption="Seven events of the vault, a person, or another system" />
+  </Step>
+  <Step title="Narrow it down">
+    Without a condition, the scenario starts on every deposit. Open the trigger again and add a **Run Condition** with two lines:
+
+    | Value | Check | Compared with |
+    |---|---|---|
+    | `{{ event.asset }}` | equals | USDT |
+    | `{{ event.amountDecimal }}` | is at least | `1000` |
+
+    **All Conditions** needs every line to be true, **Any Condition** needs at least one. An event that does not fit starts nothing and leaves no run.
+
+    The right column, **Output**, lists the data the trigger brings. Once the scenario has run, it shows the values of the last run, which makes conditions easy to check.
+
+    <Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805969071-9mim9edymu8-apps-ui-trigger-condition.webp?fm=auto&auto=compress%2Cformat" alt="A trigger with a run condition" caption="The trigger of another scenario: USDT deposits of 100 and more that did not arrive at the main address" />
+  </Step>
+  <Step title="Add a step">
+    Press **+** after the trigger. **What to Add?** groups the steps by what they do. Type in the search field to find a step by its name.
+
+    Choose **People → Notification**.
+
+    <Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805966106-pgawq4i0j4i-apps-ui-step-picker.webp?fm=auto&auto=compress%2Cformat" alt="The list of steps" caption="Steps are grouped by what they do" />
+  </Step>
+  <Step title="Fill in its parameters">
+    A step opens in three columns: **Input** is the data available at this point, **Parameters** is what the step does, **Output** is what it passes on.
+
+    - Drag a value from **Input** into a parameter, or type `{{` in a field and choose it.
+    - **Expression** turns a field into a formula: `upper(event.asset)`, `round(event.amountDecimal, 2)`.
+    - Fields such as a token, an address or a counterparty have **Choose From List**: you pick from the vault instead of typing.
+    - Under each field, **Result** shows the value it takes with the data at hand.
+
+    For the notification, choose who gets it, the people with the “Manage” level, and write the message:
+
+    ```text
+    Large deposit: {{ event.amountDecimal }} USDT to {{ event.address }}
+    ```
+
+    <Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805974605-6j596je2zd-apps-ui-step-panel.webp?fm=auto&auto=compress%2Cformat" alt="The settings of a step" caption="A step of another scenario: Input on the left, Parameters in the middle, Output on the right" />
+  </Step>
+  <Step title="Say how it ended">
+    Add **Flow → Outcome** at the end: the label `Managers notified` and the tone **Success**. The label is what the list of runs shows, so a glance at the list tells you what happened.
+
+    A scenario that branches gets an **Outcome** at the end of each branch.
+  </Step>
+  <Step title="Test it">
+    Press **Test**. **Test Run** asks for the data of the trigger and for the answer of each step that would act in the vault or call an outside service, an example by default. Nothing is done for real: no action runs, no money moves, the run log stays clean.
+
+    <Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805977346-59u1bm23dda-apps-ui-test-run.webp?fm=auto&auto=compress%2Cformat" alt="The Test Run dialog" caption="Test Run of a longer scenario: every step that would act gets a sample answer" />
+
+    To try one step, press **Run Step** in its **Output** column. **Pin Response** keeps the answer of an HTTP request for the next tests. See [Test a scenario](/applications/scenarios/testing).
+  </Step>
+  <Step title="Save and switch it on">
+    Press **Create**. The scenario is stored as version 1, switched off. Press **Switch On**: from now on every deposit that fits the condition starts a run.
+
+    Every later save makes a new version. Runs in progress finish on the version they started with.
+  </Step>
+</Steps>
+
+## What a finished scenario looks like
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805971937-59ob7ydxs7x-apps-ui-editor.webp?fm=auto&auto=compress%2Cformat" alt="A scenario on the canvas" caption="A scenario that gives a shop an address for an order, waits for the payment and handles a full, partial and missing payment. It is built step by step in the cookbook" />
+
+The whole scenario is taken apart in [Accept payments for orders](/applications/cookbook/checkout).
+
+## Working on the canvas
+
+| Tool | What it does |
+|---|---|
+| Undo and Redo | The arrows at the top step back and forth through your changes |
+| Zoom and fit | The controls in the corner zoom in and out and fit the whole scenario on the screen |
+| Tidy Up | Arranges the steps neatly, in the same order |
+| Notes | A note on a step, up to 1,000 characters, or a sticky note next to the steps. They do not affect how the scenario works |
+| Duplicate | Copies a step with its settings |
+| Deactivate step | Makes runs skip the step and the steps inside it. Handy while you are building: a deactivated step may even be unfinished |
+| Problems | The editor checks every field as you type and lists what has to be fixed before the scenario can be saved |
+
+## Before you switch it on
+
+- Every branch ends with an **Outcome**, so the list of runs explains itself.
+- The run condition is as narrow as it can be. A scenario that starts on every deposit does work nobody asked for.
+- Values that may be missing are wrapped in `ifEmpty`. Missing data stops a step on purpose: see [Data and formulas](/applications/scenarios/data).
+- **Notify about failures** is on in **Settings**, so the people who manage the application learn about a failed run.
+
+## Next
+
+<Columns cols="2">
+  <Card title="Watch and debug runs" href="/applications/ui/runs" icon="history">
+    Read the log of a run and find why it stopped.
+  </Card>
+  <Card title="Scenario cookbook" href="/applications/cookbook/overview" icon="book-open">
+    Seven complete scenarios to copy and adapt.
+  </Card>
+</Columns>

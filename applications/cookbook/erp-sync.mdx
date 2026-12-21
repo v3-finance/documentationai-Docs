@@ -1,0 +1,72 @@
+---
+title: "Post settled payments to accounting"
+description: "When an expected payment from a customer is settled, post a receipt to your ERP; retry when it is down, and tell people to post it by hand if it stays down."
+---
+
+Expected payments live in the V3 calendar: invoices to customers, rent, subscriptions. When one is settled in full, accounting should know without anyone copying numbers. This scenario posts a receipt to the ERP as soon as it happens.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806844861-htymu5afyd6-apps-canvas-erp-v3.webp?fm=auto&auto=compress%2Cformat" alt="The accounting scenario on the canvas" caption="The payment details go to the ERP. If the ERP fails after retries, the error branch tells people to post it by hand" />
+
+- **Starts:** On event: Calendar payment settled
+- **Moves money:** No
+- **Rights of the application:** Payments, People
+- **Also needs:** An access key `ERP_TOKEN` for `erp.example.com`
+- **Switched on by:** A vault administrator, because it sends an access key
+
+## Build it
+
+**Trigger: On event, Calendar payment settled**, with a run condition: `{{ event.direction }}` equals **To Receive**. Payments the vault makes are left out.
+
+| # | Step | Kind | Settings |
+|---|---|---|---|
+| 1 | Payment details | Payment details | Payment `{{ event.paymentId }}` |
+| 2 | Post a receipt to the ERP | HTTP Request | Below |
+| 3 | Outcome | Outcome | `Posted to the ERP: {{ event.title }}`, Success |
+
+**Post a receipt to the ERP:**
+
+| Setting | Value |
+|---|---|
+| Method and address | `POST https://erp.example.com/api/receipts` |
+| Header | `Authorization: Bearer {{ secret("ERP_TOKEN") }}` |
+| Body | JSON, below |
+| Retry on Failure | 3 tries, 60 seconds apart |
+| On Error | Continue on the Error Branch |
+
+```json
+{
+  "externalId": "{{ event.paymentId }}",
+  "title": "{{ event.title }}",
+  "amount": "{{ event.amountDecimal }}",
+  "asset": "{{ upper(event.asset) }}",
+  "deal": "{{ steps.payment.output.deal.title }}"
+}
+```
+
+**The error branch:** a **Notification** to people with the “Manage” level — `Could not post {{ event.title }} to the ERP` — and an **Outcome** `Post it by hand` that needs attention. The run ends as completed: the scenario has dealt with the error, and the people know what to do.
+
+## Why it is built this way
+
+- **The payment id is the external id.** If the ERP receives the same receipt twice — after a retry whose first answer was lost — it can recognize it by `externalId`. Every request also carries an `Idempotency-Key` that stays the same on retries.
+- **Retries only for what can pass.** **Retry on Failure** repeats a request that got no answer, a `5xx` or a `429`. A `4xx` means the ERP refused the receipt as it is, and repeating it would not help.
+- **A fallback that people see.** After the last try, the error branch turns a technical failure into a clear task on the phones of the people who manage the application.
+
+## What the runs look like
+
+A run for “Invoice 1043”, 1,200.00 USDT from a customer: the details were read, the ERP accepted the receipt, and the run ended with `Posted to the ERP: Invoice 1043`.
+
+## A subscription instead of a scenario
+
+If your ERP integration is a service you write and run anyway, a [subscription](/applications/receive-events) is the other way to do it: V3 Finance sends `payment.settled` to your endpoint, retries for almost a day, and your code posts the receipt. Choose the scenario when the ERP already has an HTTP API and you want no code of your own; choose the subscription when you need logic the steps do not cover.
+
+| | Scenario | Subscription |
+|---|---|---|
+| Your code | None | An endpoint that checks the signature |
+| Retries | Up to 3, then the error branch | For almost a day, then the subscription stops |
+| Where to see what happened | Runs on the site | API → Subscriptions, and your own logs |
+
+## Change it
+
+- **Payments the vault makes.** A second scenario with direction **To Pay** can post payables the same way.
+- **Only some payments.** Narrow the run condition by deal or counterparty: `{{ event.dealId }}` equals a deal chosen from the list.
+- **Keep a copy.** Insert a row into a table with the payment id and the ERP's answer, so you can find what was posted without opening the ERP.

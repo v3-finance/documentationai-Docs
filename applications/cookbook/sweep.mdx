@@ -1,0 +1,99 @@
+---
+title: "Collect money on the main address"
+description: "Two ways to gather money from many addresses on Treasury: after each deposit, with people deciding on risky senders, or all at once on request."
+---
+
+Payments for orders land on many addresses, one per order. Keeping them there makes balances hard to read and payouts hard to make. These two scenarios bring the money to one main address, **Treasury**.
+
+| | After each deposit | All at once |
+|---|---|---|
+| Starts | On event: Deposit credited | By webhook, from your system or a scheduler of yours |
+| Good for | A steady flow of payments | A daily or weekly clean-up, small balances |
+| Risk check | Yes, before moving | Not needed: the money was checked when it arrived |
+
+Both send money, so both need a policy and a signature. The policy can be as narrow as **“only to addresses of the vault”**: then no mistake in the scenario can send money outside.
+
+## After each deposit
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806833749-u3kn8ibobxf-apps-canvas-sweep-v3.webp?fm=auto&auto=compress%2Cformat" alt="The sweep scenario on the canvas" caption="The sender is checked first. A risky or unchecked sender needs a decision; then the deposit moves to Treasury" />
+
+- **Rights of the application:** AML, People
+- **Policy:** Transfers only to addresses of the vault
+- **Switched on by:** A vault administrator, with a signature on the phone
+
+**Trigger: On event, Deposit credited**, with a run condition — all of:
+
+| Value | Check | Compared with |
+|---|---|---|
+| `{{ event.asset }}` | equals | USDT |
+| `{{ event.amountDecimal }}` | is at least | `100` |
+| `{{ event.addressId }}` | is not | Treasury, chosen from the list |
+
+The last line matters: without it, the transfer to Treasury would itself be a deposit to an address of the application, and the scenario would start again. (Such a chain is cut off after five runs anyway, but it should never begin.)
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805969071-9mim9edymu8-apps-ui-trigger-condition.webp?fm=auto&auto=compress%2Cformat" alt="The run condition of the sweep scenario" caption="The run condition, with the values of the last deposit on the right" />
+
+**Steps:**
+
+| # | Step | Kind | Settings |
+|---|---|---|---|
+| 1 | Check the sender | AML Check | Address `{{ event.fromAddress }}`, network `{{ event.network }}`. **Retry on Failure** if the check could not be made |
+| 2 | Risky or not checked? | Condition | `{{ steps.aml.output.level }}` is one of: high, critical, not checked |
+| 3 | Ask the managers | Request a decision | On the **Yes** branch. People with the “Manage” level, 1 must agree, wait up to a day. Question: `Deposit of {{ event.amountDecimal }} USDT, sender risk: {{ steps.aml.output.level }}. Move it to Treasury?` |
+| 4 | Move to Treasury | Transfer | From `{{ event.addressId }}` to Treasury, USDT, `{{ event.amountDecimal }}`, comment `Sweep to Treasury` |
+| 5 | Outcome | Outcome | `Moved {{ event.amountDecimal }} USDT to Treasury`, Success |
+
+The **Not approved** branch of step 3 ends with an **Outcome** `Left on the address` that needs attention: the money stays where it arrived, and an AML officer can look at it.
+
+<Callout kind="alert">
+  A risk that could not be checked is not a low risk. The condition sends **not checked** to people, just like high and critical.
+</Callout>
+
+**What the runs look like:** a 500.00 USDT deposit from a high-risk sender waited for a manager, was approved and moved; deposits of 310.00 and 120.00 USDT from clean senders moved at once.
+
+### Variations
+
+- **Leave a reserve.** Move `{{ event.amountDecimal }}` minus a fixed amount, or check **Address Balance** first and move what is above a threshold.
+- **Several tokens.** Remove the token from the run condition and use `{{ event.asset }}` in the transfer. Each token moves on its own; amounts of different tokens are never added up.
+- **Mark it.** Add **Categorize operation** on the deposit before the transfer, so reports show which deposits were swept.
+
+## All at once, on request
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806850448-b1tmytby2it-apps-canvas-collect-v3.webp?fm=auto&auto=compress%2Cformat" alt="The collect scenario on the canvas" caption="Find the addresses that hold money, stop if there are none, otherwise move each balance to Treasury" />
+
+- **Rights of the application:** None beyond the policy
+- **Policy:** Transfers only to addresses of the vault
+- **Switched on by:** A vault administrator, with a signature on the phone
+
+**Trigger: By webhook**, with one field: `minimum`, “Leave addresses below, USDT”, an amount. Dust below it is not worth the transfer.
+
+**Steps:**
+
+| # | Step | Kind | Settings |
+|---|---|---|---|
+| 1 | Addresses with money | Find Addresses | USDT, minimum `{{ event.minimum }}`, except Treasury |
+| 2 | Anything to collect? | Condition | `{{ steps.find.output.total }}` equals `0` |
+| 3 | Outcome | Outcome | On the **Yes** branch: `Nothing to collect`, neutral |
+| 4 | For each address | For Each | On the **No** branch. List: `{{ steps.find.output.items }}` |
+| 5 | Move to Treasury | Transfer | Inside step 4. From `{{ item.addressId }}` to Treasury, USDT, `{{ item.availableDecimal }}`, comment `Collected to Treasury` |
+| 6 | Outcome | Outcome | `Collected {{ steps.find.output.sumDecimal }} USDT from {{ steps.each.output.count }} addresses`, Success |
+
+**Find Addresses** returns up to 100 addresses, fullest first. `total` and `sumDecimal` count everything found, and `truncated` is true when there are more than returned. **For Each** takes up to 100 items too, so one run handles one batch: when `truncated` is true, start the scenario again for the rest. The label of step 6 then counts the whole sum, not only this batch.
+
+Each transfer inside **For Each** has its own idempotency. If the run fails halfway and you start the work again, addresses already emptied simply have nothing left to move.
+
+**Start it** from your server on any schedule you keep, with a fresh idempotency key each time:
+
+```bash
+curl https://connect.v3.finance/hooks/scn_1e50 \
+  -H "Authorization: Bearer $SCENARIO_KEY" \
+  -H "Idempotency-Key: collect-2026-12-21" \
+  -H "Content-Type: application/json" \
+  -d '{"minimum":"10"}'
+```
+
+Using the date in the key means a second start on the same day finds the same run instead of collecting twice.
+
+## The same with the API
+
+If your service already runs on the API, the same job is a few lines of code: see [Collect money on one address](/applications/recipes/sweep).
