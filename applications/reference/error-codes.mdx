@@ -145,6 +145,9 @@ Webhooks that start scenarios have a few codes of their own: see [Scenario webho
 | `PAYMENT_HAS_OPERATIONS` | 409 | The payment has linked operations: close it instead of cancelling |
 | `PAYMENT_RESERVED` | 409 | Money is reserved for this payment: a person has to release it first |
 | `DEAL_NOT_FOUND` | 404 | There is no such deal in this vault |
+| `PAYMENT_REQUEST_INVALID` | 409 | The payment request does not fit: see the reason |
+| `PAYMENT_REQUEST_NOT_FOUND` | 404 | The application has no such payment request |
+| `PAYMENT_REQUEST_LIMIT` | 409 | The application has submitted too many payment requests within a day |
 
 ## People and drafts
 

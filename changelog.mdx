@@ -3,6 +3,15 @@ title: "Changelog"
 description: "What is new in V3 Custody, the apps and the Application API."
 ---
 
+<Update label="2026-12-21" description="Payment requests from applications" tags={["Applications", "Payment requests", "Web"]}>
+
+- **Payment requests from your systems.** An application submits payment requests to the vault; its people decide on them and pay from their phones. See [Payment requests](/applications/payment-requests).
+- **Requests from Apps** in **Payments** on the web, with a push to the people of the application.
+- **Two new events**, `paymentRequest.decided` and `paymentRequest.updated`: the decision, every transfer with its hash and the progress of the payment.
+- **A guide for brokers:** [Take orders from a broker](/applications/integrate/broker).
+
+</Update>
+
 <Update label="2026-12-20" description="Application API and SDK" tags={["Applications", "API", "SDK"]}>
 
 - **Application API.** Your own software can act in the name of an application at `connect.v3.finance`: create addresses, send transfers, read operations, manage expected payments and counterparties. See [Applications](/applications/overview).

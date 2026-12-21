@@ -1,6 +1,6 @@
 ---
 title: "Rights and policies"
-description: "What an application may do by itself: six rights, its own policies, and the vault's AML rules on top."
+description: "What an application may do by itself: seven rights, its own policies, and the vault's AML rules on top."
 ---
 
 A new application may do **nothing** but read its own data. What it may do is opened by a V3 Finance platform administrator in two ways: rights answer “yes or no”, policies answer “how much, where to and with whose signature”.
@@ -16,9 +16,10 @@ The same limits hold for everything that acts in the name of the application, a 
 | Drafts | Prepare transfers for people to send |
 | Categories | Set the category and the counterparty of operations |
 | Payments | Keep expected payments and deals |
+| Payment requests | Submit payment requests: people of the vault decide on them and pay |
 | AML | Check outside addresses for risk |
 
-Reading needs no right: balances, operations, the directory and rates are always available, within the [data the application may read](/applications/manage/data-access). So is taking back what the application has started: a question or a draft.
+Reading needs no right: balances, operations, the directory and rates are always available, within the [data the application may read](/applications/manage/data-access). So is taking back what the application has started: a question, a draft or a payment request.
 
 An action without its right is refused with `APPLICATION_NOT_PERMITTED`. What is allowed now is on the application's **Overview**, in the card **The Application May**.
 
