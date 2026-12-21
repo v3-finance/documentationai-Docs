@@ -628,6 +628,11 @@
                 "icon": "calendar"
               },
               {
+                "title": "Payment requests",
+                "path": "applications/payment-requests",
+                "icon": "receipt-text"
+              },
+              {
                 "title": "Operations, risk and rates",
                 "path": "applications/operations-and-risk",
                 "icon": "search"
@@ -657,6 +662,11 @@
                 "title": "Connect an accounting system",
                 "path": "applications/integrate/accounting",
                 "icon": "book-open-check"
+              },
+              {
+                "title": "Take orders from a broker",
+                "path": "applications/integrate/broker",
+                "icon": "handshake"
               }
             ]
           },
@@ -776,6 +786,11 @@
                 "title": "People",
                 "path": "applications/reference/people",
                 "icon": "users"
+              },
+              {
+                "title": "Payment requests",
+                "path": "applications/reference/payment-requests",
+                "icon": "receipt-text"
               },
               {
                 "title": "Expected payments and deals",

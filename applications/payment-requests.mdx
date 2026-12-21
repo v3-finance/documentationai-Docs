@@ -1,0 +1,95 @@
+---
+title: "Payment requests"
+description: "Send payment requests to the vault from your system and follow how its people decide on them and pay them."
+---
+
+A **payment request** asks the vault to pay: how much, in which token and to which address. Your service only submits it. The vault's people decide on it and pay it from their phones, with their own policies, limits and signatures. Your service learns every step from events.
+
+```mermaid
+flowchart LR
+  A["Your system"] -->|"paymentRequest.create"| B["Request in the vault"]
+  B -->|"push and list"| C["People of the vault"]
+  C -->|"Create Payment"| D["Expected payment"]
+  C -->|"Reject"| E["Rejected"]
+  D -->|"they pay from their phones"| F["Transfers"]
+  B -. "paymentRequest.decided" .-> A
+  F -. "paymentRequest.updated" .-> A
+```
+
+It suits any system that decides **what** to pay but must not hold the keys to the money: a broker sending its clients' orders, a marketplace with seller payouts, a back office with refunds.
+
+## Submit
+
+```typescript
+const result = await app.paymentRequest.create(
+  {
+    reference: 'ORD-48213',
+    title: 'Order ORD-48213: payout to a client',
+    amountDecimal: '2500',
+    asset: 'usdt',
+    recipientAddress: 'TExampleAddressOfTheRecipient',
+    comment: 'Rate fixed until 18:00 UTC',
+  },
+  { idempotencyKey: 'order-ORD-48213' },
+)
+const { requestId } = result.output
+```
+
+- **`reference`** is your own number. It comes back in every answer and event, so you never need to store our id. `paymentRequest.get` finds the newest request with it.
+- **`asset`** is a token code from `GET /me`; the network comes with it. The address is checked against that network before the request is created.
+- **`dueAt`**, **`comment`** and **`counterpartyId`** are optional. A counterparty is only a hint for the people: the address is not added to the directory by the request.
+- The **idempotency key** protects from a double request: a repeat with the same key returns the same request, a repeat with the same key and other fields is refused with `IDEMPOTENCY_KEY_REUSED`.
+
+Nothing here moves money and nothing needs a signature. A request waits for a decision for 30 days, then it expires.
+
+## What people see
+
+Everyone with a role in the application gets a push with the amount and the title. The request is in **Payments → Requests from Apps** in the web app, with the application's name and your reference. A person opens it, may correct the fields, chooses the vault's address to pay from and presses **Create Payment** or **Reject**.
+
+**Create Payment** makes an [expected payment](/applications/expected-payments). The money is then sent from a phone, as any transfer of the vault: in one transfer or in several.
+
+## Follow the outcome
+
+Two events tell your service everything. An administrator subscribes your address to them in the **API** section of the application, or a scenario starts on them.
+
+| Event | When | What to do |
+|---|---|---|
+| `paymentRequest.decided` | People created a payment from it (`accepted`), rejected it (`rejected`, with `rejectReason`), you withdrew it (`withdrawn`), or 30 days passed (`expired`) | Mark the order. Everything except `accepted` is final |
+| `paymentRequest.updated` | Money was reserved, a transfer started, was sent (with `txHash`) or failed, the payment was changed, closed or cancelled | Show progress. `request.status` says where the request stands as a whole |
+
+Every event carries the whole request as it is now, so the order of events does not matter: keep the newest `request`.
+
+| `request.status` | What it means |
+|---|---|
+| `pending` | Waits for a decision |
+| `accepted` | A payment is created, nothing is sent yet |
+| `partially_sent` | A part is sent |
+| `sent` | All of it is sent |
+| `cancelled` | People cancelled the payment after accepting the request |
+| `rejected` | Rejected by people |
+| `withdrawn` | Withdrawn by your service |
+| `expired` | Not decided within 30 days |
+
+`request.payment` holds the numbers: `sentDecimal`, `inProgressDecimal`, `reservedDecimal`, `remainingDecimal`, the vault's `payerAddress` and the list of `transfers` with their hashes.
+
+<Callout kind="info">
+  “Sent” means the network accepted the transfer: the same as `confirmed` of any transfer in V3 Custody.
+</Callout>
+
+## Withdraw
+
+While a request waits for a decision, your service may withdraw it:
+
+```typescript
+await app.paymentRequest.withdraw({ requestId }, { idempotencyKey: 'order-ORD-48213-withdraw' })
+```
+
+A decided request stays as it is, and the answer says how it was decided. A request of another application cannot be read or withdrawn.
+
+## What it needs
+
+- The application right **Payment requests**, opened by a V3 Finance platform administrator. See [Rights and policies](/applications/manage/rights-and-policies).
+- With a key, the scope `payment_requests`.
+- A limit of 500 new requests a day per application.
+
+Every field and answer is in the [reference](/applications/reference/payment-requests).

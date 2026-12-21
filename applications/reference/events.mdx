@@ -380,3 +380,376 @@ An expected payment was settled in full.
     Id of the deal
   </ResponseField>
 </Expandable>
+
+## paymentRequest.decided
+
+A payment request was decided: people created a payment or declined it, the application withdrew it, or it expired.
+
+```json
+{
+  "id": "paymentRequest.decided:preq_3b91",
+  "kind": "paymentRequest.decided",
+  "occurredAt": "2026-12-20T09:00:00.000Z",
+  "callId": null,
+  "payload": {
+    "requestId": "preq_3b91",
+    "reference": "ORD-48213",
+    "decision": "accepted",
+    "rejectReason": null,
+    "request": {
+      "requestId": "preq_3b91",
+      "reference": "ORD-48213",
+      "status": "accepted",
+      "title": "Order ORD-48213: payout to a client",
+      "amountDecimal": "2500",
+      "asset": "usdt",
+      "symbol": "USDT",
+      "network": "tron",
+      "recipientAddress": "TExampleAddressOfTheRecipient",
+      "dueAt": null,
+      "comment": "Rate fixed until 18:00 UTC",
+      "createdAt": "2026-12-21T10:00:00.000Z",
+      "expiresAt": "2027-01-20T10:00:00.000Z",
+      "decidedAt": "2026-12-21T10:05:00.000Z",
+      "rejectReason": null,
+      "payment": {
+        "paymentId": "pay_2e6a",
+        "title": "Order ORD-48213: payout to a client",
+        "amountDecimal": "2500",
+        "asset": "usdt",
+        "symbol": "USDT",
+        "network": "tron",
+        "recipientAddress": "TExampleAddressOfTheRecipient",
+        "payerAddress": "TExampleAddressOfTheApplication",
+        "dueAt": null,
+        "sentDecimal": "0",
+        "inProgressDecimal": "0",
+        "reservedDecimal": "0",
+        "remainingDecimal": "2500",
+        "closed": false,
+        "transfers": []
+      }
+    }
+  }
+}
+```
+
+<Expandable title="Fields of the payload" default-open="false">
+  <ResponseField name="requestId" field-type="string" required="true">
+    Id of the payment request
+  </ResponseField>
+  <ResponseField name="reference" field-type="string | null" required="true">
+    Your own reference, e.g. the order number in your system, up to 100 characters. Events carry it, so you can match them
+  </ResponseField>
+  <ResponseField name="decision" field-type="string" enum="accepted,rejected,withdrawn,expired" required="true">
+    `accepted` — people created a payment, `rejected` — declined, `withdrawn` — the application withdrew it, `expired` — nobody decided within 30 days
+  </ResponseField>
+  <ResponseField name="rejectReason" field-type="string | null" required="true">
+    Why people declined it, in their words; null when it was not declined
+  </ResponseField>
+  <ResponseField name="request" field-type="object" required="true">
+    The payment request as it is now
+
+    <ResponseField name="requestId" field-type="string" required="true">
+      Id of the payment request
+    </ResponseField>
+    <ResponseField name="reference" field-type="string | null" required="true">
+      Your own reference, e.g. the order number in your system, up to 100 characters. Events carry it, so you can match them
+    </ResponseField>
+    <ResponseField name="status" field-type="string" enum="pending,accepted,partially_sent,sent,cancelled,rejected,withdrawn,expired" required="true">
+      `pending` — waits for people; `accepted` — people created a payment, no money yet; `partially_sent` / `sent` — part or all of it is sent; `cancelled` — people cancelled the payment; `rejected` — declined; `withdrawn` — withdrawn by the application; `expired` — nobody decided within 30 days
+    </ResponseField>
+    <ResponseField name="title" field-type="string" required="true">
+      Title
+    </ResponseField>
+    <ResponseField name="amountDecimal" field-type="string" required="true">
+      Amount in whole units of the token, a decimal string: `"12.5"`
+    </ResponseField>
+    <ResponseField name="asset" field-type="string" required="true">
+      Token code from `GET /me`, e.g. `usdt`
+    </ResponseField>
+    <ResponseField name="symbol" field-type="string" required="true">
+      Ticker, e.g. `USDT`
+    </ResponseField>
+    <ResponseField name="network" field-type="string" required="true">
+      Short name of the network, e.g. `tron`
+    </ResponseField>
+    <ResponseField name="recipientAddress" field-type="string" required="true">
+      Where the money is to go: the address in the network
+    </ResponseField>
+    <ResponseField name="dueAt" field-type="string | null" required="true">
+      When the payment is expected
+    </ResponseField>
+    <ResponseField name="comment" field-type="string | null" required="true">
+      Comment for the people who decide, up to 2000 characters
+    </ResponseField>
+    <ResponseField name="createdAt" field-type="string" required="true">
+      When it happened
+    </ResponseField>
+    <ResponseField name="expiresAt" field-type="string" required="true">
+      When the request expires if nobody decides it
+    </ResponseField>
+    <ResponseField name="decidedAt" field-type="string | null" required="true">
+      When it was decided; null — not yet
+    </ResponseField>
+    <ResponseField name="rejectReason" field-type="string | null" required="true">
+      Why people declined it, in their words; null when it was not declined
+    </ResponseField>
+    <ResponseField name="payment" field-type="object | null" required="true">
+      The payment people created from the request; null — not accepted yet. Its fields may differ from the request: people may change them
+
+      <ResponseField name="paymentId" field-type="string" required="true">
+        Id of the expected payment
+      </ResponseField>
+      <ResponseField name="title" field-type="string" required="true">
+        Title
+      </ResponseField>
+      <ResponseField name="amountDecimal" field-type="string" required="true">
+        Amount in whole units of the token, a decimal string: `"12.5"`
+      </ResponseField>
+      <ResponseField name="asset" field-type="string" required="true">
+        Token code from `GET /me`, e.g. `usdt`
+      </ResponseField>
+      <ResponseField name="symbol" field-type="string" required="true">
+        Ticker, e.g. `USDT`
+      </ResponseField>
+      <ResponseField name="network" field-type="string" required="true">
+        Short name of the network, e.g. `tron`
+      </ResponseField>
+      <ResponseField name="recipientAddress" field-type="string | null" required="true">
+        Where the money is to go: the address in the network
+      </ResponseField>
+      <ResponseField name="payerAddress" field-type="string | null" required="true">
+        The vault address people pay from; null — not chosen yet
+      </ResponseField>
+      <ResponseField name="dueAt" field-type="string | null" required="true">
+        When the payment is expected
+      </ResponseField>
+      <ResponseField name="sentDecimal" field-type="string" required="true">
+        What has already been sent
+      </ResponseField>
+      <ResponseField name="inProgressDecimal" field-type="string" required="true">
+        What is on its way: transfers sent or waiting for signatures
+      </ResponseField>
+      <ResponseField name="reservedDecimal" field-type="string" required="true">
+        What is reserved for the payment on the paying address
+      </ResponseField>
+      <ResponseField name="remainingDecimal" field-type="string" required="true">
+        What is still expected
+      </ResponseField>
+      <ResponseField name="closed" field-type="boolean" required="true">
+        The payment is closed or cancelled
+      </ResponseField>
+      <ResponseField name="transfers" field-type="array" required="true">
+        Transfers sent for the payment
+
+        <ResponseField name="transferId" field-type="string" required="true">
+          Id of the transfer
+        </ResponseField>
+        <ResponseField name="txHash" field-type="string | null" required="true">
+          Transaction hash in the network; null — not in the network yet
+        </ResponseField>
+        <ResponseField name="amountDecimal" field-type="string" required="true">
+          Amount in whole units of the token, a decimal string: `"12.5"`
+        </ResponseField>
+        <ResponseField name="sentAt" field-type="string | null" required="true">
+          When it was sent
+        </ResponseField>
+      </ResponseField>
+    </ResponseField>
+  </ResponseField>
+</Expandable>
+
+## paymentRequest.updated
+
+Something happened to the payment of an accepted request: money reserved, a transfer started, sent or failed, the payment closed.
+
+```json
+{
+  "id": "paymentRequest.updated:preq_3b91",
+  "kind": "paymentRequest.updated",
+  "occurredAt": "2026-12-20T09:00:00.000Z",
+  "callId": null,
+  "payload": {
+    "requestId": "preq_3b91",
+    "reference": "ORD-48213",
+    "change": "transfer_sent",
+    "amountDecimal": "1000",
+    "transferId": "tr_51d8",
+    "txHash": "7c2d4206c03a883dd9066d620335dc1be272a8dc733cfa3f6d10308faa37facc",
+    "request": {
+      "requestId": "preq_3b91",
+      "reference": "ORD-48213",
+      "status": "partially_sent",
+      "title": "Order ORD-48213: payout to a client",
+      "amountDecimal": "2500",
+      "asset": "usdt",
+      "symbol": "USDT",
+      "network": "tron",
+      "recipientAddress": "TExampleAddressOfTheRecipient",
+      "dueAt": null,
+      "comment": "Rate fixed until 18:00 UTC",
+      "createdAt": "2026-12-21T10:00:00.000Z",
+      "expiresAt": "2027-01-20T10:00:00.000Z",
+      "decidedAt": "2026-12-21T10:05:00.000Z",
+      "rejectReason": null,
+      "payment": {
+        "paymentId": "pay_2e6a",
+        "title": "Order ORD-48213: payout to a client",
+        "amountDecimal": "2500",
+        "asset": "usdt",
+        "symbol": "USDT",
+        "network": "tron",
+        "recipientAddress": "TExampleAddressOfTheRecipient",
+        "payerAddress": "TExampleAddressOfTheApplication",
+        "dueAt": null,
+        "sentDecimal": "1000",
+        "inProgressDecimal": "0",
+        "reservedDecimal": "0",
+        "remainingDecimal": "1500",
+        "closed": false,
+        "transfers": [
+          {
+            "transferId": "tr_51d8",
+            "txHash": "7c2d4206c03a883dd9066d620335dc1be272a8dc733cfa3f6d10308faa37facc",
+            "amountDecimal": "1000",
+            "sentAt": "2026-12-21T10:20:00.000Z"
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+<Expandable title="Fields of the payload" default-open="false">
+  <ResponseField name="requestId" field-type="string" required="true">
+    Id of the payment request
+  </ResponseField>
+  <ResponseField name="reference" field-type="string | null" required="true">
+    Your own reference, e.g. the order number in your system, up to 100 characters. Events carry it, so you can match them
+  </ResponseField>
+  <ResponseField name="change" field-type="string" enum="reserved,reserve_released,transfer_started,transfer_sent,transfer_failed,transfer_unlinked,updated,closed,cancelled,reopened" required="true">
+    What happened: `reserved` / `reserve_released` — money was reserved for the payment or released; `transfer_started`, `transfer_sent`, `transfer_failed` — a transfer started, was sent, did not leave; `transfer_unlinked` — a transfer was unlinked from the payment; `updated`, `closed`, `cancelled`, `reopened` — the payment was changed, closed, cancelled, reopened
+  </ResponseField>
+  <ResponseField name="amountDecimal" field-type="string | null" required="true">
+    Amount in whole units of the token, a decimal string: `"12.5"`
+  </ResponseField>
+  <ResponseField name="transferId" field-type="string | null" required="true">
+    Id of the transfer
+  </ResponseField>
+  <ResponseField name="txHash" field-type="string | null" required="true">
+    Transaction hash in the network; null — not in the network yet
+  </ResponseField>
+  <ResponseField name="request" field-type="object" required="true">
+    The payment request as it is now
+
+    <ResponseField name="requestId" field-type="string" required="true">
+      Id of the payment request
+    </ResponseField>
+    <ResponseField name="reference" field-type="string | null" required="true">
+      Your own reference, e.g. the order number in your system, up to 100 characters. Events carry it, so you can match them
+    </ResponseField>
+    <ResponseField name="status" field-type="string" enum="pending,accepted,partially_sent,sent,cancelled,rejected,withdrawn,expired" required="true">
+      `pending` — waits for people; `accepted` — people created a payment, no money yet; `partially_sent` / `sent` — part or all of it is sent; `cancelled` — people cancelled the payment; `rejected` — declined; `withdrawn` — withdrawn by the application; `expired` — nobody decided within 30 days
+    </ResponseField>
+    <ResponseField name="title" field-type="string" required="true">
+      Title
+    </ResponseField>
+    <ResponseField name="amountDecimal" field-type="string" required="true">
+      Amount in whole units of the token, a decimal string: `"12.5"`
+    </ResponseField>
+    <ResponseField name="asset" field-type="string" required="true">
+      Token code from `GET /me`, e.g. `usdt`
+    </ResponseField>
+    <ResponseField name="symbol" field-type="string" required="true">
+      Ticker, e.g. `USDT`
+    </ResponseField>
+    <ResponseField name="network" field-type="string" required="true">
+      Short name of the network, e.g. `tron`
+    </ResponseField>
+    <ResponseField name="recipientAddress" field-type="string" required="true">
+      Where the money is to go: the address in the network
+    </ResponseField>
+    <ResponseField name="dueAt" field-type="string | null" required="true">
+      When the payment is expected
+    </ResponseField>
+    <ResponseField name="comment" field-type="string | null" required="true">
+      Comment for the people who decide, up to 2000 characters
+    </ResponseField>
+    <ResponseField name="createdAt" field-type="string" required="true">
+      When it happened
+    </ResponseField>
+    <ResponseField name="expiresAt" field-type="string" required="true">
+      When the request expires if nobody decides it
+    </ResponseField>
+    <ResponseField name="decidedAt" field-type="string | null" required="true">
+      When it was decided; null — not yet
+    </ResponseField>
+    <ResponseField name="rejectReason" field-type="string | null" required="true">
+      Why people declined it, in their words; null when it was not declined
+    </ResponseField>
+    <ResponseField name="payment" field-type="object | null" required="true">
+      The payment people created from the request; null — not accepted yet. Its fields may differ from the request: people may change them
+
+      <ResponseField name="paymentId" field-type="string" required="true">
+        Id of the expected payment
+      </ResponseField>
+      <ResponseField name="title" field-type="string" required="true">
+        Title
+      </ResponseField>
+      <ResponseField name="amountDecimal" field-type="string" required="true">
+        Amount in whole units of the token, a decimal string: `"12.5"`
+      </ResponseField>
+      <ResponseField name="asset" field-type="string" required="true">
+        Token code from `GET /me`, e.g. `usdt`
+      </ResponseField>
+      <ResponseField name="symbol" field-type="string" required="true">
+        Ticker, e.g. `USDT`
+      </ResponseField>
+      <ResponseField name="network" field-type="string" required="true">
+        Short name of the network, e.g. `tron`
+      </ResponseField>
+      <ResponseField name="recipientAddress" field-type="string | null" required="true">
+        Where the money is to go: the address in the network
+      </ResponseField>
+      <ResponseField name="payerAddress" field-type="string | null" required="true">
+        The vault address people pay from; null — not chosen yet
+      </ResponseField>
+      <ResponseField name="dueAt" field-type="string | null" required="true">
+        When the payment is expected
+      </ResponseField>
+      <ResponseField name="sentDecimal" field-type="string" required="true">
+        What has already been sent
+      </ResponseField>
+      <ResponseField name="inProgressDecimal" field-type="string" required="true">
+        What is on its way: transfers sent or waiting for signatures
+      </ResponseField>
+      <ResponseField name="reservedDecimal" field-type="string" required="true">
+        What is reserved for the payment on the paying address
+      </ResponseField>
+      <ResponseField name="remainingDecimal" field-type="string" required="true">
+        What is still expected
+      </ResponseField>
+      <ResponseField name="closed" field-type="boolean" required="true">
+        The payment is closed or cancelled
+      </ResponseField>
+      <ResponseField name="transfers" field-type="array" required="true">
+        Transfers sent for the payment
+
+        <ResponseField name="transferId" field-type="string" required="true">
+          Id of the transfer
+        </ResponseField>
+        <ResponseField name="txHash" field-type="string | null" required="true">
+          Transaction hash in the network; null — not in the network yet
+        </ResponseField>
+        <ResponseField name="amountDecimal" field-type="string" required="true">
+          Amount in whole units of the token, a decimal string: `"12.5"`
+        </ResponseField>
+        <ResponseField name="sentAt" field-type="string | null" required="true">
+          When it was sent
+        </ResponseField>
+      </ResponseField>
+    </ResponseField>
+  </ResponseField>
+</Expandable>

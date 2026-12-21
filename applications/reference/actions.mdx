@@ -44,6 +44,14 @@ In the examples `app` is the client from the [TypeScript SDK](/applications/type
 | [`decision.request`](/applications/reference/people#decisionrequest) | Ask the application's people for a decision: they answer on their phones, the outcome comes as an `approval.resolved` event | `people` |
 | [`decision.cancel`](/applications/reference/people#decisioncancel) | Withdraw your request for a decision. A decided one is left as is and its outcome is returned | `people` |
 
+## Payment requests
+
+| Action | What it does | Scope |
+|---|---|---|
+| [`paymentRequest.create`](/applications/reference/payment-requests#paymentrequestcreate) | Submit a payment request: people of the vault decide and pay | `payment_requests` |
+| [`paymentRequest.get`](/applications/reference/payment-requests#paymentrequestget) | **Read.** Get a payment request of this application: by id, or the newest with a reference | `payment_requests` |
+| [`paymentRequest.withdraw`](/applications/reference/payment-requests#paymentrequestwithdraw) | Withdraw a payment request of this application while it is not decided | `payment_requests` |
+
 ## Expected payments and deals
 
 | Action | What it does | Scope |

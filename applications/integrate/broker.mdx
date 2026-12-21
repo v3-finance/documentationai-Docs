@@ -1,0 +1,102 @@
+---
+title: "Take orders from a broker"
+description: "An OTC desk or any external system sends payment orders to the vault and learns that they were accepted, reserved, paid in part or in full — while only the vault's people move money."
+---
+
+An OTC broker agrees a deal with its client and needs your organization to pay. The broker should know every step, and nobody outside your organization should be able to move your money. An application with the **Payment requests** right does exactly this: the broker submits, your people decide and pay from their phones, events go back to the broker.
+
+```mermaid
+sequenceDiagram
+  participant B as Broker
+  participant A as Application
+  participant P as People of the vault
+  B->>A: paymentRequest.create (reference: ORD-48213)
+  A->>P: push, “Requests from Apps”
+  P->>A: Create Payment, choose the paying address
+  A-->>B: paymentRequest.decided — accepted
+  P->>A: send 1,000 USDT from the phone
+  A-->>B: paymentRequest.updated — transfer_sent, partially_sent
+  P->>A: send 1,500 USDT
+  A-->>B: paymentRequest.updated — transfer_sent, sent
+```
+
+| What | How |
+|---|---|
+| Orders to the vault | The broker's code with an API key, scope `payment_requests` |
+| Outcome back to the broker | A subscription to `paymentRequest.decided` and `paymentRequest.updated` |
+| Decisions and money | People with a role in the application, on their phones |
+
+## Set it up
+
+<Steps>
+  <Step title="Create the application" title-type="h3">
+    For example, “OTC desk”. Give the role to the people who decide on orders: they get the pushes. See [Create an application](/applications/manage/create).
+  </Step>
+  <Step title="Ask for the right" title-type="h3">
+    A V3 Finance platform administrator switches on **Payment requests**. The application needs no transfer policy: it never sends money itself.
+  </Step>
+  <Step title="Issue a key" title-type="h3">
+    In the **API** section, with the scope `payment_requests` only. Give it to the broker. See [API keys](/applications/keys).
+  </Step>
+  <Step title="Add a subscription" title-type="h3">
+    In the **API** section, a subscription with the broker's address and the two events `paymentRequest.decided` and `paymentRequest.updated`. Give the secret to the broker. See [Receive events](/applications/receive-events).
+  </Step>
+</Steps>
+
+## The broker's side
+
+Submit each order once, with the order number as the reference and the idempotency key:
+
+```typescript
+import { ApplicationClient } from '@v3finance/applications-sdk'
+
+const app = new ApplicationClient({ apiKey: process.env.V3_API_KEY! })
+
+export async function sendOrder(order: { id: string; client: string; address: string; amountDecimal: string }) {
+  await app.paymentRequest.create(
+    {
+      reference: order.id,
+      title: `${order.id}: payout to ${order.client}`,
+      amountDecimal: order.amountDecimal,
+      asset: 'usdt',
+      recipientAddress: order.address,
+    },
+    { idempotencyKey: `order-${order.id}` },
+  )
+}
+```
+
+Receive the events and keep the newest state of each order:
+
+```typescript
+import { verifyWebhook } from '@v3finance/applications-sdk'
+
+export async function onEvent(headers: Record<string, string>, body: Buffer) {
+  const event = await verifyWebhook({ headers, body, secret: process.env.V3_WEBHOOK_SECRET! })
+  if (event.kind !== 'paymentRequest.decided' && event.kind !== 'paymentRequest.updated') return
+  const { reference, request } = event.payload
+  await orders.update(reference, {
+    status: request.status, // pending, accepted, partially_sent, sent, rejected, …
+    sent: request.payment?.sentDecimal ?? '0',
+    reserved: request.payment?.reservedDecimal ?? '0',
+    hashes: request.payment?.transfers.map((t) => t.txHash) ?? [],
+  })
+}
+```
+
+The whole program is in `examples/05-payment-requests.ts` of the [TypeScript SDK](/applications/typescript-sdk).
+
+## What the broker can and cannot do
+
+| Can | Cannot |
+|---|---|
+| Submit orders, up to 500 a day | Send money or choose the paying address |
+| Read the state of its own orders | See other orders, balances or people of the vault |
+| Withdraw an order until it is decided | Change an order after it is submitted |
+| Learn every transfer with its hash | Approve anything |
+
+The broker's key cannot move money however it is used. A wrong or stolen key can only add requests that your people will see and reject.
+
+## Your people's side
+
+A new order arrives as a push. In the web app it is in **Payments → Requests from Apps**: the amount, the broker's reference and the comment. A person checks it, picks the vault's address to pay from and presses **Create Payment**. Then the payment is paid from a phone, at once or in parts, with the vault's usual policies and signatures. See [Decide on a payment request](/payment-requests/decide).
