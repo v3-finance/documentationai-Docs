@@ -1,0 +1,97 @@
+---
+title: "Build with the assistant"
+description: "Describe a scenario in plain words, and the assistant in the editor builds it, changes it, explains it and fixes errors, while you stay in control of saving and switching on."
+---
+
+The **Assistant** is a chat next to the canvas of the scenario editor. You say what should happen, and it works on the whole scenario: builds it from scratch, adds, changes, moves and removes steps, changes the trigger, explains how things work and corrects mistakes.
+
+It edits only the draft on the canvas. Saving, switching on and signing stay with people.
+
+<Callout kind="info">
+The assistant and the [Ask AI](/applications/ui/ask-ai) step are different things. The assistant helps you build scenarios in the editor. **Ask AI** is a step that works inside a running scenario.
+</Callout>
+
+## Before you start
+
+You need the **Manage** level in the application and a connection to **Claude** or **ChatGPT** that is open to it. If there is none, the chat offers to connect your key right there. See [Connect Claude or ChatGPT](/applications/ui/ask-ai#connect-claude-or-chatgpt).
+
+The provider bills the owner of the key. A request is billed by its size: a long scenario and a long conversation cost more than a short question.
+
+## Build a scenario from a description
+
+<Steps>
+  <Step title="Open the assistant">
+    Create a scenario and choose **Describe in Words** in the list of triggers. In a scenario you already have, press **Assistant** at the top of the editor.
+  </Step>
+  <Step title="Say what should happen">
+    Name the event, the conditions and the result: “When more than 1,000 USDT arrives at an application address, notify the managers”.
+  </Step>
+  <Step title="Watch the steps appear">
+    The chat shows what the assistant is doing, and the steps appear on the canvas one after another. It finds tokens, addresses, counterparties and tables of the application by itself, checks the scenario and tries it on sample data.
+  </Step>
+  <Step title="Check and save">
+    New and changed steps are outlined. Open them, check amounts and recipients, and press **Create** or **Save**.
+  </Step>
+</Steps>
+
+While the assistant works, the canvas is locked. **Stop** ends the work at once; the edits made so far stay on the canvas.
+
+**Undo Edits** under the answer returns the scenario to what it was before the request, in one step.
+
+## What to ask
+
+| Ask for | Example |
+|---|---|
+| A change | “Add a decision of two people before the transfer” |
+| A new branch | “If the payment does not arrive within a day, tell the store” |
+| An explanation | “Explain in plain words what this scenario does” |
+| A check | “Check the scenario and fix the errors” |
+| A formula or a condition | “Take 0.5% off the amount and round down to cents” |
+
+Select a step before asking, and “this step” means the one you selected. Short requests, one change at a time, are easier to review than one long request.
+
+## Fix a run that failed
+
+Open the failed run and press **Fix with Assistant**. The editor opens with a ready request, and you send it. The assistant reads the steps of the run, finds where it went wrong and edits the draft.
+
+The same button is in the list of problems at the top of the editor.
+
+## What the assistant can't do
+
+- **Save or switch on a scenario.** Until you save, nothing changes for running scenarios.
+- **Send money or sign.** A scenario with transfers still needs a [signature from a phone](/applications/ui/money-scenarios), and every transfer follows the policies of the application.
+- **Change rights, policies and limits**, or issue keys.
+- **Read the values of access keys.** It sees only their names and hosts.
+- **Make real calls while testing.** Its test runs use sample answers only.
+
+<Callout kind="alert">
+AI can make mistakes. Before you save a scenario that moves money, check the recipient, the amount and the conditions yourself.
+</Callout>
+
+## What goes to the provider
+
+- **With every request:** the scenario on the canvas, the conversation, and what the assistant looks up for it, such as names, addresses and counterparties you can see yourself.
+- **Runs, only when you show them.** Runs hold real amounts, addresses and names. The assistant asks for them, and you decide: press **Show Runs** under its answer, or come from a failed run.
+
+The conversation is stored in your browser, one for each scenario. **New Conversation** clears it.
+
+## Limits
+
+| Limit | Value |
+|---|---|
+| Requests to AI in one application, together with **Ask AI** steps | 200 an hour |
+| One request | Up to 10 minutes |
+| Length of a message | 4,000 characters |
+
+If the assistant runs out of time, ask for the same thing in parts.
+
+## Next steps
+
+<Columns cols="2">
+  <Card title="Watch and debug runs" href="/applications/ui/runs" icon="history">
+    See what each step received and returned.
+  </Card>
+  <Card title="Scenarios that move money" href="/applications/ui/money-scenarios" icon="shield-check">
+    Signatures, policies and limits of transfers.
+  </Card>
+</Columns>

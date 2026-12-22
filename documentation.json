@@ -475,6 +475,11 @@
                 "icon": "play"
               },
               {
+                "title": "Build with the assistant",
+                "path": "applications/ui/assistant",
+                "icon": "message-circle"
+              },
+              {
                 "title": "Watch and debug runs",
                 "path": "applications/ui/runs",
                 "icon": "history"
