@@ -58,9 +58,25 @@ Without tools the AI sees only the prompt and the data in it. **Add a tool…** 
 | Tool | What the AI can do |
 |---|---|
 | Web Search | Search the web, everywhere or only on up to 20 sites you name. The provider charges for searches to the same key. The pages it used are in `sources` |
-| V3 Data | Read balances, operations, counterparties and groups, payments, deals and rates, with the rights of the application. **Choose What** narrows the list |
+| V3 Data | Ask V3 Finance for balances, operations, counterparties, payments and rates, [with the rights of the application](#what-v3-data-means) |
 | A table | Find rows of a [table](/applications/scenarios/tables) of the application |
 | MCP server | Use the tools of your own systems that you allow |
+
+### What V3 Data means
+
+The AI has no access to V3 Finance: no login, no key and no database. It can only ask a question from a fixed list, such as “the balance of this address”. V3 Finance checks the rights of the application, reads the answer and passes it to the AI.
+
+Tick only what the task needs:
+
+| What it may ask about | Whose data |
+|---|---|
+| Addresses and balances | Addresses of this application and those an administrator [opened to it](/applications/manage/data-access) |
+| Operations | Operations of the same addresses |
+| Counterparties and groups | The whole directory of the vault |
+| Open payments and deals | The whole vault |
+| Rates | Public rates |
+
+What the AI reads goes to its provider, Anthropic or OpenAI, and stays in the log of the run.
 
 **V3 tools only read.** The AI cannot send a transfer, change the directory, message people or run a paid AML check. It answers, and the steps of the scenario act, under the [policies](/applications/manage/rights-and-policies) of the application.
 
