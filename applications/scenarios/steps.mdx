@@ -1,6 +1,6 @@
 ---
 title: "Steps"
-description: "Every step a scenario can have: money, people, payments, counterparties, data, outside services and flow."
+description: "Every step a scenario can have: money, people, payments, counterparties, data, lists, outside services and flow."
 ---
 
 Add a step with the **+** on the canvas. Each step has a name, settings and a result that the steps after it can use.
@@ -77,11 +77,27 @@ The application's policy may ask people to sign these changes. The step waits fo
 | Set Fields | Computes values with formulas and passes them on, [below](#set-fields) |
 | Table | Inserts, finds or updates rows of a table of the application: [Tables](/applications/scenarios/tables) |
 
+## Lists and dates
+
+These steps work on a list from an earlier step: [Lists and dates](/applications/scenarios/lists-and-dates).
+
+| Step | What it does |
+|---|---|
+| Filter | Keeps the items that match a condition |
+| Sort | Orders a list by one or more fields |
+| Limit | Keeps the first or the last items |
+| Remove Duplicates | Keeps one of each set of identical items |
+| Split Out | Turns the nested lists of all items into one list |
+| Merge | Makes one list out of two: one after the other or by a matching field |
+| Aggregate | Takes one value or several fields from each item |
+| Summarize | Sum, count or average, for the whole list or by group |
+| Date & Time | Current time, date math, difference between dates, a date as text |
+
 ## AI
 
 | Step | What it does |
 |---|---|
-| Ask AI | Gives a prompt and data to Claude or ChatGPT and gets an answer, checked fields or a file: [Ask AI](/applications/ui/ask-ai) |
+| Ask AI | Gives a prompt and data to Claude or ChatGPT and gets an answer, checked fields or a file. The AI can also look things up: on the web, in V3 and in your own systems. See [Ask AI](/applications/ui/ask-ai) |
 
 ## External services
 

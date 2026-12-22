@@ -1,0 +1,144 @@
+---
+title: "Lists and dates"
+description: "Filter, sort, merge and summarize lists, and work with dates, without writing formulas."
+---
+
+Many steps return a list: operations, payments, rows of a table, orders from a webhook. The steps on this page take a list and give a new one, or count totals over it. They change nothing outside the scenario and move no money.
+
+| Step | What it does |
+|---|---|
+| [Filter](#filter) | Keeps the items that match a condition |
+| [Sort](#sort) | Orders a list by up to 5 fields |
+| [Limit](#limit) | Keeps the first or the last items |
+| [Remove Duplicates](#remove-duplicates) | Keeps one of each set of identical items |
+| [Split Out](#split-out) | Turns the nested lists of all items into one list |
+| [Merge](#merge) | Makes one list out of two |
+| [Aggregate](#aggregate) | Takes one value or several fields from each item |
+| [Summarize](#summarize) | Counts, sums and averages, for the whole list or by group |
+| [Date & Time](#dates) | Current time, date math, a date as text |
+
+## What they have in common
+
+**The list** comes from a step before: add the step right after **Find operations** or **Table**, and the list is chosen for you.
+
+**The result** of every list step has the same fields, so steps chain one after another:
+
+| Field | What it is |
+|---|---|
+| `items` | The new list |
+| `count` | How many items it has |
+| `first` | The first item, or `null` if the list is empty |
+
+**The current item** is `item`, and `index` is its number, starting with 0. In **Filter** and **Aggregate** its fields are in the input of the step under **Current Item**. For a list from an outside system the editor learns the fields from the last run; before that, type the name: `amount`, `customer.name`.
+
+<Callout kind="info">
+A list may have up to 1,000 items. A longer list stops the step: a total over a part of the list would look like a real one. The [error branch](/applications/scenarios/errors) works here as in other steps.
+</Callout>
+
+## Filter
+
+Keeps the items for which the condition is true. The condition is the same as in the [Condition](/applications/scenarios/conditions) step, with `item` inside: **Status equals paid**, **Amount is greater than 100**.
+
+If an item has no such field, the step stops and names the item. For fields that may be absent use `ifEmpty(item.status, "")`.
+
+## Sort
+
+Up to 5 fields, each ascending or descending. Items equal by the first field are sorted by the second. Numbers are compared as numbers and dates as dates. Empty values always go last. Values of different kinds in one field, such as numbers and words, stop the step.
+
+## Limit
+
+How many items to keep, from the beginning or the end. **Sort** by date and then **Limit** to 10 gives the ten latest operations.
+
+## Remove Duplicates
+
+- **Whole Item:** items are duplicates when everything in them matches.
+- **By Fields:** when up to 5 chosen fields match, for example the order number.
+
+The first of the duplicates stays.
+
+## Split Out
+
+An order has a list of products inside. **Split Out** by the field `lines` turns five orders with three products each into one list of fifteen products. **Include the item's other fields** adds the order number and the rest to every product.
+
+## Merge
+
+| How | What you get |
+|---|---|
+| Append | All items of the first list, then all items of the second |
+| By Matching Field | Rows with the same value of a field become one: a bank statement and operations by order number |
+| By Position | The first item goes with the first, the second with the second |
+
+For **By Matching Field** choose what to keep:
+
+- **Only matches.**
+- **Everything from the first list:** the second one adds its fields where they match.
+- **Everything from both lists.**
+- **Items of the first list without a match:** what the second list is missing.
+
+If both lists have a field with the same name, the second one gets `_2`: `amount` and `amount_2`. Fields of a row without a pair are `null`.
+
+## Aggregate
+
+- **One Value** from each item, for example `item.txHash`. **Also join into one text** adds the field `text`, with a comma, a new line or your own separator between values. It is handy for a message to people.
+- **Several Fields:** a new object from each item, with the names you choose. Use it to rename fields before sending them to another system.
+
+## Summarize
+
+| Total | What it counts |
+|---|---|
+| Count | Items |
+| Sum, Average | Numbers |
+| Min, Max | Numbers or dates |
+| Count Unique | Different values |
+
+Up to 10 totals at once, for the whole list or by up to 5 fields. Every total has a name for the next steps. Without groups there is one total, `steps.summarize.output.first.total`. With groups `items` has a row per group.
+
+- **Sums are exact.** They are decimal, digit for digit, as in the ledger.
+- **Different tokens are not added together.** If a group has amounts in USDT and in USDC, the step stops and names them. Group by **Asset** to get a total for each token. Estimates in dollars can be added.
+- **An empty value is not a zero.** It is left out, and `skipped` says how many there were.
+
+## Dates
+
+| Operation | What it returns |
+|---|---|
+| Get current date & time | `time`: the moment the scenario reached this step |
+| Add or subtract time | `time`, moved by minutes, hours, days, weeks, months or years |
+| Get time between dates | `value`: how many full units have passed. It is negative if the second date is earlier |
+| Start or end of a period | `time`: the start or the end of the hour, day, week, month or year. A week starts on Monday |
+| Format a date | `text`: `23.12.2026`, `23 December 2026` or your own format, with names in English or Russian |
+| Get parts of a date | `year`, `month`, `day`, `weekday`, `hour`, `minute`, and `date` and `clock` |
+
+**Dates it understands:** `2026-12-23T10:00:00Z`, `2026-12-23`, `23.12.2026 10:00` and Unix time. A date that does not exist, such as 31 February, stops the step.
+
+**The time zone** decides where a day begins and what hour is written. A new step takes the zone of your browser. Without a zone it is UTC. `time` itself is always in UTC, so it can go into any other step.
+
+**Your own format** is made of `yyyy`, `MM`, `dd`, `HH`, `mm`, `ss`, `d`, `MMM`, `MMMM`, `EEE` and `EEEE`. Put words in single quotes: `d MMMM 'at' HH:mm`.
+
+## Example: a weekly summary for the team
+
+<Steps>
+  <Step title="Get the start of the week">
+    **Date & Time**, *Get current date & time*, and one more, *Start or end of a period*, with the week.
+  </Step>
+  <Step title="Find operations">
+    **Find operations** with **From** taken from the previous step.
+  </Step>
+  <Step title="Keep the deposits">
+    **Filter**: **Direction equals Incoming**.
+  </Step>
+  <Step title="Count totals by token">
+    **Summarize**: the sum of **Amount** and the count, grouped by **Asset**.
+  </Step>
+  <Step title="Make a text">
+    **Aggregate** the totals into one text, a line for each token.
+  </Step>
+  <Step title="Tell the team">
+    **Notification** with `text` of the previous step.
+  </Step>
+</Steps>
+
+**Find operations** returns up to 50 operations at once. For a complete statement for accounting, use [Reports](/reports/overview).
+
+## A step or a formula
+
+[Formulas](/applications/scenarios/data#lists) can filter, sort and add up a list too, in one line inside any field. Choose a step when you want to see the result in the log, when others will read the scenario, or when you need what formulas cannot do: merging, groups, duplicates, time zones and the current time.
