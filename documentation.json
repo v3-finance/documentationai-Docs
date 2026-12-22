@@ -490,6 +490,11 @@
                 "icon": "plug"
               },
               {
+                "title": "Ask AI",
+                "path": "applications/ui/ask-ai",
+                "icon": "sparkles"
+              },
+              {
                 "title": "Share and import scenarios",
                 "path": "applications/ui/share-scenarios",
                 "icon": "share-2"
