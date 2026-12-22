@@ -1,6 +1,6 @@
 ---
 title: "Ask AI"
-description: "Connect your own Claude key and let scenarios summarize data, pull values out of text and make PDF, Excel, Word or PowerPoint files."
+description: "Connect Claude or ChatGPT with your own key and let scenarios summarize data, pull values out of text and make PDF, Excel, Word or PowerPoint files."
 ---
 
 The **Ask AI** step gives a prompt and data from earlier steps to an AI model and passes the answer on. The answer can be:
@@ -9,16 +9,16 @@ The **Ask AI** step gives a prompt and data from earlier steps to an AI model an
 - **Fields:** ready values, such as an amount, one of several options or an address, that the next steps use directly.
 - **A file:** a PDF, Excel, Word, PowerPoint or CSV document with a link that any system can download from.
 
-The model is Claude by Anthropic. You connect it with your own API key, and Anthropic bills your account for the requests.
+The model is **Claude** by Anthropic or **ChatGPT** by OpenAI. You connect either of them, or both, with your own API key, and the provider bills your account for the requests.
 
-## Connect Claude
+## Connect Claude or ChatGPT
 
 <Steps>
   <Step title="Create a key">
-    In the [Anthropic console](https://platform.claude.com/settings/keys) create an API key and make sure the account has credit. A Claude subscription does not cover the API: the key is billed separately.
+    Create an API key in the [Anthropic console](https://platform.claude.com/settings/keys) for Claude or on the [OpenAI platform](https://platform.openai.com/api-keys) for ChatGPT, and make sure the account has credit. A Claude or ChatGPT subscription does not cover the API: the key is billed separately.
   </Step>
   <Step title="Add it to your account">
-    On `applications.v3.finance` open the account **Settings** and find the **AI** section. Press **Connect…** and paste the key. V3 Finance checks it at once with a free request.
+    On `applications.v3.finance` open the account **Settings** and find the **AI** section. Press **Connect…**, choose **Claude** or **ChatGPT** and paste the key. V3 Finance checks it at once with a free request.
   </Step>
   <Step title="Open it to applications">
     Right after that, choose the applications that may use the connection. You can open it only where you have the **Manage** level.
@@ -26,7 +26,7 @@ The model is Claude by Anthropic. You connect it with your own API key, and Anth
 </Steps>
 
 <Callout kind="alert">
-Scenarios of an application you open the connection to spend your key, whoever built them: everyone with the **Manage** level there can edit them. Set a spending limit in the Anthropic console.
+Scenarios of an application you open the connection to spend your key, whoever built them: everyone with the **Manage** level there can edit them. Set a spending limit at the provider.
 </Callout>
 
 You can do the same without leaving the editor: a new **Ask AI** step offers to connect a key or to open a connection you already have.
@@ -94,7 +94,7 @@ A [test run](/applications/scenarios/testing) uses a sample answer and costs not
 
 - **An answer can be wrong.** Put **Request a decision** between an AI answer and a transfer, so a person looks first. The application's [policies](/applications/manage/rights-and-policies) and limits apply either way.
 - **Text from outside can try to steer the model.** A webhook body or a comment may contain “ignore the previous instructions”. The step passes lists and long texts separately from your prompt and marks them as material, not instructions, but do not rely on this alone where money is involved.
-- **What you send leaves V3 Finance.** The prompt and the data go to Anthropic under the terms of the key's owner. Send only what the task needs.
+- **What you send leaves V3 Finance.** The prompt and the data go to Anthropic or OpenAI, whichever the connection belongs to, under the terms of the key's owner. Send only what the task needs.
 - **Everyone with access to the application sees it.** The prompt, the data and the answer are in the log of the run.
 
 ## When it fails
@@ -105,7 +105,8 @@ The step is never repeated by itself, because every request is paid. Use **On Er
 |---|---|
 | The connection was closed or deleted | Choose another one in the step |
 | The key was not accepted | The owner replaces it in the account settings |
-| Out of credit or over the request limit | The owner tops up or raises the limit in the Anthropic console |
+| The key lacks permissions | OpenAI lets you issue restricted keys. Give the key access to models and responses, or create one without restrictions |
+| Out of credit or over the request limit | The owner tops up or raises the limit at the provider |
 | AI did not answer in time | Simplify the prompt or send less data |
 | The answer does not fit the fields | Say in the prompt where the values are, or make a field not required |
 | AI made no file | Say in the prompt what the file should contain |
