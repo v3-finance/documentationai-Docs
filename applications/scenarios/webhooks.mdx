@@ -20,6 +20,7 @@ curl https://connect.v3.finance/hooks/scn_4b1d \
 ```
 
 - The address is on the page of the scenario, next to the key.
+- Before the first request, open the trigger and paste a sample under **Request Example**. Its fields and lists can then be chosen in the steps, and the test run opens with it. The example stays in your browser and is not part of the scenario.
 - The body is a JSON object of up to 16 KB. Steps read it as `event.orderId`, `event.amountDecimal`.
 - `Idempotency-Key` is optional, 8–100 letters, digits, `-` and `_`. With it, a repeated request finds the same run instead of starting another one. Without it, every request starts a run.
 

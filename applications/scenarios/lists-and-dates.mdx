@@ -19,7 +19,7 @@ Many steps return a list: operations, payments, rows of a table, orders from a w
 
 ## What they have in common
 
-**The list** comes from a step before: add the step right after **Find operations** or **Table**, and the list is chosen for you.
+**The list** comes from a step before: add the step right after **Find operations** or **Table**, and the list is chosen for you. A list from a webhook or an HTTP response appears among the data as soon as the editor has seen it: paste a **Request Example** in the trigger or press **Run Step** on the request.
 
 **The result** of every list step has the same fields, so steps chain one after another:
 
@@ -29,7 +29,7 @@ Many steps return a list: operations, payments, rows of a table, orders from a w
 | `count` | How many items it has |
 | `first` | The first item, or `null` if the list is empty |
 
-**The current item** is `item`, and `index` is its number, starting with 0. In **Filter** and **Aggregate** its fields are in the input of the step under **Current Item**. For a list from an outside system the editor learns the fields from the last run; before that, type the name: `amount`, `customer.name`.
+**The current item** is `item`, and `index` is its number, starting with 0. In **Filter** and **Aggregate** its fields are in the input of the step under **Current Item**. For a list from an outside system the editor learns the fields from the example or the last run; before that, type the name: `amount`, `customer.name`.
 
 <Callout kind="info">
 A list may have up to 1,000 items. A longer list stops the step: a total over a part of the list would look like a real one. The [error branch](/applications/scenarios/errors) works here as in other steps.
