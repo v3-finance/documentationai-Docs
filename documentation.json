@@ -488,6 +488,11 @@
                 "title": "Connect your service",
                 "path": "applications/ui/connect-a-service",
                 "icon": "plug"
+              },
+              {
+                "title": "Share and import scenarios",
+                "path": "applications/ui/share-scenarios",
+                "icon": "share-2"
               }
             ]
           },
