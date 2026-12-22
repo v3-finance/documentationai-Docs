@@ -7,7 +7,7 @@ The **Ask AI** step gives a prompt and data from earlier steps to an AI model an
 
 - **Text:** a summary, a message, an explanation.
 - **Fields:** ready values, such as an amount, one of several options or an address, that the next steps use directly.
-- **A file:** a PDF, Excel, Word or PowerPoint document with a link that any system can download from.
+- **A file:** a PDF, Excel, Word, PowerPoint or CSV document with a link that any system can download from.
 
 The model is Claude by Anthropic. You connect it with your own API key, and Anthropic bills your account for the requests.
 
@@ -29,6 +29,8 @@ The model is Claude by Anthropic. You connect it with your own API key, and Anth
 Scenarios of an application you open the connection to spend your key, whoever built them: everyone with the **Manage** level there can edit them. Set a spending limit in the Anthropic console.
 </Callout>
 
+You can do the same without leaving the editor: a new **Ask AI** step offers to connect a key or to open a connection you already have.
+
 - **The key is stored encrypted.** Nobody can read it later, you included. You see its last four characters.
 - **You can close the connection to an application at any time.** Its next **Ask AI** step stops with an error. The same happens if you lose the **Manage** level there or delete the connection.
 - **Usage for the last 30 days** is shown on the connection: requests and tokens.
@@ -37,12 +39,11 @@ Scenarios of an application you open the connection to spend your key, whoever b
 
 | Setting | What it takes |
 |---|---|
-| Connection | A connection open to this application |
+| Connection | A connection open to this application. Yours is chosen for you |
 | Model | The models of the key. A stronger model costs more and takes longer |
-| Prompt | What to do, up to 10,000 characters. Values from earlier steps can be inserted |
-| Data | Up to 10 named sets of data: a list of operations, rows of a table, the answer of a server. Put lists here, not into the prompt |
+| Prompt | What to do, up to 10,000 characters. Drag data of earlier steps right into the text: an amount, a message or a whole list of operations |
+| Make a File | Turns on when you name a format in the prompt, for example “make an Excel”. PDF, Excel, Word, PowerPoint, CSV or a PNG picture, up to 5 files |
 | Answer Fields | Up to 20 fields to return: text, an amount, a choice, an address, a network, a token |
-| Files | PDF, Excel, Word, PowerPoint: one file of each kind you check |
 
 The prompt and the data together can be up to 200 KB.
 
@@ -52,7 +53,7 @@ The prompt and the data together can be up to 200 KB.
 |---|---|
 | `text` | The answer in words |
 | `fields` | The answer fields, if you asked for them. V3 Finance checks them: an amount is an exact decimal number, a choice is one of your options. An answer that does not fit is an error, not a guess |
-| `fileUrl`, `fileName` | The link to the file and its name. If you asked for several kinds, this is the first one |
+| `fileUrl`, `fileName` | The link to the file and its name. If there are several files, this is the first one |
 | `files` | Every file: `name`, `url`, `type`, `sizeBytes`, `expiresAt` |
 | `model` | The model that answered |
 
@@ -66,10 +67,10 @@ The prompt and the data together can be up to 200 KB.
 
 1. **On call**, with the fields **From** and **To**.
 2. **Find operations** by those dates.
-3. **Ask AI** with the data **Operations** = `{{ steps.operation.output.items }}`, the file **Excel** checked, and the prompt:
+3. **Ask AI** with the prompt below. Drag **Operations** into it from the input of the step:
 
 ```text
-Make an Excel table of these operations: date, direction, address, token, amount, counterparty.
+Make an Excel table of {{ steps.operation.output.items }}: date, direction, address, token, amount, counterparty.
 Add a second sheet with totals for each token. Do not add different tokens together.
 ```
 
@@ -92,7 +93,7 @@ A [test run](/applications/scenarios/testing) uses a sample answer and costs not
 ## Use it safely
 
 - **An answer can be wrong.** Put **Request a decision** between an AI answer and a transfer, so a person looks first. The application's [policies](/applications/manage/rights-and-policies) and limits apply either way.
-- **Text from outside can try to steer the model.** A webhook body or a comment may contain “ignore the previous instructions”. The step passes data separately from your prompt and marks it as material, not instructions, but do not rely on this alone where money is involved.
+- **Text from outside can try to steer the model.** A webhook body or a comment may contain “ignore the previous instructions”. The step passes lists and long texts separately from your prompt and marks them as material, not instructions, but do not rely on this alone where money is involved.
 - **What you send leaves V3 Finance.** The prompt and the data go to Anthropic under the terms of the key's owner. Send only what the task needs.
 - **Everyone with access to the application sees it.** The prompt, the data and the answer are in the log of the run.
 
