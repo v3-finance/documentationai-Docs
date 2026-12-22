@@ -11,6 +11,7 @@ Press **Test**, and the scenario you are editing, saved or not, goes through the
 - Each step answers with a **sample**. Change it to see another path: a refusal, an unclear outcome, a declined question, a late payment.
 - Waits and pauses end at once.
 - HTTP requests answer with a sample too. You may choose to send one for real, up to 10 per test.
+- **Ask AI** answers with a sample as well. **Real AI Answer** is a paid request, up to 3 per test.
 - Tables are read for real, so conditions see real rows, but nothing is written.
 
 If the data of the trigger does not fit the run condition, the result is **Would Not Start**.
@@ -22,7 +23,7 @@ If the data of the trigger does not fit the run condition, the result is **Would
 **Run Step** runs one step with the data you already have from a test or from the last run. It works even when the rest of the scenario is not finished.
 
 <Callout kind="alert">
-  An HTTP request is really sent by **Run Step**: seeing the real answer is the point. Everything else answers with a sample, as in a test run.
+  **Run Step** really sends an HTTP request and really asks AI, which its owner pays for: seeing the real answer is the point. Everything else answers with a sample, as in a test run.
 </Callout>
 
 **Pin Response** keeps the answer, and the next tests use it instead of asking the server again. A pinned response stays in your browser and never becomes part of the scenario.
