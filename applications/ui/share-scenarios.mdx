@@ -1,0 +1,67 @@
+---
+title: "Share and import scenarios"
+description: "Download a scenario as a file, import it into another application, or share it with a link that anyone signed in to V3 can open."
+---
+
+A scenario that works in one application often fits another: a second vault, a test application, a colleague's team. Instead of building it again, download it as a file or share a link, and import it where it is needed.
+
+## What travels with a scenario
+
+| Goes with it | Stays behind |
+|---|---|
+| The name | The vault and the application it came from |
+| Every step with its settings, conditions and formulas | People: who built it, who changed it |
+| The layout of the blocks on the canvas | Values of access keys. Steps keep only their names |
+| | Webhook keys of the scenario and of **Wait for Webhook** steps |
+| | Runs, versions and the on/off state |
+
+<Callout kind="alert">
+Whoever opens the file or the link sees every step: addresses, request URLs, texts of notifications. Share a scenario only with people who may see that. Access key values are never included.
+</Callout>
+
+## Download a file
+
+Open the scenario, go to **Settings** and press **Download File** in **File and Link**. You get a `.json` file with the current version. Anyone who can see the application can download it.
+
+## Share a link
+
+In the same section press **Create Link**. The link is copied at once and looks like `https://applications.v3.finance/s/…`.
+
+- **Anyone signed in to V3 can open it**, from any vault. Without signing in, the link shows nothing but the sign-in.
+- **A link is a snapshot** of the version it was created from. Later edits of the scenario do not reach it: create a new link to share a newer version.
+- **Revoke** stops a link at once. Scenarios already imported by it stay with those who imported them.
+- Links are created and revoked by those who can edit or switch on the scenario. A scenario keeps up to 20 live links.
+
+## Import a scenario
+
+From a file: open **Scenarios** in the application, press **Import Scenario…**, choose **From a File** and pick the file.
+
+From a link: open the link, choose the application to import into, or use **Import Scenario…** → **By Link** and paste it.
+
+Before anything is written, V3 Finance shows what the scenario needs in this application:
+
+| You may see | What to do |
+|---|---|
+| **Missing Access Keys** | A vault administrator adds them on the **Access keys** page with the same names. Without them the scenario does not switch on |
+| **Tables** | The steps used tables of another application. Choose this application's tables in those steps |
+| **Webhook** | Issue new webhook keys after the import |
+| **Transfers** | The scenario moves money. It switches on only after the person who switches it on signs from the phone |
+| **This scenario doesn't fit this app** | It uses steps or events that are not available here. It cannot be imported |
+
+The imported scenario is **new and switched off**, version 1. It opens in the editor: check the steps, the addresses and the conditions, then switch it on. Importing a scenario never changes the one it came from, and it gives no new rights: a transfer step still passes the application's policies, limits, AML rules and signatures.
+
+Importing needs the **Manage** level in the application you import into. If the name is taken, a number is added; you can change the name before importing.
+
+## For developers
+
+The same works through the API of the scenarios service, which the site uses:
+
+| Action | Request |
+|---|---|
+| Download a file | `GET /v1/vaults/{code}/applications/{id}/scenarios/{scenarioId}/export` |
+| Check before importing | `POST …/scenarios/import/check` with `file` or `share` |
+| Import | `POST …/scenarios/import` with `file` or `share`, and an optional `name` |
+| Links | `GET`, `POST …/scenarios/{scenarioId}/shares`, `DELETE …/shares/{shareId}` |
+| Open a link | `GET /v1/shared/{token}` |
+
+The file has the format `v3.scenario`, version 1. The definition inside is the same as in [Steps](/applications/scenarios/steps) and [Triggers](/applications/scenarios/triggers).
