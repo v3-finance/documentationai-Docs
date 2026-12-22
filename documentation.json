@@ -521,6 +521,11 @@
                 "icon": "list-checks"
               },
               {
+                "title": "Lists and dates",
+                "path": "applications/scenarios/lists-and-dates",
+                "icon": "filter"
+              },
+              {
                 "title": "Data and formulas",
                 "path": "applications/scenarios/data",
                 "icon": "braces"

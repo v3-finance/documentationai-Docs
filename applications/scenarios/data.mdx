@@ -17,7 +17,7 @@ You rarely type these by hand: **Insert Data** lists everything available at thi
 |---|---|
 | `event.…` | What came with the trigger: fields of the event, of the form or of the request |
 | `steps.<step>.output.…` | The result of a step that ran before this one |
-| `item`, `index` | The current item of **For Each** and its number, starting with 0 |
+| `item`, `index` | The current item of **For Each**, **Filter** or **Aggregate** and its number, starting with 0 |
 | `error.code`, `error.message` | What went wrong, on an [error branch](/applications/scenarios/errors) |
 | `received.…` | The event that has come, in the extra condition of **Wait for an event** |
 
@@ -48,7 +48,7 @@ A formula computes a value from data:
 
 **Numbers are exact.** `0.1 + 0.2` is `0.3`. After the point there are up to 18 digits, and the rest is dropped, not rounded up. A token takes fewer digits, so finish an amount with `floor(…, 6)`: an amount that is more precise than the token is refused.
 
-**There is no “now”.** A formula gives the same result whenever it is computed. Take the time from data: `createdAt` of a table row, `decidedAt` of an answer, or a date that came with the trigger.
+**There is no “now”.** A formula gives the same result whenever it is computed. For the current time add the [Date & Time](/applications/scenarios/lists-and-dates#dates) step, or take the time from data: `createdAt` of a table row, `decidedAt` of an answer, a date that came with the trigger.
 
 Joining text with `+` is not supported. Write the parts next to each other: `Order {{ event.orderId }}`.
 
@@ -130,6 +130,8 @@ Some functions look at every item: inside them `item` is the current item and `i
 - `sort` goes up unless the order is `"desc"`. Numbers are compared as numbers, text by characters; a mix of both is an error.
 - `join` puts a comma and a space between items by default.
 - `contains` also looks for a value in a list.
+
+The steps **Filter**, **Sort**, **Merge**, **Summarize** and others do the same without formulas and show the result in the log: [Lists and dates](/applications/scenarios/lists-and-dates).
 
 ### Limits of a formula
 

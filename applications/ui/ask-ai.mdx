@@ -1,6 +1,6 @@
 ---
 title: "Ask AI"
-description: "Connect Claude or ChatGPT with your own key and let scenarios summarize data, pull values out of text and make PDF, Excel, Word or PowerPoint files."
+description: "Connect Claude or ChatGPT with your own key and let scenarios summarize data, pull values out of text, look things up with tools and MCP servers, and make files."
 ---
 
 The **Ask AI** step gives a prompt and data from earlier steps to an AI model and passes the answer on. The answer can be:
@@ -42,10 +42,51 @@ You can do the same without leaving the editor: a new **Ask AI** step offers to 
 | Connection | A connection open to this application. Yours is chosen for you |
 | Model | The models of the key. A stronger model costs more and takes longer |
 | Prompt | What to do, up to 10,000 characters. Drag data of earlier steps right into the text: an amount, a message or a whole list of operations |
+| System Prompt | Who the AI is and the rules it follows: its role, tone and language. Optional, up to 10,000 characters |
+| Tools | What the AI can look up while it answers, [below](#let-the-ai-look-things-up) |
 | Make a File | Turns on when you name a format in the prompt, for example “make an Excel”. PDF, Excel, Word, PowerPoint, CSV or a PNG picture, up to 5 files |
 | Answer Fields | Up to 20 fields to return: text, an amount, a choice, an address, a network, a token |
 
 The prompt and the data together can be up to 200 KB.
+
+**System Prompt or Prompt?** Put into the system prompt what stays the same from run to run: “You are an accountant. Keep answers short, take amounts only from the data”. The prompt is the task of this step. It works the same for Claude and ChatGPT.
+
+## Let the AI look things up
+
+Without tools the AI sees only the prompt and the data in it. **Add a tool…** lets it find the rest by itself:
+
+| Tool | What the AI can do |
+|---|---|
+| Web Search | Search the web, everywhere or only on up to 20 sites you name. The provider charges for searches to the same key. The pages it used are in `sources` |
+| V3 Data | Read balances, operations, counterparties and groups, payments, deals and rates, with the rights of the application. **Choose What** narrows the list |
+| A table | Find rows of a [table](/applications/scenarios/tables) of the application |
+| MCP server | Use the tools of your own systems that you allow |
+
+**V3 tools only read.** The AI cannot send a transfer, change the directory, message people or run a paid AML check. It answers, and the steps of the scenario act, under the [policies](/applications/manage/rights-and-policies) of the application.
+
+One step may have up to 60 tools and make up to 40 calls. After that the AI answers with what it has found. Give it only the tools the task needs: answers come faster and cost less.
+
+### Your systems over MCP
+
+[MCP](https://modelcontextprotocol.io) is an open standard that lets AI work with other systems: documents, task trackers, a CRM, your own database. Many services offer a ready server; for your own system you can run one.
+
+<Steps>
+  <Step title="Connect the server">
+    A vault administrator opens **Access keys**, presses **Connect an MCP Server…** and enters a name and the address from the server's docs, like `https://mcp.example.com/mcp`. If the server needs a key, it goes there too: as `Authorization: Bearer` or in a header of its own.
+  </Step>
+  <Step title="Choose the tools in the step">
+    In **Ask AI** press **Add a tool…** and pick the server. Tools that only read are selected. Tools that can change data are marked, and you decide whether to allow them.
+  </Step>
+</Steps>
+
+- **V3 Finance talks to the server, not the AI provider.** The key of the server is never sent to Anthropic or OpenAI. It is stored encrypted and never shown again.
+- **The list of tools is fixed when you connect.** If the server changes it, press **Update List** to see the new one.
+- **Servers with a browser sign-in cannot be connected yet.** The server has to accept a key or work without one.
+- An application may have up to 20 servers.
+
+<Callout kind="alert">
+A tool that changes data in your system may be called more than once: an interrupted answer is asked for again. Allow such tools only where a repeat does no harm.
+</Callout>
 
 ## What the step returns
 
@@ -55,6 +96,8 @@ The prompt and the data together can be up to 200 KB.
 | `fields` | The answer fields, if you asked for them. V3 Finance checks them: an amount is an exact decimal number, a choice is one of your options. An answer that does not fit is an error, not a guess |
 | `fileUrl`, `fileName` | The link to the file and its name. If there are several files, this is the first one |
 | `files` | Every file: `name`, `url`, `type`, `sizeBytes`, `expiresAt` |
+| `sources` | Pages the AI used in a web search: title and link |
+| `toolCalls` | What the AI looked up: the tool, what it asked and what it got back |
 | `model` | The model that answered |
 
 ### Links to files
@@ -90,12 +133,15 @@ Add a second sheet with totals for each token. Do not add different tokens toget
 
 A [test run](/applications/scenarios/testing) uses a sample answer and costs nothing. To see what the model really says, choose **Real AI Answer** for the step, up to 3 per test, or press **Run Step**: both are paid requests. In a sample, the file link is an example and leads nowhere.
 
+In a test the AI gets sample V3 data instead of the real one. Tables and MCP servers are real, so only an administrator can test a real answer with a server.
+
 ## Use it safely
 
 - **An answer can be wrong.** Put **Request a decision** between an AI answer and a transfer, so a person looks first. The application's [policies](/applications/manage/rights-and-policies) and limits apply either way.
 - **Text from outside can try to steer the model.** A webhook body or a comment may contain “ignore the previous instructions”. The step passes lists and long texts separately from your prompt and marks them as material, not instructions, but do not rely on this alone where money is involved.
-- **What you send leaves V3 Finance.** The prompt and the data go to Anthropic or OpenAI, whichever the connection belongs to, under the terms of the key's owner. Send only what the task needs.
-- **Everyone with access to the application sees it.** The prompt, the data and the answer are in the log of the run.
+- **The same is true for the web and for other systems.** A page or a document the AI finds may contain instructions too. Do not give one step both untrusted sources and tools that change data.
+- **What you send leaves V3 Finance.** The prompt, the data and what the AI looks up go to Anthropic or OpenAI, whichever the connection belongs to, under the terms of the key's owner. Send only what the task needs.
+- **Everyone with access to the application sees it.** The prompt, the data, what the AI looked up and the answer are in the log of the run.
 
 ## Do not make the scenario wait
 
@@ -113,5 +159,7 @@ The step is never repeated by itself, because every request is paid. Use **On Er
 | Out of credit or over the request limit | The owner tops up or raises the limit at the provider |
 | AI did not answer in time | Simplify the prompt or send less data |
 | The answer does not fit the fields | Say in the prompt where the values are, or make a field not required |
+| AI kept looking things up and did not answer | Make the prompt clearer or leave fewer tools |
+| The MCP server was disconnected, or a tool is gone | Choose another one in the step, or update the list of the server |
 | AI made no file | Say in the prompt what the file should contain |
 | Too many requests | An application can make 200 requests an hour |
