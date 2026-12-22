@@ -97,6 +97,10 @@ A [test run](/applications/scenarios/testing) uses a sample answer and costs not
 - **What you send leaves V3 Finance.** The prompt and the data go to Anthropic or OpenAI, whichever the connection belongs to, under the terms of the key's owner. Send only what the task needs.
 - **Everyone with access to the application sees it.** The prompt, the data and the answer are in the log of the run.
 
+## Do not make the scenario wait
+
+An answer may take minutes, especially with a file. If the next steps do not need it, open the menu of the step and choose **Run in Parallel**: they run at the same time, and only the steps that use the answer wait for it. See [Run in Parallel](/applications/scenarios/steps#run-in-parallel).
+
 ## When it fails
 
 The step is never repeated by itself, because every request is paid. Use **On Error** to choose what happens: stop, continue or go along the error branch. See [Errors and retries](/applications/scenarios/errors).

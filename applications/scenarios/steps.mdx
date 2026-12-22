@@ -97,9 +97,11 @@ The application's policy may ask people to sign these changes. The step waits fo
 |---|---|
 | Condition | Goes on along **Yes** or **No**. See [Conditions](/applications/scenarios/conditions) |
 | Several Branches | 2–10 branches checked in order: the first one whose condition is true runs, otherwise **Otherwise** |
+| Run in Parallel | Runs 2–5 branches at the same time and goes on when all of them finish, [below](#run-in-parallel) |
 | For Each | Repeats steps for every item of a list, [below](#for-each) |
 | Pause | Waits for a set time, from a second to a year |
 | Wait for an event | Waits until something happens, [below](#wait-for-an-event) |
+| Stop the Scenario | Ends the run right there, without an error or with a reason, [below](#stop-the-scenario) |
 | Outcome | Says how the run ended, as the log will show it: a label of up to 200 characters, and whether it is a success, needs attention, is a failure or neutral |
 
 After the branches of a **Condition** or **Several Branches** join, the steps inside them are visible again, marked with the branch they run on. Such a step may not have run, so its data is taken with a fallback. For example, a deal takes the counterparty created on the **No** branch, or the one found before the condition if nothing was created:
@@ -164,6 +166,41 @@ An event that came while the scenario was on its way to this step is not lost. A
 Gives names to values, so that the steps after it can use them. Up to 20 fields, or a whole JSON object with data inside.
 
 A field may have a type: the value is then checked and brought to it. An amount becomes a decimal string, a date becomes ISO 8601. A value that does not fit fails the step instead of going further.
+
+## Run in Parallel
+
+Runs from 2 to 5 branches at the same time. The steps after it start when **every** branch has finished. Use it when one step takes long and the others do not need its result: while AI writes a report, the scenario notifies people and creates an address.
+
+There are two ways to set it up:
+
+- **Insert the block between two steps.** The steps that came next become the first branch, and the editor asks what to put into the second one.
+- **Move a step aside.** Open the menu of **Ask AI**, **HTTP Request** or **Notification** and choose **Run in Parallel**. The step goes into its own branch. The steps up to the first one that uses its result run next to it; that step waits for both.
+
+How the branches behave:
+
+| What happens | What the scenario does |
+|---|---|
+| All branches finish | Goes on. Steps after the block can use data from every branch |
+| A step in one branch fails | The other branches still finish, then the run ends as failed. Steps after the block do not start |
+| A branch ends early on its error branch, on **Not approved**, **Timed out** or **Not sent** | The other branches still finish. Steps after the block do not start |
+| A transfer has an unclear outcome | The whole run stops for a person at once |
+
+To let the scenario go on after a failure in a branch, set **On Error** of that step to **Continue**.
+
+Branches do not see each other's steps, because they run at the same time. One **Respond to webhook** serves all branches, and it does not wait for its neighbours. In the log of a run, steps are grouped by branch.
+
+If you delete the block, its steps stay in the scenario and run one after another.
+
+## Stop the Scenario
+
+Ends the run at this step, wherever it stands: on a branch of a condition, inside **For Each** or in a parallel branch.
+
+- **Without an error** — the run is **Completed**. For example, the deposit is too small and there is nothing to do.
+- **With an error** — the run is **Failed**, and the log shows your reason. The reason may contain data and is cut at 500 characters. If **Notify about failures** is on, people get a notification.
+
+Parallel branches start no new steps. Their waits end, unanswered **Request a decision** requests are withdrawn, and so are drafts nobody has sent. What has already begun is not taken back: a step in progress finishes, and a transfer waiting for signatures stays a request for the signers.
+
+When one branch of a condition ends with this step, the steps of the other branch are certain to have run, so the steps below use their data without a fallback.
 
 ## For Each
 
