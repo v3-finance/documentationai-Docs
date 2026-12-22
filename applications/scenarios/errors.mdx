@@ -17,7 +17,9 @@ The choice exists for actions, HTTP requests, tables and **Set Fields**. Branche
 
 Inside it, `error.code` and `error.message` say what went wrong, and everything known before the step is still available. The run then ends as completed, because the scenario has dealt with the error.
 
-Inside **For Each** the branch ends the current item, and the loop goes on to the next one.
+Inside **For Each** the branch ends the current item, and the loop goes on to the next one. Inside **Run in Parallel** the other branches finish, but the steps after the block do not start: see [Steps](/applications/scenarios/steps#run-in-parallel).
+
+To end the run as failed yourself, with your own reason, use [Stop the Scenario](/applications/scenarios/steps#stop-the-scenario).
 
 The codes are the same as in the API: see [Error codes](/applications/reference/error-codes).
 

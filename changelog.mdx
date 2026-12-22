@@ -3,6 +3,15 @@ title: "Changelog"
 description: "What is new in V3 Custody, the apps and the Application API."
 ---
 
+<Update label="2026-12-22" description="Parallel branches" tags={["Applications", "Scenarios"]}>
+
+- **Run in Parallel.** From 2 to 5 branches run at the same time, and the scenario goes on when all of them finish. A long step, such as **Ask AI**, no longer holds up the others.
+- **Move a step aside** from its menu: the steps that do not need its result run next to it.
+- **Stop the Scenario.** Ends the run at this step, without an error or with your reason.
+- **The log of a run** groups steps by branch. See [Steps](/applications/scenarios/steps#run-in-parallel).
+
+</Update>
+
 <Update label="2026-12-22" description="Ask AI" tags={["Applications", "Scenarios", "AI"]}>
 
 - **Ask AI in scenarios.** A step gives a prompt and data to Claude or ChatGPT and returns text, checked fields or a file.
