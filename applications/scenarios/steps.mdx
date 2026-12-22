@@ -149,7 +149,9 @@ An extra condition makes it wait for the right one, for example for a deposit of
 
 The scenario goes on in both cases: the event has come, or the time is up. **Timed out** in the result says which, so a **Condition** usually comes next.
 
-An event that came while the scenario was on its way to this step is not lost.
+An event that came while the scenario was on its way to this step is not lost. An event that an earlier wait of the same run has already taken is not taken again.
+
+**Payment Request Updated** comes on every movement: a reserve, a transfer started, a transfer sent. To wait until the request is paid in full, add the condition **Status = sent**, or wait for **Calendar payment settled** found by the payment from the decision.
 
 ## Set Fields
 
