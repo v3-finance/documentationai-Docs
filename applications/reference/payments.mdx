@@ -104,7 +104,7 @@ curl https://connect.v3.finance/v1/actions/payment.create \
   A person's address that is open to the application; up to 100 characters
 </ParamField>
 <ParamField body="categoryId" param-type="string" required="false">
-  Id of the category. Only categories an administrator opened to applications; up to 100 characters
+  Id of the category. Only categories opened to the application; up to 100 characters
 </ParamField>
 <ParamField body="autoSettle" param-type="boolean" required="false">
   Link matching deposits and transfers automatically
@@ -544,7 +544,7 @@ curl https://connect.v3.finance/v1/actions/payment.update \
   Id of the address; up to 100 characters
 </ParamField>
 <ParamField body="categoryId" param-type="string | null" required="false">
-  Id of the category. Only categories an administrator opened to applications; up to 100 characters
+  Id of the category. Only categories opened to the application; up to 100 characters
 </ParamField>
 <ParamField body="autoSettle" param-type="boolean" required="false">
   Link matching deposits and transfers automatically

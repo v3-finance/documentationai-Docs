@@ -57,18 +57,10 @@ When a policy asks people to sign a transfer, the step waits for them. Signed an
 | Find counterparty | Whose address this is: [`counterparty.find`](/applications/reference/counterparties#counterpartyfind) |
 | Counterparty details | Name, groups and addresses: [`counterparty.get`](/applications/reference/counterparties#counterpartyget) |
 | New Counterparty | [`counterparty.create`](/applications/reference/counterparties#counterpartycreate) |
-| Edit Counterparty | Name, kind and description: [`counterparty.update`](/applications/reference/counterparties#counterpartyupdate) |
 | Add address to counterparty | [`counterparty.addAddress`](/applications/reference/counterparties#counterpartyaddaddress) |
-| Remove counterparty address | [`counterparty.removeAddress`](/applications/reference/counterparties#counterpartyremoveaddress) |
-| Counterparty archive | Archives or restores: [`counterparty.archive`](/applications/reference/counterparties#counterpartyarchive) |
 | Counterparty group details | The name and the members: [`group.get`](/applications/reference/counterparties#groupget) |
-| New counterparty group | [`group.create`](/applications/reference/counterparties#groupcreate) |
-| Edit counterparty group | [`group.update`](/applications/reference/counterparties#groupupdate) |
-| Add to counterparty group | [`group.add`](/applications/reference/counterparties#groupadd) |
-| Remove from counterparty group | [`group.remove`](/applications/reference/counterparties#groupremove) |
-| Counterparty group archive | Archives or restores: [`group.archive`](/applications/reference/counterparties#grouparchive) |
 
-The application's policy may ask people to sign these changes. The step waits for them.
+The application's policy may ask people to sign a new counterparty or address. The step waits for them. Everything else in the directory is changed only by people.
 
 ## Data
 

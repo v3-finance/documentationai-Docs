@@ -83,7 +83,7 @@ flowchart LR
 ## Rules that hold for every pattern
 
 - **One application, one set of rules.** Scenarios and keys share the application's rights and policies. A key cannot do more than its application, and neither can a scenario.
-- **The policy decides where money goes.** Whatever pattern you choose, recipients, limits and signatures are enforced by the policies of the application, set by a platform administrator.
+- **The policy decides where money goes.** Whatever pattern you choose, recipients, limits and signatures are enforced by the policies of the application, set by a vault administrator.
 - **Do the work in one place.** If a scenario already collects deposits to Treasury, your code should not do it too. Two movers for the same money lead to refused transfers at best.
 - **Events come to everyone.** A deposit starts every scenario that waits for it and reaches every subscription. That is fine, as long as only one of them acts on it.
 - **Idempotency everywhere.** Take keys from your own data — `order-2045`, `invoice-INV-7740` — for API calls and scenario webhooks alike. A repeat then finds the first result instead of doing the work again.

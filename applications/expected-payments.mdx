@@ -48,4 +48,4 @@ A deal groups payments that belong together: an advance and the rest, or money i
 
 ## What your service sees and changes
 
-It sees all open payments and all deals of the vault, and changes only those it created: they have `own: true`. With a key this is the `payments` scope, so give it only to services that need it.
+It sees the payments and deals it created, and those [opened to it](/applications/manage/data-access): of certain counterparties or all of the vault. It changes only its own: they have `own: true`. With a key this is the `payments` scope, so give it only to services that need it.
