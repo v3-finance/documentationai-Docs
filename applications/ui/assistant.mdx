@@ -76,9 +76,18 @@ The calls are real, so only a vault administrator can open servers to the assist
 
 ## Files
 
-**Get a file.** Ask for it in words: “Make a PDF that explains this scenario to an accountant” or “Put the latest runs in Excel”. The finished file appears under the answer; press it to download. The assistant makes PDF, Excel, Word, PowerPoint, CSV and PNG files. It takes a few minutes.
+**Get a file.** Ask for it in words: “Make a PDF that explains this scenario to an accountant” or “Put the latest runs in Excel”. The finished file appears under the answer; press it to download. The assistant makes PDF, Excel, Word, PowerPoint, CSV, PNG and Markdown (.md) files. It takes a few minutes; a Markdown file is ready at once.
 
-**Attach a file.** Press the paperclip, paste a screenshot or drag files into the chat: a description of another service's API, a list of addresses, a picture of a process. The assistant reads PDF files, pictures (PNG, JPEG, WebP) and text, including CSV, JSON and Markdown. Save Excel and Word files as PDF or CSV first.
+**Attach a file.** Press the paperclip, paste a screenshot or drag files into the chat: a description of another service's API, a list of addresses, a picture of a process. The assistant reads:
+
+| Format | What the assistant sees |
+|---|---|
+| PDF, PNG, JPEG, WebP | The document or picture as it is |
+| Excel: `.xlsx`, `.xlsm`, `.xls`, `.ods` | The values of all sheets, without formulas and charts. If the workbook is large, only the first rows of each sheet, and the chat says so |
+| Word: `.docx`, `.doc`, `.rtf`, `.odt` | The text and the tables, without pictures |
+| Text: `.md`, `.txt`, `.csv`, `.json` and others | The whole text |
+
+If pictures in a Word file matter, save it as PDF. PowerPoint files and files with a password can't be read.
 
 Attached files stay in the conversation while the page is open. After you reload it, attach them again.
 
@@ -115,8 +124,8 @@ The conversation is stored in your browser, one for each scenario. **New Convers
 | Requests to AI in one application, together with **Ask AI** steps | 200 an hour |
 | One request | Up to 10 minutes |
 | Length of a message | 4,000 characters |
-| Attached files | 5, up to 10 MB in total; a picture up to 5 MB, a text up to 200,000 characters |
-| Finished files in one request | 3; each one counts as a request to AI |
+| Attached files | 5, up to 10 MB in total; a picture up to 5 MB, a text or a Word file up to 200,000 characters |
+| Finished files in one request | 3; each one counts as a request to AI, except Markdown |
 
 If the assistant runs out of time, ask for the same thing in parts.
 
