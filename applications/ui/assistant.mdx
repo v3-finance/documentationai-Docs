@@ -56,6 +56,36 @@ Open the failed run and press **Fix with Assistant**. The editor opens with a re
 
 The same button is in the list of problems at the top of the editor.
 
+## Use your MCP servers
+
+The assistant can look things up in the [MCP servers](/applications/ui/ask-ai#let-the-ai-look-things-up) connected to the application: your documents, tasks or your own system. For example: “Find the refund rules in our knowledge base and build the scenario by them”.
+
+<Steps>
+  <Step title="Open the list">
+    Press **MCP** in the message field. **Connect an MCP Server…** in the same window adds a new one.
+  </Step>
+  <Step title="Switch on a server">
+    Tools that only read are selected at once. Tools marked **Can change data** are not: select them yourself if the assistant should use them.
+  </Step>
+  <Step title="Ask">
+    The assistant calls the server when it helps your request. The chat shows each server and tool it called.
+  </Step>
+</Steps>
+
+The calls are real, so only a vault administrator can open servers to the assistant. The choice is remembered in your browser for this application.
+
+## Files
+
+**Get a file.** Ask for it in words: “Make a PDF that explains this scenario to an accountant” or “Put the latest runs in Excel”. The finished file appears under the answer; press it to download. The assistant makes PDF, Excel, Word, PowerPoint, CSV and PNG files. It takes a few minutes.
+
+**Attach a file.** Press the paperclip, paste a screenshot or drag files into the chat: a description of another service's API, a list of addresses, a picture of a process. The assistant reads PDF files, pictures (PNG, JPEG, WebP) and text, including CSV, JSON and Markdown. Save Excel and Word files as PDF or CSV first.
+
+Attached files stay in the conversation while the page is open. After you reload it, attach them again.
+
+<Callout kind="info">
+A download link works for 30 days and needs no sign-in, so share it only with people who may see the file.
+</Callout>
+
 ## What the assistant can't do
 
 - **Save or switch on a scenario.** Until you save, nothing changes for running scenarios.
@@ -73,6 +103,9 @@ AI can make mistakes. Before you save a scenario that moves money, check the rec
 - **With every request:** the scenario on the canvas, the conversation, and what the assistant looks up for it, such as names, addresses and counterparties you can see yourself.
 - **Runs, only when you show them.** Runs hold real amounts, addresses and names. The assistant asks for them, and you decide: press **Show Runs** under its answer, or come from a failed run.
 
+- **Attached files**, with every request of the conversation while the page is open.
+- **Answers of MCP servers** you switched on. The server, in turn, sees what the assistant asks it.
+
 The conversation is stored in your browser, one for each scenario. **New Conversation** clears it.
 
 ## Limits
@@ -82,6 +115,8 @@ The conversation is stored in your browser, one for each scenario. **New Convers
 | Requests to AI in one application, together with **Ask AI** steps | 200 an hour |
 | One request | Up to 10 minutes |
 | Length of a message | 4,000 characters |
+| Attached files | 5, up to 10 MB in total; a picture up to 5 MB, a text up to 200,000 characters |
+| Finished files in one request | 3; each one counts as a request to AI |
 
 If the assistant runs out of time, ask for the same thing in parts.
 
