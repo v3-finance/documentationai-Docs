@@ -1,37 +1,51 @@
 ---
 title: "Data access"
-description: "Which balances and operations an application can read, and how an administrator opens addresses of people to it."
+description: "What an application sees in the vault, and how a vault administrator opens addresses, counterparties, payments and categories to it."
 ---
 
-An application always reads its own addresses. Addresses of people are closed to it until an administrator opens them.
+A new application sees only what is its own: its addresses, and the counterparties, payments and deals it created. Everything else is closed until a vault administrator opens it. Each application has its own access, so two applications of one vault may see quite different things.
 
-## Open an address or a folder
+The administrator does it in the web app: **Settings → Vault Applications**, then the application.
 
-In **Settings → Vault Applications**, open the application and choose an address or a folder. A folder opens every address that is in it now and later; an address taken out of the folder closes.
+## Addresses and folders
 
-What becomes available:
+Open one address, a folder, or all addresses of people. A folder opens every address that is in it now and later; an address taken out of the folder closes. Then choose how much the application sees:
 
-- the balance: [`address.balance`](/applications/reference/addresses#addressbalance);
-- deposits and transfers: [`operation.find`](/applications/reference/operations#operationfind);
-- the events `address.deposit` and `address.transfer`, for what happens from that moment on;
-- drafts from this address for a person to send, if the application may prepare drafts.
+| Choice | What becomes available |
+|---|---|
+| Balances only | [`address.balance`](/applications/reference/addresses#addressbalance) |
+| Balances and operations | Also [`operation.find`](/applications/reference/operations#operationfind), and the events `address.deposit` and `address.transfer` for what happens from that moment on |
+| Balances, operations and reports | The same for now: no action returns a statement yet |
 
-What does **not** become available: sending. From an address of a person money is sent only by a person.
+An application with the right to prepare drafts can prepare one from an opened address for a person to send. What never becomes available is sending: from an address of a person money is sent only by a person.
+
+## Counterparties and groups
+
+Open one counterparty, a group, or all of them. A group opens everyone who is in it at the moment. The application then sees their names, groups and addresses. Three more things are switched on separately:
+
+- **add new addresses** to them, under the application's [policies](/applications/manage/rights-and-policies);
+- **see their payments and deals**;
+- **submit [payment requests](/applications/payment-requests)** to them.
+
+A closed counterparty looks like one that does not exist: `counterparty.find` answers `found: false`. In an operation the application may see, a closed counterparty is `null`.
+
+## Payments, deals and categories
+
+- **Payments and deals:** its own always; those of a counterparty when they are opened with that counterparty; or all of the vault.
+- **Categories:** the application can set only the categories opened to it.
 
 <Callout kind="alert">
   What a scenario has read is written in its run, and everyone with access to the application sees it. Open only what those people may see.
 </Callout>
 
-Access is closed at once. What was already written in runs stays there.
+## Close access
+
+Access closes at once, for scenarios and API keys alike. What was already written in runs stays there. **Change History** in the same place shows who opened or closed what, and when.
 
 ## What needs no opening
 
-- **Counterparties, their addresses and groups** — the directory is common to the vault.
-- **Open expected payments and deals** of the vault.
-- **Rates** of the tokens.
-
-Addresses of other applications are never available, and there is no way to open them.
+**Rates** of the tokens. Addresses of other applications are never available, and there is no way to open them.
 
 ## When something is closed
 
-The answer is the same as for an address that does not exist: `ADDRESS_NOT_FOUND`. It is never an empty list, so “no operations” always means that there are none.
+The answer is the same as for something that does not exist, for example `ADDRESS_NOT_FOUND` or `COUNTERPARTY_NOT_FOUND`. For an address you name, it is never an empty list, so “no operations” always means that there are none.

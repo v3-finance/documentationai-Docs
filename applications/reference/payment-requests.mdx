@@ -88,7 +88,7 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.create \
   Your own reference, e.g. the order number in your system, up to 100 characters. Events carry it, so you can match them
 </ParamField>
 <ParamField body="counterpartyId" param-type="string" required="false">
-  The counterparty of the vault the request is about, when you know it; up to 100 characters
+  The counterparty that is paid. It must be opened to the application for payment requests; up to 100 characters
 </ParamField>
 
 ### Result

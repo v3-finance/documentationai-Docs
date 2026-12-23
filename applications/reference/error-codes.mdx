@@ -44,7 +44,7 @@ Webhooks that start scenarios have a few codes of their own: see [Scenario webho
 | `APPLICATIONS_DISABLED` | 409 | Applications are not enabled in this vault |
 | `APPLICATION_PAUSED` | 409 | The application is paused |
 | `APPLICATION_ARCHIVED` | 409 | The application is archived |
-| `APPLICATION_NOT_PERMITTED` | 403 | The application itself is not allowed to do this. A platform administrator can allow it |
+| `APPLICATION_NOT_PERMITTED` | 403 | The application itself is not allowed to do this. A vault administrator can allow it |
 | `POLICY_DENIED` | 403 | Denied by the application's policies |
 | `POLICY_BLOCKED` | 409 | Denied by the application's policies |
 | `POLICY_UNREADABLE` | 409 | One of the application's policies cannot be read: an administrator has to fix it |
@@ -106,7 +106,7 @@ Webhooks that start scenarios have a few codes of their own: see [Scenario webho
 | `OPERATION_NOT_SENT` | 409 | The transfer is not sent yet: link it once it is |
 | `OPERATION_OVERALLOCATED` | 409 | The operation has less left to link |
 | `CATEGORY_NOT_FOUND` | 404 | There is no such category in this vault |
-| `CATEGORY_NOT_ALLOWED` | 409 | An administrator has not opened this category to applications |
+| `CATEGORY_NOT_ALLOWED` | 409 | An administrator has not opened this category to the application |
 | `CATEGORY_ARCHIVED` | 409 | The category is archived |
 | `CATEGORY_APPLIES_TO` | 409 | The category is not for this kind of operation |
 | `CATEGORY_FIELD_ARCHIVED` | 409 | A field of the category is archived |
@@ -116,9 +116,12 @@ Webhooks that start scenarios have a few codes of their own: see [Scenario webho
 | `CATEGORY_FIELD_TYPE` | 409 | A value does not fit the type of its field |
 | `CATEGORY_FIELD_UNKNOWN` | 409 | The category has no such field |
 | `ASSIGNMENT_STALE` | 409 | The operation was changed at the same time. Repeat |
-| `COUNTERPARTY_NOT_FOUND` | 404 | There is no such counterparty in this vault |
+| `COUNTERPARTY_NOT_FOUND` | 404 | There is no such counterparty, or it is not opened to the application |
+| `COUNTERPARTY_ADDRESSES_FORBIDDEN` | 409 | The application may not add addresses to this counterparty |
+| `COUNTERPARTY_REQUESTS_FORBIDDEN` | 409 | The application may not submit payment requests to this counterparty |
+| `RECIPIENT_NOT_OF_COUNTERPARTY` | 409 | This address is not among the addresses of the counterparty: add it to the counterparty first |
 | `COUNTERPARTY_ARCHIVED` | 409 | The counterparty is archived |
-| `GROUP_NOT_FOUND` | 404 | There is no such counterparty group in this vault |
+| `GROUP_NOT_FOUND` | 404 | There is no such counterparty group, or it is not opened to the application |
 | `GROUP_ARCHIVED` | 409 | The counterparty group is archived |
 | `NAME_TAKEN` | 409 | The vault already has a counterparty with this name |
 | `CODE_TAKEN` | 409 | The vault already has a group with this code |
@@ -133,7 +136,7 @@ Webhooks that start scenarios have a few codes of their own: see [Scenario webho
 
 | Code | Status | What it means |
 |---|---|---|
-| `PAYMENT_NOT_FOUND` | 404 | There is no such payment among the open payments of this vault |
+| `PAYMENT_NOT_FOUND` | 404 | There is no such payment, or it is not opened to the application |
 | `PAYMENT_NOT_OPEN` | 409 | The payment is closed or cancelled |
 | `PAYMENT_FORBIDDEN` | 409 | Only payments and deals created by this application can be changed |
 | `PAYMENT_INVALID` | 409 | The data of the payment does not fit |
@@ -144,7 +147,7 @@ Webhooks that start scenarios have a few codes of their own: see [Scenario webho
 | `PAYMENT_AMOUNT_BELOW_ALLOCATED` | 409 | The new amount is less than what is already linked |
 | `PAYMENT_HAS_OPERATIONS` | 409 | The payment has linked operations: close it instead of cancelling |
 | `PAYMENT_RESERVED` | 409 | Money is reserved for this payment: a person has to release it first |
-| `DEAL_NOT_FOUND` | 404 | There is no such deal in this vault |
+| `DEAL_NOT_FOUND` | 404 | There is no such deal, or it is not opened to the application |
 | `PAYMENT_REQUEST_INVALID` | 409 | The payment request does not fit: see the reason |
 | `PAYMENT_REQUEST_NOT_FOUND` | 404 | The application has no such payment request |
 | `PAYMENT_REQUEST_LIMIT` | 409 | The application has submitted too many payment requests within a day |
@@ -161,3 +164,9 @@ Webhooks that start scenarios have a few codes of their own: see [Scenario webho
 | `DRAFT_RECIPIENT_NOT_ALLOWED` | 409 | The recipient must be an address of this vault or of a counterparty in the directory, in the same network |
 | `DRAFT_LIMIT` | 409 | The application has too many drafts that are not sent |
 | `ADDRESS_TRANSFER_FORBIDDEN` | 409 | This person may not transfer from the sender's address |
+
+## Files
+
+| Code | Status | What it means |
+|---|---|---|
+| `FILE_NOT_FOUND` | 404 | There is no file at this link, or the link has expired |

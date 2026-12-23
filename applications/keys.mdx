@@ -32,7 +32,7 @@ A test key shows that your requests are right. It does not check policies, balan
 Two things, and an action needs both:
 
 1. **The scope of the key** — what the administrator allowed this key to do.
-2. **The right of the application** — what the application itself may do in the vault. A V3 Finance platform administrator sets it up.
+2. **The right of the application** — what the application itself may do in the vault. A vault administrator sets it up.
 
 `GET /me` already takes both into account: `actions` lists exactly what will work right now.
 
@@ -46,7 +46,7 @@ Two things, and an action needs both:
 | `markup` | Set the category and the counterparty of operations |
 | `payments` | Keep expected payments and deals |
 | `payment_requests` | Submit payment requests and read their state |
-| `directory` | Change counterparties and their groups |
+| `directory` | Create counterparties and add addresses to them |
 | `aml` | Check outside addresses for risk |
 
 When something is missing, the code says which of the two it is: `SCOPE_REQUIRED` is about the key, `APPLICATION_NOT_PERMITTED` is about the application.

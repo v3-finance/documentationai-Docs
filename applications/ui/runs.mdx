@@ -49,11 +49,11 @@ Common reasons and what to do:
 
 | The run says | Why | What to do |
 |---|---|---|
-| The transfer is blocked by the application's policy | No policy of the application allows this recipient or amount, or a limit is used up. When the policy names the reason, the run shows it instead | Check the recipient and the amount. If the transfer should go through, ask the platform administrator to adjust the application's policy |
+| The transfer is blocked by the application's policy | No policy of the application allows this recipient or amount, or a limit is used up. When the policy names the reason, the run shows it instead | Check the recipient and the amount. If the transfer should go through, ask a vault administrator to adjust the application's policy |
 | The transfer is blocked by the vault's AML rule | An AML rule of the vault forbids this transfer | Nothing in the scenario changes this. Ask the AML officer of the vault |
 | Together with the application's other transfers created in the same minute, it exceeds what the policy allows | Several transfers at the same moment went over a limit together | Space the transfers out, or ask for a higher limit |
 | This scenario version's transfers are not signed, or the person who signed is no longer an administrator | The version that ran has no valid signature | A vault administrator switches the scenario off and on again to ask for a signature |
-| Not allowed for the application | The application has no right for this action | Ask the platform administrator to open the right, or remove the step |
+| Not allowed for the application | The application has no right for this action | Ask a vault administrator to switch the action on, or remove the step |
 | No value for … | A step refers to data that did not come: a field absent in this event, or a step on a branch that did not run | Wrap the value in `ifEmpty`, or check it with **Condition** first |
 | A response code of 4xx or 5xx | The outside service refused or failed | Open the step: the response body usually says why. Add **Retry on Failure** for 5xx, or an error branch |
 

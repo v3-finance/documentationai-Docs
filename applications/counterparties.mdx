@@ -1,11 +1,13 @@
 ---
 title: "Counterparties"
-description: "Keep the vault's directory of counterparties, their addresses and groups, and know who signs the changes."
+description: "Find out who is on the other side of an operation, add new counterparties and their addresses, and know who signs."
 ---
 
 A **counterparty** is someone the vault deals with: a supplier, a customer, an exchange. It has a name and addresses. **Groups** put counterparties together, for example “Suppliers”.
 
 The directory is common to the whole vault. People use it in their apps, and policies use it to decide where money may go.
+
+An application sees the counterparties [opened to it](/applications/manage/data-access) and those it created. It can create new ones and add addresses. Renaming, removing an address, archiving and changing groups is done only by people.
 
 ## Find out who it is
 
@@ -34,9 +36,8 @@ One address belongs to one counterparty. An address that is already in the direc
 
 A policy may allow transfers only to counterparties of a certain group. Then whoever adds an address to such a counterparty adds a new place where money can go. So the application's policy usually asks for signatures when you:
 
-- create a counterparty with an address or add an address to it;
-- put a counterparty into a group;
-- restore a counterparty or a group from the archive.
+- create a counterparty with an address;
+- add an address to a counterparty.
 
 The answer is then `awaiting_approval` with a `requestId`, and nothing has changed yet. The outcome comes as an [`approval.resolved`](/applications/reference/events) event:
 
@@ -57,13 +58,13 @@ Up to 100 undecided requests may wait at once. After that new ones answer `DIREC
 The usual order is this:
 
 1. `counterparty.create` with the address. People sign.
-2. `group.add` into the group that the payout policy allows. People sign.
+2. A person puts the counterparty into the group that the payout policy allows.
 3. `transfer.create` as often as you need, within the limits and without asking anybody.
 
 People decide once whom you may pay, and your service pays.
 
 ## Archive instead of deleting
 
-Counterparties and groups are archived, not deleted, because operations refer to them. Transfers that a policy allowed through an archived group stop being allowed.
+People archive counterparties and groups instead of deleting them, because operations refer to them. Transfers that a policy allowed through an archived group stop being allowed.
 
 All actions and fields are in [Counterparties and groups](/applications/reference/counterparties).

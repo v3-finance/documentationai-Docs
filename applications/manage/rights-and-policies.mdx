@@ -1,13 +1,15 @@
 ---
 title: "Rights and policies"
-description: "What an application may do by itself: seven rights, its own policies, and the vault's AML rules on top."
+description: "What an application may do by itself: its rights, its own policies, and the vault's AML rules on top."
 ---
 
-A new application may do **nothing** but read its own data. What it may do is opened by a V3 Finance platform administrator in two ways: rights answer “yes or no”, policies answer “how much, where to and with whose signature”.
+A new application may do **nothing** but read its own data. A vault administrator opens the rest in **Settings → Vault Applications**, separately for each application, in two ways: rights answer “yes or no”, policies answer “how much, where to and with whose signature”.
 
 The same limits hold for everything that acts in the name of the application, a scenario step and an API call alike.
 
 ## Rights
+
+Every right is a switch in **What It Does** on the page of the application.
 
 | Right | What it opens |
 |---|---|
@@ -16,20 +18,21 @@ The same limits hold for everything that acts in the name of the application, a 
 | Drafts | Prepare transfers for people to send |
 | Categories | Set the category and the counterparty of operations |
 | Payments | Keep expected payments and deals |
-| Payment requests | Submit payment requests: people of the vault decide on them and pay |
+| Payment requests | Submit payment requests to the counterparties opened for this: people of the vault decide on them and pay |
+| Requests to any address | Submit payment requests without a counterparty, or to an address the directory does not have |
 | AML | Check outside addresses for risk |
 
-Reading needs no right: balances, operations, the directory and rates are always available, within the [data the application may read](/applications/manage/data-access). So is taking back what the application has started: a question, a draft or a payment request.
+Reading needs no right, only [access to the data](/applications/manage/data-access). Taking back what the application has started — a question, a draft or a payment request — needs no right either.
 
 An action without its right is refused with `APPLICATION_NOT_PERMITTED`. What is allowed now is on the application's **Overview**, in the card **The Application May**.
 
 ## Policies
 
-Transfers and changes of the counterparty directory are ruled by the application's own policies. Policies of people do not apply to it, and its policies do not apply to people. **No policy means no action.**
+Transfers, new counterparties and new addresses of counterparties are ruled by the application's own policies. Policies of people do not apply to it, and its policies do not apply to people. **No policy means no action.**
 
 A policy may say:
 
-- **where to:** only to addresses of the vault, to counterparties of a certain group, or to anyone;
+- **where to:** only to addresses of the vault, to certain counterparties or groups, or to anyone;
 - **how much:** in one transfer, in a period or in total;
 - **who signs:** which people, how many of them, and from what amount;
 - **what never goes through:** a blocking policy wins over all others.
@@ -38,9 +41,13 @@ Limits and “a signature from a certain amount” exist for transfers only. A l
 
 When several policies ask for signatures, all of them are needed.
 
+### Changing a policy
+
+Making a policy stricter takes effect at once. Loosening it — a higher limit, more recipients, fewer signatures — waits until the same administrator confirms it on their phone. Until then the old policy stays in force. The request on the phone says what changes: what the policy was and what it becomes.
+
 ### The directory decides where money goes
 
-If a policy allows transfers to counterparties of a group, then whoever changes the group changes the list of recipients. That is why adding an address to a counterparty or a counterparty to a group usually asks for a signature, and the answer is `awaiting_approval`.
+If a policy allows transfers to a counterparty, then whoever adds an address to that counterparty adds a new place where money can go. That is why adding an address usually asks for a signature, and the answer is `awaiting_approval`. Groups are changed only by people.
 
 ### Warnings
 
