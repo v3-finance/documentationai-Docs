@@ -36,6 +36,12 @@ if (result.state === 'done') console.log(result.output.address)
 else console.log('Waiting for signatures', result.requestId)
 ```
 
+A statement for a period is one call too:
+
+```typescript
+const { tokens } = await app.report.get({ from: '2026-12-01T00:00:00Z', to: '2027-01-01T00:00:00Z' })
+```
+
 ## What it does for you
 
 - Repeats a lost request with the same idempotency key, and never repeats a change without one.

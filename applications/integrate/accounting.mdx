@@ -20,10 +20,10 @@ flowchart LR
 
 | Flow | How | Needs |
 |---|---|---|
-| Customer invoices | Your code with an API key | Scopes `addresses`, `payments`, `read` |
+| Customer invoices | Your code with an API key | Scopes `addresses`, `payments` |
 | Incoming money | A subscription to events | A subscription with `deposit.credited`, `payment.settled` |
 | Supplier invoices | The [invoice scenario](/applications/cookbook/invoice-approval) | Its webhook key |
-| The books | Events, or a daily read of operations | Scope `read` |
+| The books | Events, a daily read of operations and a monthly statement | Scope `operations` |
 
 ## Customer invoices
 
@@ -157,9 +157,15 @@ const { items, truncated } = await app.operation.find({
 
 `operation.find` returns up to 50 operations per call, newest first; narrow the window when `truncated` is true. The complete daily job is in [Reconcile](/applications/recipes/reconcile).
 
+At the end of the month take a [statement](/applications/statements): opening and closing balances, money in and out and totals by counterparty, already added up.
+
+```typescript
+const december = await app.report.get({ from: '2026-12-01T00:00:00Z', to: '2027-01-01T00:00:00Z', asset: 'usdt' })
+```
+
 ## Checklist
 
-- One API key for the ERP, test first, with only `addresses`, `payments` and `read`. Transfers are left to the scenario and its policy.
+- One API key for the ERP, test first, with only `addresses`, `payments` and `operations`, bound to the [address of the ERP server](/applications/keys#bind-a-key-to-your-servers). Transfers are left to the scenario and its policy.
 - The webhook key of the invoice scenario and the subscription secret are kept on the ERP's server, never in a client.
 - Idempotency keys come from ERP numbers: `invoice-1043`, `invoice-1043-address`.
 - Amounts travel as strings, from the ERP to V3 Finance and back.

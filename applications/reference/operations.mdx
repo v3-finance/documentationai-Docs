@@ -1,6 +1,6 @@
 ---
-title: "Operations, AML and rates"
-description: "Find deposits and transfers, categorize them, check an address for risk and get a rate."
+title: "Operations, statements, AML and rates"
+description: "Find deposits and transfers, get a statement for a period, categorize operations, check an address for risk and get a rate."
 ---
 
 {/* Generated from the API description by npm run site in applications-sdk. Do not edit by hand. */}
@@ -11,7 +11,7 @@ Operations are deposits and transfers of the addresses the application may read:
 
 Find operations of the addresses the application may read, newest first, up to 50.
 
-`POST /actions/operation.find` · scope `read` · a read
+`POST /actions/operation.find` · scope `operations` · a read
 
 <CodeGroup tabs="TypeScript,cURL,Answer">
 ```typescript
@@ -130,7 +130,7 @@ curl https://connect.v3.finance/v1/actions/operation.find \
       The address on the other side
     </ResponseField>
     <ResponseField name="counterparty" field-type="object | null" required="true">
-      The counterparty; null — none
+      The counterparty; null — none, or see `counterpartyHidden`
 
       <ResponseField name="id" field-type="string" required="true">
         Id
@@ -138,6 +138,9 @@ curl https://connect.v3.finance/v1/actions/operation.find \
       <ResponseField name="name" field-type="string" required="true">
         Name
       </ResponseField>
+    </ResponseField>
+    <ResponseField name="counterpartyHidden" field-type="boolean" required="false">
+      There is a counterparty, but it is not opened to the application. Do not treat it as unknown
     </ResponseField>
     <ResponseField name="status" field-type="string" required="true">
       Status
@@ -148,6 +151,198 @@ curl https://connect.v3.finance/v1/actions/operation.find \
     <ResponseField name="createdAt" field-type="string" required="true">
       When it happened
     </ResponseField>
+  </ResponseField>
+</Expandable>
+
+## report.get
+
+A statement for a period: opening and closing balances, money in and out, network fees and totals by counterparty. Needs reports opened for people's addresses; the application's own addresses are always included.
+
+`POST /actions/report.get` · scope `operations` · a read
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.report.get({ from: '2026-12-01T00:00:00Z', to: '2027-01-01T00:00:00Z', asset: 'usdt' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/report.get \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"from":"2026-12-01T00:00:00Z","to":"2027-01-01T00:00:00Z","asset":"usdt"}'
+```
+
+```json
+{
+  "callId": null,
+  "state": "done",
+  "output": {
+    "from": "2026-12-01T00:00:00.000Z",
+    "to": "2027-01-01T00:00:00.000Z",
+    "addressesCount": "3",
+    "operationsCount": "42",
+    "tokens": [
+      {
+        "asset": "usdt",
+        "symbol": "USDT",
+        "network": "tron",
+        "opening": "1200",
+        "incoming": "8450.5",
+        "outgoing": "6100",
+        "incomingInternal": "0",
+        "outgoingInternal": "500",
+        "networkFees": "0",
+        "accruals": "0",
+        "adjustments": "0",
+        "closing": "3050.5",
+        "closingAvailable": "3050.5"
+      }
+    ],
+    "counterparties": [
+      {
+        "counterparty": {
+          "id": "cp_5f21",
+          "name": "Northwind Ltd"
+        },
+        "hidden": false,
+        "asset": "usdt",
+        "symbol": "USDT",
+        "network": "tron",
+        "incoming": "7200",
+        "outgoing": "0",
+        "operationsCount": "18"
+      },
+      {
+        "counterparty": null,
+        "hidden": true,
+        "asset": "usdt",
+        "symbol": "USDT",
+        "network": "tron",
+        "incoming": "1250.5",
+        "outgoing": "6100",
+        "operationsCount": "24"
+      }
+    ],
+    "counterpartiesTruncated": false
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="from" param-type="string" required="true">
+  Start of the period, included; up to 40 characters
+</ParamField>
+<ParamField body="to" param-type="string" required="true">
+  End of the period, not included; up to 40 characters
+</ParamField>
+<ParamField body="addressId" param-type="string" required="false">
+  Only this address. Every address with reports open to the application by default; up to 100 characters
+</ParamField>
+<ParamField body="asset" param-type="string" required="false">
+  Only this token. All of them by default; up to 40 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="from" field-type="string" required="true">
+    Start of the period, included
+  </ResponseField>
+  <ResponseField name="to" field-type="string" required="true">
+    End of the period, not included
+  </ResponseField>
+  <ResponseField name="addressesCount" field-type="string" required="true">
+    How many addresses the report covers
+  </ResponseField>
+  <ResponseField name="operationsCount" field-type="string" required="true">
+    How many operations
+  </ResponseField>
+  <ResponseField name="tokens" field-type="array" required="true">
+    Totals by token
+
+    <ResponseField name="asset" field-type="string" required="true">
+      Token code from `GET /me`, e.g. `usdt`
+    </ResponseField>
+    <ResponseField name="symbol" field-type="string" required="true">
+      Ticker, e.g. `USDT`
+    </ResponseField>
+    <ResponseField name="network" field-type="string" required="true">
+      Short name of the network, e.g. `tron`
+    </ResponseField>
+    <ResponseField name="opening" field-type="string" required="true">
+      Balance at the start of the period
+    </ResponseField>
+    <ResponseField name="incoming" field-type="string" required="true">
+      Money that came from outside
+    </ResponseField>
+    <ResponseField name="outgoing" field-type="string" required="true">
+      Money that left the vault
+    </ResponseField>
+    <ResponseField name="incomingInternal" field-type="string" required="true">
+      Money that came from other addresses of the vault
+    </ResponseField>
+    <ResponseField name="outgoingInternal" field-type="string" required="true">
+      Money that went to other addresses of the vault
+    </ResponseField>
+    <ResponseField name="networkFees" field-type="string" required="true">
+      Network fees paid from these addresses
+    </ResponseField>
+    <ResponseField name="accruals" field-type="string" required="true">
+      Growth of balances without transfers
+    </ResponseField>
+    <ResponseField name="adjustments" field-type="string" required="true">
+      Corrections of the books
+    </ResponseField>
+    <ResponseField name="closing" field-type="string" required="true">
+      Balance at the end of the period
+    </ResponseField>
+    <ResponseField name="closingAvailable" field-type="string" required="true">
+      The part of the closing balance that can be sent
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="counterparties" field-type="array" required="true">
+    Totals by counterparty and token
+
+    <ResponseField name="counterparty" field-type="object | null" required="true">
+      The counterparty; null — unknown, or not opened to the application when `hidden` is true
+
+      <ResponseField name="id" field-type="string" required="true">
+        Id
+      </ResponseField>
+      <ResponseField name="name" field-type="string" required="true">
+        Name
+      </ResponseField>
+    </ResponseField>
+    <ResponseField name="hidden" field-type="boolean" required="true">
+      The counterparties that are not opened to the application, added up in one line
+    </ResponseField>
+    <ResponseField name="asset" field-type="string" required="true">
+      Token code from `GET /me`, e.g. `usdt`
+    </ResponseField>
+    <ResponseField name="symbol" field-type="string" required="true">
+      Ticker, e.g. `USDT`
+    </ResponseField>
+    <ResponseField name="network" field-type="string" required="true">
+      Short name of the network, e.g. `tron`
+    </ResponseField>
+    <ResponseField name="incoming" field-type="string" required="true">
+      Money that came from outside
+    </ResponseField>
+    <ResponseField name="outgoing" field-type="string" required="true">
+      Money that left the vault
+    </ResponseField>
+    <ResponseField name="operationsCount" field-type="string" required="true">
+      How many operations
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="counterpartiesTruncated" field-type="boolean" required="true">
+    There are more counterparties than returned
   </ResponseField>
 </Expandable>
 
@@ -256,7 +451,7 @@ curl https://connect.v3.finance/v1/actions/operation.markup \
     </ResponseField>
   </ResponseField>
   <ResponseField name="counterparty" field-type="object | null" required="false">
-    The counterparty; null — none
+    The counterparty; null — none, or see `counterpartyHidden`
 
     <ResponseField name="id" field-type="string" required="true">
       Id
@@ -330,7 +525,7 @@ curl https://connect.v3.finance/v1/actions/aml.check \
 
 The market rate of a token in dollars or euros, and an amount converted by it. An estimate at the moment of the call, not a deal price.
 
-`POST /actions/rate.get` · scope `read` · a read
+`POST /actions/rate.get` · scope `operations` · a read
 
 <CodeGroup tabs="TypeScript,cURL,Answer">
 ```typescript

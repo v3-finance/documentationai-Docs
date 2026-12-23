@@ -73,7 +73,7 @@ flowchart LR
 
 | Question | Scenario | Your code |
 |---|---|---|
-| Who changes the logic? | People with the “Manage” level, on the site | Developers, with a release |
+| Who changes the logic? | People with the “Build” or “Manage” level, on the site | Developers, with a release |
 | Where do you see what happened? | Runs, step by step, on the site | Your logs, plus API → Calls |
 | Waiting for money or people | A step with a deadline | Your own state and timers |
 | Loops | Up to 100 items per **For Each** | Anything |
@@ -92,6 +92,6 @@ flowchart LR
 
 - Keep API keys, scenario keys and subscription secrets on servers only, one key per service, and revoke one at the first sign of a leak.
 - Use a **test** key until the integration works; a test key never does anything.
-- Give a key only the scopes it needs. A key that reads balances does not need `transfers`.
+- Give a key only the scopes it needs. A key that reads balances does not need `transfers`, and one that only listens to events does not need `counterparties`. If your server has a fixed address, [bind the key to it](/applications/keys#bind-a-key-to-your-servers).
 - Check the signature of every event your endpoint receives; drop the rest. See [Receive events](/applications/receive-events).
 - Answer callbacks from scenarios only when they carry your access key, and treat a repeated `Idempotency-Key` as the same request.

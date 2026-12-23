@@ -16,8 +16,8 @@ In the examples `app` is the client from the [TypeScript SDK](/applications/type
 | Action | What it does | Scope |
 |---|---|---|
 | [`address.create`](/applications/reference/addresses#addresscreate) | Create an address of the application in a network | `addresses` |
-| [`address.balance`](/applications/reference/addresses#addressbalance) | **Read.** The available balance of an address in one token | `read` |
-| [`address.find`](/applications/reference/addresses#addressfind) | **Read.** Find the application's addresses that hold a token, with their balances, fullest first | `read` |
+| [`address.balance`](/applications/reference/addresses#addressbalance) | **Read.** The available balance of an address in one token | `operations` |
+| [`address.find`](/applications/reference/addresses#addressfind) | **Read.** Find the application's addresses that hold a token, with their balances, fullest first | `operations` |
 
 ## Transfers and drafts
 
@@ -27,14 +27,15 @@ In the examples `app` is the client from the [TypeScript SDK](/applications/type
 | [`draft.create`](/applications/reference/transfers#draftcreate) | Prepare a transfer for a person, who sends it from their phone. The outcome comes as a `draft.resolved` event | `drafts` |
 | [`draft.cancel`](/applications/reference/transfers#draftcancel) | Withdraw your draft. A transfer already sent is not cancelled: the answer says where it stands | `drafts` |
 
-## Operations, AML and rates
+## Operations, statements, AML and rates
 
 | Action | What it does | Scope |
 |---|---|---|
-| [`operation.find`](/applications/reference/operations#operationfind) | **Read.** Find operations of the addresses the application may read, newest first, up to 50 | `read` |
+| [`operation.find`](/applications/reference/operations#operationfind) | **Read.** Find operations of the addresses the application may read, newest first, up to 50 | `operations` |
+| [`report.get`](/applications/reference/operations#reportget) | **Read.** A statement for a period: opening and closing balances, money in and out, network fees and totals by counterparty. Needs reports opened for people's addresses; the application's own addresses are always included | `operations` |
 | [`operation.markup`](/applications/reference/operations#operationmarkup) | Categorize an operation: the category, its fields, the counterparty | `markup` |
 | [`aml.check`](/applications/reference/operations#amlcheck) | The AML risk level of an outside address. A new check is paid; a check made within a day is reused | `aml` |
-| [`rate.get`](/applications/reference/operations#rateget) | **Read.** The market rate of a token in dollars or euros, and an amount converted by it. An estimate at the moment of the call, not a deal price | `read` |
+| [`rate.get`](/applications/reference/operations#rateget) | **Read.** The market rate of a token in dollars or euros, and an amount converted by it. An estimate at the moment of the call, not a deal price | `operations` |
 
 ## People
 
@@ -70,8 +71,8 @@ In the examples `app` is the client from the [TypeScript SDK](/applications/type
 
 | Action | What it does | Scope |
 |---|---|---|
-| [`counterparty.find`](/applications/reference/counterparties#counterpartyfind) | **Read.** Find a counterparty by its address | `read` |
-| [`counterparty.get`](/applications/reference/counterparties#counterpartyget) | **Read.** A counterparty by id | `read` |
+| [`counterparty.find`](/applications/reference/counterparties#counterpartyfind) | **Read.** Find a counterparty by its address | `counterparties` |
+| [`counterparty.get`](/applications/reference/counterparties#counterpartyget) | **Read.** A counterparty by id | `counterparties` |
 | [`counterparty.create`](/applications/reference/counterparties#counterpartycreate) | Create a counterparty in the vault. Whether people sign is decided by the application's policy | `directory` |
 | [`counterparty.addAddress`](/applications/reference/counterparties#counterpartyaddaddress) | Add an address to a counterparty. Whether people sign is decided by the application's policy | `directory` |
-| [`group.get`](/applications/reference/counterparties#groupget) | **Read.** A counterparty group with its members | `read` |
+| [`group.get`](/applications/reference/counterparties#groupget) | **Read.** A counterparty group with its members | `counterparties` |

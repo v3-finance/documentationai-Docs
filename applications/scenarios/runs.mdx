@@ -25,7 +25,9 @@ A run may wait for up to a year. It takes nothing while it waits.
 
 Open a run to see every step: what went in, what came out, when, and why it failed. A step that created an address, a transfer or a request leads to it.
 
-Everyone with access to the application sees the log, including the data that steps have read. Values of access keys are never written there.
+People with the “Build” and “Manage” levels and vault administrators see the whole log, including the data that steps have read. With the “View” level you see the steps, the time and how the run ended, and at which step it failed; the data and the text of the error are hidden. Values of access keys are never written there.
+
+The label of an **Outcome** is visible to everyone, so do not put into it what “View” should not know.
 
 ## Run it by hand
 

@@ -5,7 +5,7 @@ description: "From an empty canvas to a working scenario: choose a trigger, narr
 
 This guide builds a small but complete scenario: when a large USDT deposit arrives at an address of the application, the people who manage it get a notification on their phones. It moves no money, so it takes about ten minutes and no signatures.
 
-**You need** the “Manage” level in the application and the **People** right of the application. See [People and access](/applications/manage/people) and [Rights and policies](/applications/manage/rights-and-policies).
+**You need** the “Manage” level in the application and the **People** right of the application. With the “Build” level you can do everything except the last step: someone with “Manage” switches the scenario on. See [People and access](/applications/manage/people) and [Rights and policies](/applications/manage/rights-and-policies).
 
 <Steps>
   <Step title="Create the scenario">
@@ -74,7 +74,7 @@ This guide builds a small but complete scenario: when a large USDT deposit arriv
     To try one step, press **Run Step** in its **Output** column. **Pin Response** keeps the answer of an HTTP request for the next tests. See [Test a scenario](/applications/scenarios/testing).
   </Step>
   <Step title="Save and switch it on">
-    Press **Create**. The scenario is stored as version 1, switched off. Press **Switch On**: from now on every deposit that fits the condition starts a run.
+    Press **Create**. The scenario is stored as version 1, switched off. Press **Switch On**: from now on every deposit that fits the condition starts a run. A scenario that uses an access key or adds counterparties is first [confirmed by an administrator](/applications/scenarios/permissions); this one needs nothing of the kind.
 
     Every later save makes a new version. Runs in progress finish on the version they started with.
   </Step>

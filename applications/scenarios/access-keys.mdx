@@ -3,7 +3,7 @@ title: "Access keys"
 description: "Passwords and tokens of other services that scenarios send in HTTP requests, without showing them to anyone."
 ---
 
-An **HTTP Request** often needs a password or a token of the service it calls. Keep it in **Access keys**, not in the text of the scenario: everyone with access to the application sees a scenario and its runs, and nobody sees an access key.
+An **HTTP Request** often needs a password or a token of the service it calls. Keep it in **Access keys**, not in the text of the scenario: everyone with access to the application sees a scenario, and nobody sees an access key.
 
 <Callout kind="info">
   These are keys **of other services**. Keys of the Application API are issued in the **API** section: see [Keys and rights](/applications/keys). MCP servers for **Ask AI** are connected on the same page and keep their own keys: see [Ask AI](/applications/ui/ask-ai#your-systems-over-mcp).
@@ -35,7 +35,7 @@ Or as the password in **Authorization: Basic**.
 
 - A key goes **only to its own host**. A request to any other host with this key is refused when the scenario is saved and once more when it runs.
 - A key cannot be put into an address, a body or any other step: those are written in the log.
-- A scenario that sends an access key is switched on by a vault administrator.
+- A vault administrator [confirms](/applications/scenarios/permissions) each key a scenario uses, with its site and whether it only reads. The next question comes only when the scenario needs more.
 
 ## Change or delete it
 

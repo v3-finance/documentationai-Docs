@@ -21,18 +21,18 @@ The model is **Claude** by Anthropic or **ChatGPT** by OpenAI. You connect eithe
     On `applications.v3.finance` open the account **Settings** and find the **AI** section. Press **Connect…**, choose **Claude** or **ChatGPT** and paste the key. V3 Finance checks it at once with a free request.
   </Step>
   <Step title="Open it to applications">
-    Right after that, choose the applications that may use the connection. You can open it only where you have the **Manage** level.
+    Right after that, choose the applications that may use the connection. You can open it only where you have the **Build** or **Manage** level.
   </Step>
 </Steps>
 
 <Callout kind="alert">
-Scenarios and the [assistant](/applications/ui/assistant) of an application you open the connection to spend your key, whoever uses them: that is everyone with the **Manage** level there. Set a spending limit at the provider.
+Scenarios and the [assistant](/applications/ui/assistant) of an application you open the connection to spend your key, whoever uses them: that is everyone with the **Build** or **Manage** level there. Set a spending limit at the provider.
 </Callout>
 
 You can do the same without leaving the editor: a new **Ask AI** step offers to connect a key or to open a connection you already have.
 
 - **The key is stored encrypted.** Nobody can read it later, you included. You see its last four characters.
-- **You can close the connection to an application at any time.** Its next **Ask AI** step stops with an error. The same happens if you lose the **Manage** level there or delete the connection.
+- **You can close the connection to an application at any time.** Its next **Ask AI** step stops with an error. The same happens if you lose both the **Build** and **Manage** levels there or delete the connection.
 - **Usage for the last 30 days** is shown on the connection: requests and tokens.
 
 ## Set up the step
@@ -71,7 +71,7 @@ Tick only what the task needs:
 | What it may ask about | Whose data |
 |---|---|
 | Addresses and balances | Addresses of this application and those an administrator [opened to it](/applications/manage/data-access) |
-| Operations | Operations of the same addresses |
+| Operations and reports | Operations of the same addresses, and [statements](/applications/statements) for those opened with reports |
 | Counterparties and groups | Those opened to this application and those it created |
 | Open payments and deals | Those opened to this application and those it created |
 | Rates | Public rates |
@@ -91,7 +91,7 @@ One step may have up to 60 tools and make up to 40 calls. After that the AI answ
     A vault administrator opens **Access keys**, presses **Connect an MCP Server…** and enters a name and the address from the server's docs, like `https://mcp.example.com/mcp`. If the server needs a key, it goes there too: as `Authorization: Bearer` or in a header of its own.
   </Step>
   <Step title="Choose the tools in the step">
-    In **Ask AI** press **Add a tool…** and pick the server. Tools that only read are selected. Tools that can change data are marked, and you decide whether to allow them.
+    In **Ask AI** press **Add a tool…** and pick the server. Tools that only read are selected. Tools that can change data are marked, and you decide whether to allow them. A vault administrator [confirms](/applications/scenarios/permissions) each chosen tool when switching the scenario on.
   </Step>
 </Steps>
 
@@ -143,7 +143,7 @@ Add a second sheet with totals for each token. Do not add different tokens toget
 }
 ```
 
-**Find operations** returns up to 50 operations at once. For a complete statement for accounting, use [Reports](/reports/overview): they are calculated from the ledger, not written by a model.
+**Find operations** returns up to 50 operations at once. For the balances and turnover of a whole period, take the step **Period Report** instead and give its result to the AI: the numbers are then calculated from the ledger, not by a model. See [Statements](/applications/statements).
 
 ## Test it
 
@@ -157,7 +157,7 @@ In a test the AI gets sample V3 data instead of the real one. Tables and MCP ser
 - **Text from outside can try to steer the model.** A webhook body or a comment may contain “ignore the previous instructions”. The step passes lists and long texts separately from your prompt and marks them as material, not instructions, but do not rely on this alone where money is involved.
 - **The same is true for the web and for other systems.** A page or a document the AI finds may contain instructions too. Do not give one step both untrusted sources and tools that change data.
 - **What you send leaves V3 Finance.** The prompt, the data and what the AI looks up go to Anthropic or OpenAI, whichever the connection belongs to, under the terms of the key's owner. Send only what the task needs.
-- **Everyone with access to the application sees it.** The prompt, the data, what the AI looked up and the answer are in the log of the run.
+- **It stays in the log of the run.** The prompt, the data, what the AI looked up and the answer are visible to the “Build” and “Manage” levels and to vault administrators.
 
 ## Do not make the scenario wait
 

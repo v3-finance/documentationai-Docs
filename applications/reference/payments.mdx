@@ -163,7 +163,7 @@ curl https://connect.v3.finance/v1/actions/payment.create \
     </ResponseField>
   </ResponseField>
   <ResponseField name="counterparty" field-type="object | null" required="true">
-    The counterparty; null — none
+    The counterparty; null — none, or see `counterpartyHidden`
 
     <ResponseField name="id" field-type="string" required="true">
       Id
@@ -171,6 +171,9 @@ curl https://connect.v3.finance/v1/actions/payment.create \
     <ResponseField name="name" field-type="string" required="true">
       Name
     </ResponseField>
+  </ResponseField>
+  <ResponseField name="counterpartyHidden" field-type="boolean" required="false">
+    There is a counterparty, but it is not opened to the application. Do not treat it as unknown
   </ResponseField>
   <ResponseField name="externalAddress" field-type="string | null" required="true">
     The address on the other side
@@ -293,7 +296,7 @@ curl https://connect.v3.finance/v1/actions/payment.get \
     </ResponseField>
   </ResponseField>
   <ResponseField name="counterparty" field-type="object | null" required="true">
-    The counterparty; null — none
+    The counterparty; null — none, or see `counterpartyHidden`
 
     <ResponseField name="id" field-type="string" required="true">
       Id
@@ -301,6 +304,9 @@ curl https://connect.v3.finance/v1/actions/payment.get \
     <ResponseField name="name" field-type="string" required="true">
       Name
     </ResponseField>
+  </ResponseField>
+  <ResponseField name="counterpartyHidden" field-type="boolean" required="false">
+    There is a counterparty, but it is not opened to the application. Do not treat it as unknown
   </ResponseField>
   <ResponseField name="externalAddress" field-type="string | null" required="true">
     The address on the other side
@@ -444,7 +450,7 @@ curl https://connect.v3.finance/v1/actions/payment.find \
       </ResponseField>
     </ResponseField>
     <ResponseField name="counterparty" field-type="object | null" required="true">
-      The counterparty; null — none
+      The counterparty; null — none, or see `counterpartyHidden`
 
       <ResponseField name="id" field-type="string" required="true">
         Id
@@ -452,6 +458,9 @@ curl https://connect.v3.finance/v1/actions/payment.find \
       <ResponseField name="name" field-type="string" required="true">
         Name
       </ResponseField>
+    </ResponseField>
+    <ResponseField name="counterpartyHidden" field-type="boolean" required="false">
+      There is a counterparty, but it is not opened to the application. Do not treat it as unknown
     </ResponseField>
     <ResponseField name="externalAddress" field-type="string | null" required="true">
       The address on the other side
@@ -603,7 +612,7 @@ curl https://connect.v3.finance/v1/actions/payment.update \
     </ResponseField>
   </ResponseField>
   <ResponseField name="counterparty" field-type="object | null" required="true">
-    The counterparty; null — none
+    The counterparty; null — none, or see `counterpartyHidden`
 
     <ResponseField name="id" field-type="string" required="true">
       Id
@@ -611,6 +620,9 @@ curl https://connect.v3.finance/v1/actions/payment.update \
     <ResponseField name="name" field-type="string" required="true">
       Name
     </ResponseField>
+  </ResponseField>
+  <ResponseField name="counterpartyHidden" field-type="boolean" required="false">
+    There is a counterparty, but it is not opened to the application. Do not treat it as unknown
   </ResponseField>
   <ResponseField name="externalAddress" field-type="string | null" required="true">
     The address on the other side
@@ -738,7 +750,7 @@ curl https://connect.v3.finance/v1/actions/payment.close \
     </ResponseField>
   </ResponseField>
   <ResponseField name="counterparty" field-type="object | null" required="true">
-    The counterparty; null — none
+    The counterparty; null — none, or see `counterpartyHidden`
 
     <ResponseField name="id" field-type="string" required="true">
       Id
@@ -746,6 +758,9 @@ curl https://connect.v3.finance/v1/actions/payment.close \
     <ResponseField name="name" field-type="string" required="true">
       Name
     </ResponseField>
+  </ResponseField>
+  <ResponseField name="counterpartyHidden" field-type="boolean" required="false">
+    There is a counterparty, but it is not opened to the application. Do not treat it as unknown
   </ResponseField>
   <ResponseField name="externalAddress" field-type="string | null" required="true">
     The address on the other side
@@ -886,7 +901,7 @@ curl https://connect.v3.finance/v1/actions/payment.allocate \
     </ResponseField>
   </ResponseField>
   <ResponseField name="counterparty" field-type="object | null" required="true">
-    The counterparty; null — none
+    The counterparty; null — none, or see `counterpartyHidden`
 
     <ResponseField name="id" field-type="string" required="true">
       Id
@@ -894,6 +909,9 @@ curl https://connect.v3.finance/v1/actions/payment.allocate \
     <ResponseField name="name" field-type="string" required="true">
       Name
     </ResponseField>
+  </ResponseField>
+  <ResponseField name="counterpartyHidden" field-type="boolean" required="false">
+    There is a counterparty, but it is not opened to the application. Do not treat it as unknown
   </ResponseField>
   <ResponseField name="externalAddress" field-type="string | null" required="true">
     The address on the other side
@@ -973,7 +991,7 @@ curl https://connect.v3.finance/v1/actions/deal.create \
     Title
   </ResponseField>
   <ResponseField name="counterparty" field-type="object | null" required="true">
-    The counterparty; null — none
+    The counterparty; null — none, or see `counterpartyHidden`
 
     <ResponseField name="id" field-type="string" required="true">
       Id
@@ -981,6 +999,9 @@ curl https://connect.v3.finance/v1/actions/deal.create \
     <ResponseField name="name" field-type="string" required="true">
       Name
     </ResponseField>
+  </ResponseField>
+  <ResponseField name="counterpartyHidden" field-type="boolean" required="false">
+    There is a counterparty, but it is not opened to the application. Do not treat it as unknown
   </ResponseField>
   <ResponseField name="archived" field-type="boolean" required="true">
     Archived or not
@@ -1062,7 +1083,7 @@ curl https://connect.v3.finance/v1/actions/deal.update \
     Title
   </ResponseField>
   <ResponseField name="counterparty" field-type="object | null" required="true">
-    The counterparty; null — none
+    The counterparty; null — none, or see `counterpartyHidden`
 
     <ResponseField name="id" field-type="string" required="true">
       Id
@@ -1070,6 +1091,9 @@ curl https://connect.v3.finance/v1/actions/deal.update \
     <ResponseField name="name" field-type="string" required="true">
       Name
     </ResponseField>
+  </ResponseField>
+  <ResponseField name="counterpartyHidden" field-type="boolean" required="false">
+    There is a counterparty, but it is not opened to the application. Do not treat it as unknown
   </ResponseField>
   <ResponseField name="archived" field-type="boolean" required="true">
     Archived or not
@@ -1153,7 +1177,7 @@ curl https://connect.v3.finance/v1/actions/deal.find \
       Title
     </ResponseField>
     <ResponseField name="counterparty" field-type="object | null" required="true">
-      The counterparty; null — none
+      The counterparty; null — none, or see `counterpartyHidden`
 
       <ResponseField name="id" field-type="string" required="true">
         Id
@@ -1161,6 +1185,9 @@ curl https://connect.v3.finance/v1/actions/deal.find \
       <ResponseField name="name" field-type="string" required="true">
         Name
       </ResponseField>
+    </ResponseField>
+    <ResponseField name="counterpartyHidden" field-type="boolean" required="false">
+      There is a counterparty, but it is not opened to the application. Do not treat it as unknown
     </ResponseField>
     <ResponseField name="archived" field-type="boolean" required="true">
       Archived or not

@@ -3,6 +3,19 @@ title: "Changelog"
 description: "What is new in V3 Custody, the apps and the Application API."
 ---
 
+<Update label="2026-12-23" description="Who sees what, statements and safer keys" tags={["Applications", "Scenarios", "API"]}>
+
+- **A new level, Build.** People with it put scenarios together and test them; someone with “Manage” switches them on. Money and addresses stay out of reach. See [People and access](/applications/manage/people#levels).
+- **View no longer sees data.** The “View” level shows that a run, a call or an event happened and how it ended. The data inside is for “Build”, “Manage” and administrators.
+- **Scenario Access.** Every scenario shows what it does, sees and sends. An administrator confirms access keys, MCP tools and new recipients once, and again only when a scenario needs more. See [What a scenario may do](/applications/scenarios/permissions).
+- **Statements.** `report.get` and the step **Period Report** return balances, money in and out, fees and totals by counterparty for a period. See [Statements](/applications/statements).
+- **Reading in three scopes.** New keys take `operations`, `counterparties` and `events` separately. Older keys with `read` keep working and have all three.
+- **Keys bound to your servers.** A key may work from the addresses you name and nowhere else. See [Bind a key to your servers](/applications/keys#bind-a-key-to-your-servers).
+- **`counterpartyHidden`** tells a counterparty that is not opened to the application from no counterparty at all.
+- The SDK is updated in version 0.4.0.
+
+</Update>
+
 <Update label="2026-12-23" description="Every application has its own access" tags={["Applications", "API"]}>
 
 - **Set by your vault administrator.** What an application sees — addresses, counterparties, payments, categories — what it does and its policies are now on one page: **Settings → Vault Applications**. Each application has its own. See [Data access](/applications/manage/data-access).

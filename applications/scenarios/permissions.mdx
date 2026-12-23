@@ -1,0 +1,55 @@
+---
+title: "What a scenario may do"
+description: "The access of a scenario comes from its steps. The sensitive part is confirmed by a vault administrator, and only again when a scenario needs more."
+keywords: [scenario access, permissions, confirm, administrator, sensitive access]
+---
+
+A scenario can never do more than its application: the same [data access](/applications/manage/data-access), rights and [policies](/applications/manage/rights-and-policies). Most scenarios need only a small part of that. **Scenario Access** shows exactly which part.
+
+## Where it comes from
+
+You do not set it up. V3 Finance reads the steps and makes the list, so it is always true: what is not in the steps is not in the list, and what is not in the list the scenario cannot do. It is in the **Settings** of every scenario.
+
+| Group | What is there |
+|---|---|
+| **does** | Actions: transfers, new addresses, notifications, drafts, rows written to tables |
+| **sees** | Events it waits for, balances, operations, counterparties, tables it reads |
+| **sends** | Outside sites, access keys, MCP servers and AI connections: everything that leaves V3 Finance |
+
+A deactivated step gives nothing, together with the steps inside it.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1798026771427-t6ekqwcwvhm-apps-ui-scenario-access.webp?fm=auto&auto=compress%2Cformat" alt="Scenario Access in the settings of a scenario" caption="A scenario that adds suppliers from a CRM. Two things wait for an administrator: the new counterparty and the access key" />
+
+## What needs a confirmation
+
+| Access | Why | Who confirms |
+|---|---|---|
+| An [access key](/applications/scenarios/access-keys), with the site it goes to and whether it only reads | An administrator added the key, and the scenario uses it on its own | A vault administrator |
+| Each tool of an [MCP server](/applications/ui/ask-ai#your-systems-over-mcp) | A tool may do more than read: its server decides what it does | A vault administrator |
+| New counterparties and new addresses of counterparties | The directory decides who can be paid | A vault administrator |
+| Transfers | Money leaves without a person at that moment | A vault administrator, with a [signature on the phone](/applications/ui/money-scenarios#switch-it-on) for each version |
+
+Everything else works at once. That includes an HTTP request without an access key: the site is only shown in the list.
+
+## Confirm and switch on
+
+When a scenario has something to confirm, an administrator sees the list and presses **Confirm and Switch On**. For everyone else the scenario stays off, and the page says that an administrator switches it on.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1798026774135-hm9iy89n6th-apps-ui-scenario-confirm.webp?fm=auto&auto=compress%2Cformat" alt="The confirmation before switching on" caption="What the administrator confirms: each access with the reason it is sensitive" />
+
+- **Confirmed once.** After that people with the “Manage” level switch the scenario off and on by themselves.
+- **Asked again only when there is more.** A new text, condition or order of steps asks nothing. A new access key, the same key that now also writes, or a new tool does.
+- **Reading and writing are different.** A key confirmed for `GET` requests has to be confirmed again when a step starts to send data with it.
+
+## Edit a scenario that is on
+
+A change that needs nothing new is saved as usual. When it does need more:
+
+- an administrator confirms the new access while saving, with **Confirm and Save**;
+- anyone else chooses **Switch Off and Save**. The change is kept, and an administrator confirms it when switching the scenario on again.
+
+Scenarios that were already on before December 23, 2026 keep running. They ask for a confirmation the next time they are switched on or need more.
+
+## All scenarios at once
+
+**Access** in the menu of the application lists every scenario with what it does, sees and sends. The same page shows what the application itself may do and who has access to it. See [The applications site](/applications/manage/site#access).

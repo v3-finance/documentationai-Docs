@@ -1,0 +1,96 @@
+---
+title: "Statements"
+description: "Opening and closing balances, money in and out, fees and totals by counterparty for any period, in one call."
+keywords: [statement, period report, balances, turnover, accounting, month end]
+---
+
+`report.get` returns a ready statement for a period. It is built by the same code as the [reports](/reports/overview) people see in V3 Custody, from the same ledger, so the numbers always agree.
+
+```typescript
+const statement = await app.report.get({
+  from: '2026-12-01T00:00:00Z', // included
+  to: '2027-01-01T00:00:00Z', // not included
+})
+
+for (const token of statement.tokens) {
+  console.log(`${token.symbol} in ${token.network}: ${token.opening} → ${token.closing}`)
+  console.log(`  in ${token.incoming}, out ${token.outgoing}, fees ${token.networkFees}`)
+}
+```
+
+A key needs the scope `operations`. In a scenario the same thing is the step **Period Report**.
+
+## Which addresses it covers
+
+- The application's own addresses, always.
+- Addresses of people, when an administrator opened them with **Balances, operations and reports**. Access to operations alone is not enough: a statement shows turnover. See [Data access](/applications/manage/data-access#addresses-and-folders).
+
+Name one address with `addressId` or one token with `asset` to narrow it down. An address whose reports are closed answers `ADDRESS_NOT_FOUND`, never an empty statement.
+
+## How the numbers add up
+
+Every token has its own line. Amounts of different tokens are never added together.
+
+| Field | What it is |
+|---|---|
+| `opening` | Balance at the start of the period |
+| `incoming`, `outgoing` | Money from outside the vault and to the outside |
+| `incomingInternal`, `outgoingInternal` | Money from other addresses of the vault and to them |
+| `networkFees` | Fees paid from these addresses |
+| `accruals`, `adjustments` | Growth of the balance without a transfer, and corrections of the books |
+| `closing` | Balance at the end of the period |
+| `closingAvailable` | The part of it that can be sent: without what is reserved or held |
+
+```text
+closing = opening + incoming − outgoing + incomingInternal − outgoingInternal
+          − networkFees + accruals + adjustments
+```
+
+## By counterparty
+
+`counterparties` splits the money that crossed the border of the vault, one line per counterparty and token, the most frequent first.
+
+| Line | What it means |
+|---|---|
+| `counterparty: { id, name }` | A counterparty opened to the application |
+| `counterparty: null, hidden: true` | All counterparties that are **not** opened to it, added up in one line |
+| `counterparty: null, hidden: false` | Operations without a counterparty |
+
+So the lines always add up to the totals, and a closed name is never given away. Up to 100 lines come back; `counterpartiesTruncated` says that there are more.
+
+## Example: close the month
+
+Compare the statement with your own books. If both turnovers match, there is nothing to look for:
+
+```typescript
+import { ApplicationClient } from '@v3finance/applications-sdk'
+
+const app = new ApplicationClient({ apiKey: process.env.V3_API_KEY! })
+
+export async function closeMonth(from: string, to: string, books: { incoming: string; outgoing: string }) {
+  const { tokens } = await app.report.get({ from, to, asset: 'usdt' })
+  const usdt = tokens[0]
+  if (!usdt) return 'nothing happened'
+
+  const same = units(usdt.incoming) === units(books.incoming) && units(usdt.outgoing) === units(books.outgoing)
+  return same ? `closed at ${usdt.closing} USDT` : 'look for the difference'
+}
+
+// Exact decimal strings in the smallest units: never compare amounts as numbers.
+function units(decimal: string, digits = 18): bigint {
+  const negative = decimal.startsWith('-')
+  const [whole = '0', fraction = ''] = decimal.replace('-', '').split('.')
+  const value = BigInt(whole + fraction.padEnd(digits, '0').slice(0, digits))
+  return negative ? -value : value
+}
+```
+
+When they differ, [Reconcile](/applications/recipes/reconcile) finds the very operations that are missing.
+
+## Good to know
+
+- A statement covers up to three years. A longer period, or one whose start is not before its end, answers `PERIOD_INVALID`.
+- Moments are in UTC unless you give another offset: `2026-12-01T00:00:00+01:00`.
+- Categories and AML levels are not in a statement. For single operations use [`operation.find`](/applications/operations-and-risk#find-operations).
+
+All fields are in the [reference](/applications/reference/operations#reportget).

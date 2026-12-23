@@ -10,6 +10,10 @@ Events can be missed: a handler that was down for a day, a bug that dropped some
 
 For every deposit to the addresses of the application in a period, your system should have a matching order. And for every order paid in that period, V3 Custody should have deposits. Match by the id of the deposit: `operationId` in `operation.find` and `depositId` in the `deposit.credited` event are the same id.
 
+## Start with the totals
+
+A [statement](/applications/statements) for the same period answers in one call whether there is anything to look for: if its `incoming` equals the sum of your orders, the period matches. If not, compare deposit by deposit, as below.
+
 ## Read all deposits of a day
 
 `operation.find` returns up to 50 operations, newest first. When there are more, `truncated` is `true`: split the period in two and read each half.

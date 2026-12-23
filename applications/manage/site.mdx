@@ -1,6 +1,6 @@
 ---
 title: "The applications site"
-description: "A tour of applications.v3.finance: overview, scenarios, runs, keys, calls, events, subscriptions and tables."
+description: "A tour of applications.v3.finance: overview, scenarios, runs, access, keys, calls, events, subscriptions and tables."
 ---
 
 Scenarios and keys live on [applications.v3.finance](https://applications.v3.finance). Creating applications and giving access is done in the [web version](/applications/manage/create).
@@ -30,12 +30,35 @@ Open the site and scan the QR code with the V3 app on your phone. The site sees 
   <Expandable title="Tables">
     Data that scenarios keep between runs. See [Tables](/applications/scenarios/tables).
   </Expandable>
+  <Expandable title="Access">
+    What the application sees and does, what each scenario uses, who has access and who changed what. See [below](#access).
+  </Expandable>
   <Expandable title="API">
     Everything about your own service: keys, calls, events and subscriptions. See below.
   </Expandable>
 </ExpandableGroup>
 
-<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797805954093-qeitza3rm2-apps-ui-overview.webp?fm=auto&auto=compress%2Cformat" alt="The overview of an application" caption="Overview: what needs attention, recent runs, the balance per token and what the application may do" />
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1798026765788-wzdz5cdqe6o-apps-ui-overview-v2.webp?fm=auto&auto=compress%2Cformat" alt="The overview of an application" caption="Overview: the balance per token, what needs attention, recent runs and what the application may do" />
+
+<Callout kind="info">
+  With the “View” level you see that a run, a call or an event happened, when and how it ended. The data inside is visible to “Build”, “Manage” and administrators. See [Levels](/applications/manage/people#levels).
+</Callout>
+
+## Access
+
+One page answers the question “what can this application reach?”:
+
+| Card | What it shows |
+|---|---|
+| **What It Sees** | Addresses, folders, counterparties, payments and categories opened to it, with how much of each |
+| **What It Does** | What is allowed, what needs a policy and what is off |
+| **What Each Scenario Uses** | Every scenario with what it does, sees and sends, and what an administrator has not confirmed yet |
+| **Who Has Access** | People and groups with their level, and API keys with their scopes and servers |
+| **Who Changed What** | The last 20 changes, with the person and the time |
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1798026757322-lrc1tcdszbq-apps-ui-access.webp?fm=auto&auto=compress%2Cformat" alt="The Access page" caption="Everything the application can reach, on one page: what was opened, what is allowed, what each scenario uses and who has access" />
+
+The page only shows. The application is set up in one place, in the web version: **Set Up in V3** leads there. What a scenario uses is explained in [What a scenario may do](/applications/scenarios/permissions).
 
 ## The API section
 
@@ -43,9 +66,9 @@ Open the site and scan the QR code with the V3 app on your phone. The site sees 
 
 The list shows the name of a key, what it is allowed, its last request and until when it is valid. If the key has a scope that the application itself has no right for, the card says so.
 
-An administrator issues a key with **Issue Key…**: a name, test or live, the scopes and the term. The key is shown once. A live key with transfers then waits for a signature on the phone. **Revoke…** stops a key at once.
+An administrator issues a key with **Issue Key…**: a name, test or live, the scopes, the servers it may be used from and the term. The key is shown once. A live key with transfers then waits for a signature on the phone. **Servers…** changes the list of servers at any time. **Revoke…** stops a key at once.
 
-<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806013169-4h54hik51el-apps-ui-api-keys.webp?fm=auto&auto=compress%2Cformat" alt="API keys" caption="Keys with their scopes, last request and term. Below, ready requests to check a key and call an action" />
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1798026760399-plf0mh45s0p-apps-ui-api-keys-v2.webp?fm=auto&auto=compress%2Cformat" alt="API keys" caption="Keys with their scopes, servers, last request and term. Below, ready requests to check a key and call an action" />
 
 ### Calls
 

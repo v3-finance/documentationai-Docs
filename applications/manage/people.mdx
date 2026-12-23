@@ -1,21 +1,30 @@
 ---
 title: "People and access"
-description: "Two levels of access to an application, what a vault administrator can do, and who signs what."
+description: "Three levels of access to an application, what a vault administrator can do, and who signs what."
 ---
 
 People get access to an application one by one or as a group. A vault administrator gives it in **Settings → Vault Applications**.
 
 ## Levels
 
-| | View | Manage |
-|---|---|---|
-| See the application, its addresses, operations, scenarios and runs | Yes | Yes |
-| See keys, calls, events and tables | Yes | Yes |
-| Create addresses | No | Yes |
-| Send from addresses of the application | No | Yes, from the phone |
-| Build, change and run scenarios | No | Yes |
-| Create and change tables | No | Yes |
-| Get notifications for `managers` | No | Yes |
+| | View | Build | Manage |
+|---|---|---|---|
+| See the application, its addresses and operations | Yes | Yes | Yes |
+| See scenarios, tables, and that a run, a call or an event happened | Yes | Yes | Yes |
+| See the **data** of runs, calls and events | No | Yes | Yes |
+| Build, change and test scenarios that are switched off | No | Yes | Yes |
+| Create and change tables | No | Yes | Yes |
+| Switch a scenario off, stop a run | No | Yes | Yes |
+| Switch a scenario on, change one that is on, press **Run** | No | No | Yes |
+| Create addresses | No | No | Yes |
+| Send from addresses of the application | No | No | Yes, from the phone |
+| Get notifications for `managers` | No | No | Yes |
+
+- **View** is for those who want to know that things work. They see the name, the time, the outcome and the step that failed, but not the amounts and answers inside a run.
+- **Build** is for whoever puts scenarios together. They build and test, and someone responsible for the application switches the result on. Money and addresses stay out of their reach.
+- **Manage** is for those who answer for the application.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1798026768612-l461hr4masi-apps-ui-run-view.webp?fm=auto&auto=compress%2Cformat" alt="A run as the View level sees it" caption="A run with the “View” level: every step, its time and how it ended, but no data" />
 
 Access of a group follows the group: whoever joins it gets access, whoever leaves loses it.
 
@@ -31,9 +40,11 @@ Being an administrator is not a level. An administrator without one sees the app
 - decides what the application does and sets its policies;
 - issues and revokes API keys, and manages subscriptions;
 - sets access keys for scenarios;
-- switches on scenarios that send money.
+- confirms the [sensitive access](/applications/scenarios/permissions) of scenarios;
+- switches on scenarios that send money;
+- sees the data of runs, calls and events.
 
-Sending from its addresses and building scenarios need the “Manage” level. An administrator can give it to themselves with **Give Access to Myself**.
+Sending from its addresses needs the “Manage” level, and building scenarios needs “Build” or “Manage”. An administrator can give it to themselves with **Give Access to Myself**.
 
 ## People send by their own rules
 
