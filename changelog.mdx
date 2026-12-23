@@ -3,6 +3,15 @@ title: "Changelog"
 description: "What is new in V3 Custody, the apps and the Application API."
 ---
 
+<Update label="2026-12-23" description="Every application has its own access" tags={["Applications", "API"]}>
+
+- **Set by your vault administrator.** What an application sees — addresses, counterparties, payments, categories — what it does and its policies are now on one page: **Settings → Vault Applications**. Each application has its own. See [Data access](/applications/manage/data-access).
+- **Stricter at once, looser with a phone.** A looser policy waits until the administrator confirms it on their phone, and **Change History** shows who changed what.
+- **Closed until opened.** Applications created earlier no longer see the counterparties, payments and categories of the vault until an administrator opens them. A payment request with `counterpartyId` needs that counterparty opened for payment requests.
+- **Removed from the API:** `counterparty.update`, `counterparty.removeAddress`, `counterparty.archive`, `group.create`, `group.update`, `group.archive`, `group.add` and `group.remove`. An application creates counterparties and adds addresses; the rest is done by people. The SDK is updated in version 0.3.0.
+
+</Update>
+
 <Update label="2026-12-23" description="MCP servers and files in the assistant" tags={["Applications", "Scenarios", "AI"]}>
 
 - **MCP servers.** Choose which connected servers and tools the assistant may use while it works on a scenario.
