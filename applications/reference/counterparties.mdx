@@ -11,7 +11,7 @@ An application sees the counterparties a vault administrator [opened to it](/app
 
 Find a counterparty by its address.
 
-`POST /actions/counterparty.find` · scope `read` · a read
+`POST /actions/counterparty.find` · scope `counterparties` · a read
 
 <CodeGroup tabs="TypeScript,cURL,Answer">
 ```typescript
@@ -69,7 +69,7 @@ curl https://connect.v3.finance/v1/actions/counterparty.find \
 
 A counterparty by id.
 
-`POST /actions/counterparty.get` · scope `read` · a read
+`POST /actions/counterparty.get` · scope `counterparties` · a read
 
 <CodeGroup tabs="TypeScript,cURL,Answer">
 ```typescript
@@ -335,7 +335,7 @@ curl https://connect.v3.finance/v1/actions/counterparty.addAddress \
 
 A counterparty group with its members.
 
-`POST /actions/group.get` · scope `read` · a read
+`POST /actions/group.get` · scope `counterparties` · a read
 
 <CodeGroup tabs="TypeScript,cURL,Answer">
 ```typescript

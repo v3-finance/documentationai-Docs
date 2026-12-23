@@ -11,7 +11,7 @@ Your website, till or accounting system can talk to an application in three ways
 | The application tells your system what happened | A **subscription** to events | **API → Subscriptions** |
 | Your system starts a scenario, or a scenario calls your system | A **webhook key** of the scenario, and an **access key** for the outgoing request | The settings of the scenario, **Access keys** |
 
-Keys and subscriptions are managed by a vault administrator. Everyone with access to the application sees them, without the secrets.
+Keys and subscriptions are managed by a vault administrator. Everyone with access to the application sees them, without the secrets. The data of calls and events is visible to the “Build” and “Manage” levels and to administrators.
 
 ## Issue an API key
 
@@ -28,15 +28,17 @@ Keys and subscriptions are managed by a vault administrator. Everyone with acces
   </Step>
   <Step title="Issue a live key">
     When the integration works, issue a live key with the same scopes. Give each service its own key: then one can be revoked without touching the others.
+
+    If your server has a fixed address, put it into **Server Addresses**: the key then works from there only. See [Bind a key to your servers](/applications/keys#bind-a-key-to-your-servers).
   </Step>
   <Step title="Sign transfers, if the key sends money">
     A live key with the **Transfer** scope sends nothing until the administrator who issued it signs on the phone. Press **Ask for a Signature**: the request comes to your V3 app. Everything else the key may do works at once.
   </Step>
 </Steps>
 
-<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806013169-4h54hik51el-apps-ui-api-keys.webp?fm=auto&auto=compress%2Cformat" alt="API keys of an application" caption="Three keys, one of them a test key. Below the list, ready requests for the address, the key check, an action and the event feed" />
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1798026760399-plf0mh45s0p-apps-ui-api-keys-v2.webp?fm=auto&auto=compress%2Cformat" alt="API keys of an application" caption="Three keys: one is a test key, and one works from a single server only. Below the list, ready requests for the address, the key check, an action and the event feed" />
 
-The list shows what each key may do, its last request and until when it is valid. If the last request was refused, the line says why. A key that has a scope the application itself has no right for is marked as such.
+The list shows what each key may do, which servers it works from, its last request and until when it is valid. If the last request was refused, the line says why. A key that has a scope the application itself has no right for is marked as such.
 
 **Revoke…** stops a key at once. Work that was in progress is not lost: idempotency keys belong to the application, so a repeat with a new key is still recognized.
 

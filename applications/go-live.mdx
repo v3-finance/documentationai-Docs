@@ -8,6 +8,7 @@ A test key proves that your requests are right. Money, policies and people appea
 ## Before you switch
 
 - The key is in a secrets manager, not in the code or the repository.
+- If your server has a fixed address, the key is [bound to it](/applications/keys#bind-a-key-to-your-servers).
 - Every idempotency key is made of your own data, or saved before the call.
 - `OutcomeUnknownError` and 502 lead to a repeat with the same key, never to a new one.
 - `awaiting_approval` is handled: you save `requestId` and wait for the event.

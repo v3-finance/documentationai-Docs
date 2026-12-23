@@ -18,6 +18,10 @@ if (found.truncated) console.log(`${found.total} in all, narrow the search`)
 
 Without `addressId` the search covers every address the application may read: its own and those [opened to it](/applications/manage/data-access). Up to 50 operations come back, the newest first. To go through more, narrow the period with `since` and `until`.
 
+When an operation has a counterparty that is not opened to the application, `counterparty` is `null` and `counterpartyHidden` is `true`. It is not an unknown payer: do not start a check for one.
+
+For totals of a period do not add operations up yourself: take a [statement](/applications/statements).
+
 To learn about new operations do not search again and again: [events](/applications/receive-events) come by themselves.
 
 ## Balances
@@ -95,4 +99,4 @@ await app.operation.markup(
 - In the result, `category.state` is `written`, `unchanged` or `approval_required`: a category may ask people to approve its changes.
 - A category that is closed to applications answers `CATEGORY_NOT_ALLOWED`.
 
-Ask a vault administrator for the ids of categories. All fields are in [Operations, AML and rates](/applications/reference/operations).
+Ask a vault administrator for the ids of categories. All fields are in [Operations, statements, AML and rates](/applications/reference/operations).

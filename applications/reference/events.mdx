@@ -271,6 +271,9 @@ A deposit was credited to a vault address that is open to the application.
   <ResponseField name="counterpartyId" field-type="string | null" required="true">
     Id of the counterparty
   </ResponseField>
+  <ResponseField name="counterpartyHidden" field-type="boolean" required="false">
+    There is a counterparty, but it is not opened to the application. Do not treat it as unknown
+  </ResponseField>
 </Expandable>
 
 ## address.transfer
@@ -329,6 +332,9 @@ A person sent a transfer from a vault address that is open to the application.
   <ResponseField name="counterpartyId" field-type="string | null" required="true">
     Id of the counterparty
   </ResponseField>
+  <ResponseField name="counterpartyHidden" field-type="boolean" required="false">
+    There is a counterparty, but it is not opened to the application. Do not treat it as unknown
+  </ResponseField>
 </Expandable>
 
 ## payment.settled
@@ -375,6 +381,9 @@ An expected payment was settled in full.
   </ResponseField>
   <ResponseField name="counterpartyId" field-type="string | null" required="true">
     Id of the counterparty
+  </ResponseField>
+  <ResponseField name="counterpartyHidden" field-type="boolean" required="false">
+    There is a counterparty, but it is not opened to the application. Do not treat it as unknown
   </ResponseField>
   <ResponseField name="dealId" field-type="string | null" required="true">
     Id of the deal

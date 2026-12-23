@@ -23,6 +23,7 @@ Webhooks that start scenarios have a few codes of their own: see [Scenario webho
 | `API_KEY_INVALID` | 401 | The application key is missing or wrong: send the header Authorization: Bearer v3app_… |
 | `API_KEY_REVOKED` | 401 | The key is revoked |
 | `API_KEY_EXPIRED` | 401 | The key has expired |
+| `API_KEY_IP_FORBIDDEN` | 403 | The key is not accepted from this address: see details.ip. An administrator lists the addresses the key works from |
 | `API_KEY_RATE_LIMITED` | 429 | Too many requests by this key within a minute. Try again later |
 | `CALLS_RATE_LIMITED` | 429 | Too many changes by this application within a minute. Try again later |
 | `SCOPE_REQUIRED` | 403 | The key lacks a scope: see details.scope |
@@ -74,7 +75,7 @@ Webhooks that start scenarios have a few codes of their own: see [Scenario webho
 | `INVALID_AMOUNT` | 409 | The amount must be a decimal string with no more decimal places than the token has |
 | `RATE_NOT_SUPPORTED` | 409 | There is no rate for this token |
 | `RATES_UNAVAILABLE` | 409 | The rate is not available right now. Try again later |
-| `PERIOD_INVALID` | 409 | since is later than until |
+| `PERIOD_INVALID` | 409 | The period does not fit: its start has to come before its end, and a statement covers up to three years |
 | `AML_CHECK_RATE_LIMITED` | 429 | The application has used up its paid AML checks for this hour. Try again later |
 
 ## Transfers

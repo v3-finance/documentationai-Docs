@@ -1,6 +1,6 @@
 ---
 title: "Keys and rights"
-description: "How a key of the Application API works: test and live keys, scopes, rights of the application and the signature that transfers need."
+description: "How a key of the Application API works: test and live keys, scopes, the servers it works from, rights of the application and the signature that transfers need."
 ---
 
 Every request carries the key in a header:
@@ -38,7 +38,9 @@ Two things, and an action needs both:
 
 | Scope | What it opens |
 |---|---|
-| `read` | Balances, operations, counterparties, rates and events |
+| `operations` | Read addresses, balances, operations, [statements](/applications/statements) and rates |
+| `counterparties` | Read counterparties and their groups |
+| `events` | Read the feed of events |
 | `addresses` | Create addresses of the application |
 | `transfers` | Send transfers from addresses of the application |
 | `people` | Notify people and ask them for decisions |
@@ -49,7 +51,29 @@ Two things, and an action needs both:
 | `directory` | Create counterparties and add addresses to them |
 | `aml` | Check outside addresses for risk |
 
+Reading is three scopes, so a service gets only what it needs: a shop that waits for deposits takes `events` and never sees your counterparties.
+
+<Callout kind="info">
+  Keys issued before December 23, 2026 with the single scope `read` keep working and have all three. The site shows them as **Read everything opened**.
+</Callout>
+
 When something is missing, the code says which of the two it is: `SCOPE_REQUIRED` is about the key, `APPLICATION_NOT_PERMITTED` is about the application.
+
+## Bind a key to your servers
+
+A key can work from the addresses of your servers only. If it leaks, it is useless anywhere else. Name them in **Server Addresses** when you issue the key, or later with **Servers…** on its card:
+
+- up to 20 public IPv4 or IPv6 addresses or subnets, such as `203.0.113.7` or `203.0.113.0/24`;
+- a subnet may be no wider than `/16`, or `/32` for IPv6;
+- an empty list means any address.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1798026763167-uaxtur3i3p-apps-ui-key-servers.webp?fm=auto&auto=compress%2Cformat" alt="Server addresses of a key" caption="The servers of a key: single addresses and subnets, separated with commas" />
+
+A change applies at once and needs no new key and no new signature, so moving to another server takes a minute. A request from any other address is refused with 403 `API_KEY_IP_FORBIDDEN`, and `details.ip` names the address it came from. Use it to find the outgoing address of your server: it is often not the one you expect.
+
+<Callout kind="tip">
+  Many hosting platforms change the outgoing address of a service. Bind a key only when yours is fixed.
+</Callout>
 
 ## Transfers need a signature
 
@@ -63,4 +87,4 @@ The signature belongs to that administrator. If they stop being one, transfers b
 
 ## If a key leaks
 
-Revoke it in the **API** section: it stops working at once. Issue a new one and put it in place of the old. Work that was in progress is not lost: idempotency keys belong to the application, not to the API key, so a repeat with the new key is still recognized.
+Revoke it in the **API** section: it stops working at once. A key [bound to your servers](#bind-a-key-to-your-servers) is refused elsewhere anyway, but replace it too. Issue a new one and put it in place of the old. Work that was in progress is not lost: idempotency keys belong to the application, not to the API key, so a repeat with the new key is still recognized.

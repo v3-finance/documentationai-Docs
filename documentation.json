@@ -516,6 +516,11 @@
                 "icon": "workflow"
               },
               {
+                "title": "What a scenario may do",
+                "path": "applications/scenarios/permissions",
+                "icon": "shield-check"
+              },
+              {
                 "title": "Triggers",
                 "path": "applications/scenarios/triggers",
                 "icon": "play"
@@ -658,6 +663,11 @@
                 "icon": "search"
               },
               {
+                "title": "Statements",
+                "path": "applications/statements",
+                "icon": "file-text"
+              },
+              {
                 "title": "Counterparties",
                 "path": "applications/counterparties",
                 "icon": "handshake"
@@ -798,7 +808,7 @@
                 "icon": "arrow-up-right"
               },
               {
-                "title": "Operations, AML and rates",
+                "title": "Operations, statements, AML",
                 "path": "applications/reference/operations",
                 "icon": "arrow-left-right"
               },

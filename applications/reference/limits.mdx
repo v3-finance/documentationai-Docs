@@ -21,6 +21,8 @@ description: "Every limit of applications in one place: the API, keys, subscript
 | Addresses of a counterparty in one answer | 50 |
 | Members of a group in one answer | 100 |
 | Events on one page | 100 |
+| Period of a statement | 3 years |
+| Counterparties in a statement | 100 lines |
 | Message to people, question, note of a transfer | 500 characters |
 | Signatures a question may ask for | 10 |
 
@@ -30,6 +32,7 @@ description: "Every limit of applications in one place: the API, keys, subscript
 |---|---|
 | Active API keys of an application | 20 |
 | Term of a key | 30, 90 or 365 days, or until revoked |
+| Server addresses of a key | 20 addresses or subnets, no wider than `/16`, or `/32` for IPv6 |
 | Subscriptions of an application | 5 |
 | Answer of your server to a webhook | 10 seconds |
 | Attempts to deliver an event | 8, over almost a day |

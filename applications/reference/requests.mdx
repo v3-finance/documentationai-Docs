@@ -43,7 +43,7 @@ curl https://connect.v3.finance/v1/me -H "Authorization: Bearer $V3_API_KEY"
     "name": "Website",
     "mode": "live",
     "scopes": [
-      "read",
+      "operations",
       "addresses",
       "transfers"
     ],
@@ -213,7 +213,7 @@ The policy asks people to sign. The outcome comes as an [`approval.resolved`](/a
 
 ## GET /events
 
-Events of the application in order, oldest first. Needs the `read` scope. See [Receive events](/applications/receive-events).
+Events of the application in order, oldest first. Needs the `events` scope. See [Receive events](/applications/receive-events).
 
 <ParamField query="after" param-type="string" required="false">
   The cursor from the previous answer (`next`) or `latest`

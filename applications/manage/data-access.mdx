@@ -15,7 +15,7 @@ Open one address, a folder, or all addresses of people. A folder opens every add
 |---|---|
 | Balances only | [`address.balance`](/applications/reference/addresses#addressbalance) |
 | Balances and operations | Also [`operation.find`](/applications/reference/operations#operationfind), and the events `address.deposit` and `address.transfer` for what happens from that moment on |
-| Balances, operations and reports | The same for now: no action returns a statement yet |
+| Balances, operations and reports | Also [`report.get`](/applications/statements): a statement for a period |
 
 An application with the right to prepare drafts can prepare one from an opened address for a person to send. What never becomes available is sending: from an address of a person money is sent only by a person.
 
@@ -27,7 +27,7 @@ Open one counterparty, a group, or all of them. A group opens everyone who is in
 - **see their payments and deals**;
 - **submit [payment requests](/applications/payment-requests)** to them.
 
-A closed counterparty looks like one that does not exist: `counterparty.find` answers `found: false`. In an operation the application may see, a closed counterparty is `null`.
+A closed counterparty looks like one that does not exist: `counterparty.find` answers `found: false`. In an operation, a payment or an event the application may see, a closed counterparty is `null` with `counterpartyHidden: true`: there is one, but it is not for this application. Do not treat it as an unknown payer.
 
 ## Payments, deals and categories
 
@@ -35,7 +35,7 @@ A closed counterparty looks like one that does not exist: `counterparty.find` an
 - **Categories:** the application can set only the categories opened to it.
 
 <Callout kind="alert">
-  What a scenario has read is written in its run, and everyone with access to the application sees it. Open only what those people may see.
+  What a scenario has read is written in its run, and people with the “Build” and “Manage” levels see it. Open only what they may see. People with “View” see that a run happened, without its data.
 </Callout>
 
 ## Close access
