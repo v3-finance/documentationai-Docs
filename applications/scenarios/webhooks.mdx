@@ -70,7 +70,7 @@ curl https://connect.v3.finance/hooks/scn_4b1d/delivered \
 
 `woken` is how many runs have continued. `0` means that nobody is waiting yet: the request is kept, and the run takes it when it gets to this step.
 
-In the scenario, the body is available as `steps.delivered.output.body.status`. If the time is up, from a second to a year, the run goes along the **Not received** branch.
+In the scenario, the body is available as `steps.delivered.output.body.status`. If the time is up, from a second to a year, the run goes along the **Timed out** branch.
 
 A scenario that is switched off still accepts requests for its steps, so that runs already in progress can finish.
 
