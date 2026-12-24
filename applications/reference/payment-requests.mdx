@@ -22,6 +22,7 @@ const result = await app.paymentRequest.create({
   asset: 'usdt',
   recipientAddress: 'TExampleAddressOfTheRecipient',
   comment: 'Rate fixed until 18:00 UTC',
+  files: { 0: 'file_a81d' },
 }, { idempotencyKey: 'order-ORD-48213' })
 ```
 
@@ -30,7 +31,7 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.create \
   -H "Authorization: Bearer $V3_API_KEY" \
   -H "Idempotency-Key: order-ORD-48213" \
   -H "Content-Type: application/json" \
-  -d '{"reference":"ORD-48213","title":"Order ORD-48213: payout to a client","amountDecimal":"2500","asset":"usdt","recipientAddress":"TExampleAddressOfTheRecipient","comment":"Rate fixed until 18:00 UTC"}'
+  -d '{"reference":"ORD-48213","title":"Order ORD-48213: payout to a client","amountDecimal":"2500","asset":"usdt","recipientAddress":"TExampleAddressOfTheRecipient","comment":"Rate fixed until 18:00 UTC","files":["file_a81d"]}'
 ```
 
 ```json
@@ -54,6 +55,15 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.create \
     "decidedAt": null,
     "rejectReason": null,
     "payment": null,
+    "attachments": [
+      {
+        "attachmentId": "patt_64c2",
+        "filename": "invoice-1001.pdf",
+        "sizeBytes": 48213,
+        "sha256": "9f2c1d5be07a4c1d8e6f3b2a7c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f70819",
+        "source": "application"
+      }
+    ],
     "unchanged": false
   },
   "requestId": null,
@@ -89,6 +99,9 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.create \
 </ParamField>
 <ParamField body="counterpartyId" param-type="string" required="false">
   The counterparty that is paid. It must be opened to the application for payment requests; up to 100 characters
+</ParamField>
+<ParamField body="files" param-type="array" required="false">
+  PDF files uploaded with `POST /files`, by their `fileId`: up to 5, up to 20 MB together
 </ParamField>
 
 ### Result
@@ -199,6 +212,25 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.create \
       <ResponseField name="sentAt" field-type="string | null" required="true">
         When it was sent
       </ResponseField>
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="attachments" field-type="array" required="false">
+    Files of the payment or the request. The field is absent when there are none
+
+    <ResponseField name="attachmentId" field-type="string" required="true">
+      Id of the attached file
+    </ResponseField>
+    <ResponseField name="filename" field-type="string" required="true">
+      Name of the file
+    </ResponseField>
+    <ResponseField name="sizeBytes" field-type="number" required="true">
+      Size of the file in bytes
+    </ResponseField>
+    <ResponseField name="sha256" field-type="string" required="true">
+      SHA-256 of the content, lowercase hex
+    </ResponseField>
+    <ResponseField name="source" field-type="string" enum="application,person" required="false">
+      Who attached the file: `application` — this application, `person` — a person
     </ResponseField>
   </ResponseField>
   <ResponseField name="unchanged" field-type="boolean" required="true">
@@ -396,6 +428,25 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.get \
       </ResponseField>
     </ResponseField>
   </ResponseField>
+  <ResponseField name="attachments" field-type="array" required="false">
+    Files of the payment or the request. The field is absent when there are none
+
+    <ResponseField name="attachmentId" field-type="string" required="true">
+      Id of the attached file
+    </ResponseField>
+    <ResponseField name="filename" field-type="string" required="true">
+      Name of the file
+    </ResponseField>
+    <ResponseField name="sizeBytes" field-type="number" required="true">
+      Size of the file in bytes
+    </ResponseField>
+    <ResponseField name="sha256" field-type="string" required="true">
+      SHA-256 of the content, lowercase hex
+    </ResponseField>
+    <ResponseField name="source" field-type="string" enum="application,person" required="false">
+      Who attached the file: `application` — this application, `person` — a person
+    </ResponseField>
+  </ResponseField>
 </Expandable>
 
 ## paymentRequest.withdraw
@@ -564,7 +615,101 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.withdraw \
       </ResponseField>
     </ResponseField>
   </ResponseField>
+  <ResponseField name="attachments" field-type="array" required="false">
+    Files of the payment or the request. The field is absent when there are none
+
+    <ResponseField name="attachmentId" field-type="string" required="true">
+      Id of the attached file
+    </ResponseField>
+    <ResponseField name="filename" field-type="string" required="true">
+      Name of the file
+    </ResponseField>
+    <ResponseField name="sizeBytes" field-type="number" required="true">
+      Size of the file in bytes
+    </ResponseField>
+    <ResponseField name="sha256" field-type="string" required="true">
+      SHA-256 of the content, lowercase hex
+    </ResponseField>
+    <ResponseField name="source" field-type="string" enum="application,person" required="false">
+      Who attached the file: `application` — this application, `person` — a person
+    </ResponseField>
+  </ResponseField>
   <ResponseField name="withdrawn" field-type="boolean" required="true">
     true — withdrawn now; false — it was already decided, and `status` tells how
+  </ResponseField>
+</Expandable>
+
+## attachment.get
+
+Get a temporary link to a file of a payment or a payment request.
+
+`POST /actions/attachment.get` · scope `payment_files` · a read
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.attachment.get({ attachmentId: 'patt_77d0' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/attachment.get \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"attachmentId":"patt_77d0"}'
+```
+
+```json
+{
+  "callId": null,
+  "state": "done",
+  "output": {
+    "attachmentId": "patt_77d0",
+    "filename": "act-1001.pdf",
+    "contentType": "application/pdf",
+    "sizeBytes": 31877,
+    "sha256": "4b1e8f0d7c6a5b4e3d2c1b0a9f8e7d6c5b4a39281706f5e4d3c2b1a09f8e7d6c",
+    "source": "person",
+    "url": "https://connect.v3.finance/files/EXAMPLE/act-1001.pdf",
+    "expiresAt": "2027-01-20T10:00:00.000Z"
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="attachmentId" param-type="string" required="true">
+  Id of the attached file; up to 100 characters
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="attachmentId" field-type="string" required="true">
+    Id of the attached file
+  </ResponseField>
+  <ResponseField name="filename" field-type="string" required="true">
+    Name of the file
+  </ResponseField>
+  <ResponseField name="contentType" field-type="string" required="true">
+    Type of the content
+  </ResponseField>
+  <ResponseField name="sizeBytes" field-type="number" required="true">
+    Size of the file in bytes
+  </ResponseField>
+  <ResponseField name="sha256" field-type="string" required="true">
+    SHA-256 of the content, lowercase hex
+  </ResponseField>
+  <ResponseField name="source" field-type="string" enum="application,person" required="true">
+    Who attached the file: `application` — this application, `person` — a person
+  </ResponseField>
+  <ResponseField name="url" field-type="string" required="true">
+    A temporary link to the file: whoever has it can download the file until `expiresAt`
+  </ResponseField>
+  <ResponseField name="expiresAt" field-type="string" required="true">
+    When the link stops working
   </ResponseField>
 </Expandable>

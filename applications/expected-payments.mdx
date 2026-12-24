@@ -18,6 +18,8 @@ const created = await app.payment.create(
 )
 ```
 
+Attach the invoice right away with the `files` field, or later with `payment.attach`: see [Files](/applications/files).
+
 ## Link what has come
 
 When a deposit comes to an address of the application, link it to the payment. Without an amount, as much as fits is linked:

@@ -38,6 +38,7 @@ const { requestId } = result.output
 - **`reference`** is your own number. It comes back in every answer and event, so you never need to store our id. `paymentRequest.get` finds the newest request with it.
 - **`asset`** is a token code from `GET /me`; the network comes with it. The address is checked against that network before the request is created.
 - **`dueAt`** and **`comment`** are optional.
+- **`files`** attaches up to 5 PDF files, such as the invoice. Upload them first and pass their `fileId`: see [Files](/applications/files). A file cannot be added later.
 - **`counterpartyId`** says who is paid. The counterparty must be opened to the application for payment requests, and the address must be among its addresses, otherwise the answer is `RECIPIENT_NOT_OF_COUNTERPARTY`. Without a counterparty, or to an address the directory does not have, the application needs the right **Requests to any address**. The request itself never adds an address to the directory.
 - The **idempotency key** protects from a double request: a repeat with the same key returns the same request, a repeat with the same key and other fields is refused with `IDEMPOTENCY_KEY_REUSED`.
 

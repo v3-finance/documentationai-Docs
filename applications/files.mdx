@@ -1,0 +1,131 @@
+---
+title: "Files"
+description: "Attach invoices and reports to payment requests and expected payments, and read the files that people attached."
+keywords: [files, pdf, invoice, attachment, upload, base64]
+---
+
+A payment is easier to approve when its invoice is right there. Your service or a scenario can attach PDF files to a [payment request](/applications/payment-requests) and to an [expected payment](/applications/expected-payments). People open them in V3 Finance next to the amount.
+
+A file always goes in two steps: first the file itself, then its `fileId` in the action.
+
+```mermaid
+flowchart LR
+  A["PDF"] -->|"POST /files or the File step"| B["fileId"]
+  B -->|"files"| C["Payment request"]
+  B -->|"files"| D["Expected payment"]
+```
+
+## From your service
+
+<CodeGroup tabs="TypeScript,cURL,Python">
+```typescript
+import { readFile } from 'node:fs/promises'
+
+const file = await app.files.upload(await readFile('invoice-1001.pdf'), {
+  filename: 'invoice-1001.pdf',
+  idempotencyKey: 'invoice-1001-pdf',
+})
+
+await app.paymentRequest.create(
+  {
+    reference: 'ORD-1001',
+    title: 'Invoice 1001',
+    amountDecimal: '2500',
+    asset: 'usdt',
+    recipientAddress: 'TExampleAddressOfTheRecipient',
+    files: [file.fileId],
+  },
+  { idempotencyKey: 'order-1001' },
+)
+```
+
+```bash
+curl "https://connect.v3.finance/v1/files?filename=invoice-1001.pdf" \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: invoice-1001-pdf" \
+  -H "Content-Type: application/pdf" \
+  --data-binary @invoice-1001.pdf
+```
+
+```python
+import os
+import requests
+
+with open("invoice-1001.pdf", "rb") as pdf:
+    answer = requests.post(
+        "https://connect.v3.finance/v1/files",
+        params={"filename": "invoice-1001.pdf"},
+        data=pdf,
+        headers={
+            "Authorization": f"Bearer {os.environ['V3_API_KEY']}",
+            "Idempotency-Key": "invoice-1001-pdf",
+            "Content-Type": "application/pdf",
+        },
+        timeout=60,
+    )
+answer.raise_for_status()
+file_id = answer.json()["fileId"]
+```
+</CodeGroup>
+
+- The body is the bytes of the PDF: no form and no base64.
+- The key needs the scope `payments` or `payment_requests`.
+- A repeat with the same idempotency key returns the same `fileId`, so a lost answer is safe to retry. The same key with another file is refused with `IDEMPOTENCY_KEY_REUSED`.
+- The answer has the `sha256` of what was stored: compare it with yours if you want to be sure.
+
+## From a scenario
+
+The [File step](/applications/scenarios/steps#file) gets a file from a link, from base64 or from another payment. After that, choose the file in the **Files** field of **Submit Payment Request**, **New Payment** or **Attach File to Payment**.
+
+A file can also come from **Ask AI**, which makes PDF documents, and from an **HTTP Request** with the response set to **File**.
+
+## What can be attached
+
+| | |
+|---|---|
+| Format | PDF only. It is checked by the content, not by the name |
+| At once | Up to 5 files, up to 10 MB each and 20 MB together |
+| To a payment request | Only when you create it. To change a file, withdraw the request and submit a new one |
+| To an expected payment | When you create it, or later with `payment.attach`. Only payments of your application |
+
+**All or nothing.** If one file is not accepted, the request or the payment is not created. A request without its invoice would be worse than an error.
+
+An uploaded file is kept for 30 days for you to use it. Once attached, it stays with the payment.
+
+## Files that people attached
+
+People attach files too: a signed act, a bank statement, an invoice from an email. By default an application does not see them, and nothing tells it that they exist.
+
+To open them, a vault administrator switches on **Sees employee files** in **Settings → Vault Applications**. Then:
+
+- **scenarios** of the application see them in **Payment details** and **Payment Request Details**, and **Get Payment File** reads them;
+- **an API key** needs its own scope `payment_files` as well. A key without it still does not see these files, so you can open them to your scenarios and not to an outside partner.
+
+Every file in `attachments` says where it came from: `application` for yours, `person` for a file attached by a person. Who exactly is not told. Files of other applications are never visible.
+
+```typescript
+const payment = await app.payment.get({ paymentId })
+for (const { attachmentId, source } of payment.attachments ?? []) {
+  if (source !== 'person') continue
+  const { url, filename } = await app.attachment.get({ attachmentId })
+  await save(filename, await fetch(url))
+}
+```
+
+<Callout kind="alert">
+`attachment.get` answers with a temporary link. Anyone who has it can download the file until `expiresAt`, so do not put it in logs or messages.
+</Callout>
+
+## When a file is not accepted
+
+| Code | What to do |
+|---|---|
+| `ATTACHMENT_TYPE_NOT_ALLOWED` | The content is not a PDF. Often it is an error page saved under the name of a document |
+| `ATTACHMENT_TOO_LARGE` | Over 10 MB, or over 20 MB together |
+| `ATTACHMENT_EMPTY` | The file is empty |
+| `FILE_NOT_FOUND` | There is no such `fileId` in this application, or 30 days have passed. Upload it again |
+| `ATTACHMENT_NOT_FOUND` | The payment has no such file, or it is not open to the application |
+| `ATTACHMENT_LIMIT_REACHED` | The payment already has 20 files |
+| `ATTACHMENT_STORAGE_UNAVAILABLE` | A temporary failure. Repeat with the same key |
+
+Every field is in the reference: [`POST /files`](/applications/reference/requests#post-files), [`payment.attach`](/applications/reference/payments#paymentattach), [`attachment.get`](/applications/reference/payment-requests#attachmentget).

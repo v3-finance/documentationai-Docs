@@ -35,6 +35,7 @@ const app = new ApplicationClient({ apiKey: process.env.V3_API_KEY! })
 |---|---|
 | `app.<group>.<action>(input, options)` | [Every action](/applications/reference/actions): `app.address.create`, `app.transfer.create` |
 | `app.me(options?)` | The application, the vault, the key and what it may do now. Returns `Me` |
+| `app.files.upload(content, options)` | Uploads a PDF, [below](#files). Returns `UploadedFile` |
 | `app.events.list(query?, options?)` | One page of events. Returns `EventPage` |
 | `app.events.follow(options?)` | Pages of events as they come |
 | `app.act(name, input, options?)` | An action by its name, including one this version does not know yet |
@@ -71,6 +72,24 @@ A read returns its result itself. A change returns `ActionResult<T>`, which is o
 | `test` | `true` with a test key: nothing was done | The same |
 
 Check `state`, and TypeScript knows which of the two it is.
+
+## Files
+
+```typescript
+const { fileId } = await app.files.upload(content, { filename: 'invoice-1001.pdf', idempotencyKey: 'invoice-1001-pdf' })
+```
+
+<ParamField body="content" param-type="Uint8Array | ArrayBuffer | Blob" required="true">
+  The bytes of the PDF. A `Buffer` from `readFile` and a `File` fit too. A path or a base64 string is a mistake: the method throws a `TypeError`.
+</ParamField>
+<ParamField body="filename" param-type="string" required="false">
+  The name people will see, up to 200 characters. Required unless `content` is a `File` with a name.
+</ParamField>
+<ParamField body="idempotencyKey" param-type="string" required="true">
+  Names this upload. A repeat with the same file returns the same `fileId`.
+</ParamField>
+
+Pass the `fileId` in the `files` field of an action. See [Files](/applications/files).
 
 ## Events
 

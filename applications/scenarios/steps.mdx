@@ -45,6 +45,7 @@ When a policy asks people to sign a transfer, the step waits for them. Signed an
 | Payment details | Amounts, state and deal: [`payment.get`](/applications/reference/payments#paymentget) |
 | New Payment | Creates an expected payment: [`payment.create`](/applications/reference/payments#paymentcreate) |
 | Edit payment | Amount, due date and other fields of a payment the application created: [`payment.update`](/applications/reference/payments#paymentupdate) |
+| Attach File to Payment | Adds PDF files to a payment the application created: [`payment.attach`](/applications/reference/payments#paymentattach) |
 | Close payment | Closes or cancels it: [`payment.close`](/applications/reference/payments#paymentclose) |
 | Link to a payment | Counts a deposit or a sent transfer towards a payment: [`payment.allocate`](/applications/reference/payments#paymentallocate) |
 | Find deals | Deals by counterparty: [`deal.find`](/applications/reference/payments#dealfind) |
@@ -85,6 +86,17 @@ These steps work on a list from an earlier step: [Lists and dates](/applications
 | Aggregate | Takes one value or several fields from each item |
 | Summarize | Sum, count or average, for the whole list or by group |
 | Date & Time | Current time, date math, difference between dates, a date as text |
+
+## Files
+
+One step with four actions, [below](#file).
+
+| Step | What it does |
+|---|---|
+| Download File | Saves a file from a link: an invoice, a report, a statement |
+| Build File | Makes a file from base64 that another system sent |
+| Get Payment File | Reads a file attached to a payment or a payment request |
+| Share File | Gives a temporary link or the content to another system |
 
 ## AI
 
@@ -287,7 +299,7 @@ Takes a list, for example rows of a table or addresses with money, and runs the 
 | Query | Up to 20 parameters |
 | Headers | Up to 20. A value may contain an [access key](/applications/scenarios/access-keys) |
 | Authorization | Basic: a login and an access key as the password |
-| Body | JSON, a form, or text (plain, XML, CSV), up to 64 KB |
+| Body | JSON, a form, or text (plain, XML, CSV), up to 1 MB |
 | Wait for the answer | 1–60 seconds, 10 by default |
 
 **Import cURL** fills all of this in from a command.
@@ -327,6 +339,35 @@ The result has no `body` or `headers`. It has these fields instead:
 - A next page link may lead only to the same host, so that access keys never go elsewhere.
 - **For Each** takes up to 100 items. Narrow a longer list down first.
 - A test run loads the first five pages.
+
+### Save the response as a file
+
+When a service returns a document instead of data, set **What the response contains** to **File**. The response is saved, up to 10 MB, and the result has `fileId`, `name`, `type`, `sizeBytes` and `sha256` instead of `body`. Use it when the document needs an access key: **Download File** never sends one.
+
+## File
+
+A file in a scenario is a value like any other: one step gets it, and a later step takes it in its **Files** field.
+
+| Action | What it takes | Good to know |
+|---|---|---|
+| Download File | A link, usually from the data: a webhook, a table, an answer of a service | `https` only. Redirects are followed, and each address is checked. Access keys are never sent, because the link may come from outside. Can be retried on failure |
+| Build File | Base64 text and a file name | For systems that put the file right into their answer |
+| Get Payment File | One of the **Attached files** of a payment or a payment request. Go through them with **For Each** | Files attached by people are visible only when an administrator [opened them](/applications/files#files-that-people-attached) |
+| Share File | A file of the run | A link that works for up to 30 days for anyone who has it, or base64 up to 512 KB |
+
+The first three return `fileId`, `name`, `type`, `sizeBytes` and `sha256`.
+
+**Where a file goes next:**
+
+- **Submit Payment Request**, **New Payment**, **Attach File to Payment:** PDF only, up to 5 files, 10 MB each and 20 MB together. If one is not accepted, the step fails and nothing is created. See [Files](/applications/files).
+- **Ask AI:** PDF, pictures and text, up to 10 MB together. For example, read an invoice and return its amount and number as fields.
+- **Share File:** any file, for another system.
+
+A test run uses a small sample PDF instead of real files. **Run Step** on **Download File** really downloads and saves the file.
+
+<Callout kind="tip">
+  Do not trust a document more than its sender. If the amount or the address comes from an invoice read by AI, put **Request a decision** before the payment.
+</Callout>
 
 ## Switch a step off for a while
 

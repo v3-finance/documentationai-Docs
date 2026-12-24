@@ -52,6 +52,7 @@ In the examples `app` is the client from the [TypeScript SDK](/applications/type
 | [`paymentRequest.create`](/applications/reference/payment-requests#paymentrequestcreate) | Submit a payment request: people of the vault decide and pay | `payment_requests` |
 | [`paymentRequest.get`](/applications/reference/payment-requests#paymentrequestget) | **Read.** Get a payment request of this application: by id, or the newest with a reference | `payment_requests` |
 | [`paymentRequest.withdraw`](/applications/reference/payment-requests#paymentrequestwithdraw) | Withdraw a payment request of this application while it is not decided | `payment_requests` |
+| [`attachment.get`](/applications/reference/payment-requests#attachmentget) | **Read.** Get a temporary link to a file of a payment or a payment request | `payment_files` |
 
 ## Expected payments and deals
 
@@ -62,6 +63,7 @@ In the examples `app` is the client from the [TypeScript SDK](/applications/type
 | [`payment.find`](/applications/reference/payments#paymentfind) | **Read.** Find open expected payments, nearest due date first, up to 50 | `payments` |
 | [`payment.update`](/applications/reference/payments#paymentupdate) | Change an expected payment this application created | `payments` |
 | [`payment.close`](/applications/reference/payments#paymentclose) | Close an expected payment this application created | `payments` |
+| [`payment.attach`](/applications/reference/payments#paymentattach) | Attach files to an expected payment this application created | `payments` |
 | [`payment.allocate`](/applications/reference/payments#paymentallocate) | Link an operation to an expected payment | `payments` |
 | [`deal.create`](/applications/reference/payments#dealcreate) | Create a deal | `payments` |
 | [`deal.update`](/applications/reference/payments#dealupdate) | Change a deal this application created | `payments` |

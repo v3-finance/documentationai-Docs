@@ -566,6 +566,25 @@ A payment request was decided: people created a payment or declined it, the appl
         </ResponseField>
       </ResponseField>
     </ResponseField>
+    <ResponseField name="attachments" field-type="array" required="false">
+      Files of the payment or the request. The field is absent when there are none
+
+      <ResponseField name="attachmentId" field-type="string" required="true">
+        Id of the attached file
+      </ResponseField>
+      <ResponseField name="filename" field-type="string" required="true">
+        Name of the file
+      </ResponseField>
+      <ResponseField name="sizeBytes" field-type="number" required="true">
+        Size of the file in bytes
+      </ResponseField>
+      <ResponseField name="sha256" field-type="string" required="true">
+        SHA-256 of the content, lowercase hex
+      </ResponseField>
+      <ResponseField name="source" field-type="string" enum="application,person" required="false">
+        Who attached the file: `application` — this application, `person` — a person
+      </ResponseField>
+    </ResponseField>
   </ResponseField>
 </Expandable>
 
@@ -758,6 +777,25 @@ Something happened to the payment of an accepted request: money reserved, a tran
         <ResponseField name="sentAt" field-type="string | null" required="true">
           When it was sent
         </ResponseField>
+      </ResponseField>
+    </ResponseField>
+    <ResponseField name="attachments" field-type="array" required="false">
+      Files of the payment or the request. The field is absent when there are none
+
+      <ResponseField name="attachmentId" field-type="string" required="true">
+        Id of the attached file
+      </ResponseField>
+      <ResponseField name="filename" field-type="string" required="true">
+        Name of the file
+      </ResponseField>
+      <ResponseField name="sizeBytes" field-type="number" required="true">
+        Size of the file in bytes
+      </ResponseField>
+      <ResponseField name="sha256" field-type="string" required="true">
+        SHA-256 of the content, lowercase hex
+      </ResponseField>
+      <ResponseField name="source" field-type="string" enum="application,person" required="false">
+        Who attached the file: `application` — this application, `person` — a person
       </ResponseField>
     </ResponseField>
   </ResponseField>

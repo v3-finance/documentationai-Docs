@@ -66,6 +66,8 @@ export async function sendOrder(order: { id: string; client: string; address: st
 }
 ```
 
+To send the invoice with the order, upload the PDF first and pass its `fileId` in `files`: see [Files](/applications/files).
+
 Receive the events and keep the newest state of each order:
 
 ```typescript

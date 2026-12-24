@@ -3,6 +3,16 @@ title: "Changelog"
 description: "What is new in V3 Custody, the apps and the Application API."
 ---
 
+<Update label="2026-12-25" description="Invoices and other files" tags={["Applications", "Scenarios", "API"]}>
+
+- **PDF files in payments.** A service or a scenario attaches invoices and reports to payment requests and expected payments, and people see them next to the amount. See [Files](/applications/files).
+- **The File step.** Download a file from a link, build it from base64, read a file of a payment, or share a file with another system. See [File](/applications/scenarios/steps#file).
+- **Files for Ask AI.** The step reads PDF, pictures and text from earlier steps, and an **HTTP Request** can save its response as a file.
+- **Employee files.** An administrator may let an application see the files that people attached. A key needs the new scope `payment_files` for that.
+- **API:** `POST /files`, `payment.attach`, `attachment.get`, `files` and `attachments`. The SDK is updated in version 0.5.0.
+
+</Update>
+
 <Update label="2026-12-24" description="Polling, whichever comes first, and long lists" tags={["Scenarios"]}>
 
 - **Repeat Until.** A step that checks a service, a balance or a table again and again until a condition is met or time runs out. The list of steps has five ready-made versions. See [Repeat Until](/applications/scenarios/steps#repeat-until).

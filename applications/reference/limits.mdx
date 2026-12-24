@@ -9,7 +9,7 @@ description: "Every limit of applications in one place: the API, keys, subscript
 |---|---|
 | Requests by one key | 300 a minute |
 | Changes by one application | 60 a minute |
-| Body of a request | 16 KB |
+| Body of a request | 16 KB, an uploaded file 10 MB |
 | Idempotency key | 8–100 letters, digits, `-` and `_` |
 | New addresses of one application | 500 an hour |
 | New AML checks of one application | 60 an hour |
@@ -25,6 +25,18 @@ description: "Every limit of applications in one place: the API, keys, subscript
 | Counterparties in a statement | 100 lines |
 | Message to people, question, note of a transfer | 500 characters |
 | Signatures a question may ask for | 10 |
+
+## Files
+
+| What | Limit |
+|---|---|
+| Size of a file | 10 MB |
+| Files attached at once | 5 PDF files, 20 MB together |
+| Files of one payment | 20 |
+| Files for **Ask AI** | 10 MB together |
+| **Share File** as content | 512 KB |
+| New files of one application | 1 GB a day |
+| A file is kept, and a link to it works | 30 days |
 
 ## Keys and subscriptions
 
@@ -81,7 +93,8 @@ description: "Every limit of applications in one place: the API, keys, subscript
 
 | What | Limit |
 |---|---|
-| Body of a request and of an answer | 64 KB |
+| Body of a request | 1 MB |
+| Body of an answer | 64 KB, a file 10 MB |
 | Headers, query parameters | 20 each |
 | Waiting for the answer | 1–60 seconds |
 | Attempts with **Retry on Failure** | 3 |
