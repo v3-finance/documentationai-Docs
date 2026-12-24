@@ -97,6 +97,7 @@ These steps work on a list from an earlier step: [Lists and dates](/applications
 | Step | What it does |
 |---|---|
 | HTTP Request | Sends a request to an outside address and reads the answer, [below](#http-request) |
+| Load All Pages | The same request, repeated page by page: one list instead of many answers, [below](#load-all-pages) |
 | Wait for Webhook | Waits for a request from another system: [Scenario webhooks](/applications/scenarios/webhooks#wait-for-a-request-in-the-middle) |
 | Respond to webhook | Answers the request that started the scenario: [Scenario webhooks](/applications/scenarios/webhooks#answer-with-your-own-data) |
 
@@ -107,6 +108,8 @@ These steps work on a list from an earlier step: [Lists and dates](/applications
 | Condition | Goes on along **Yes** or **No**. See [Conditions](/applications/scenarios/conditions) |
 | Several Branches | 2–10 branches checked in order: the first one whose condition is true runs, otherwise **Otherwise** |
 | Run in Parallel | Runs 2–5 branches at the same time and goes on when all of them finish, [below](#run-in-parallel) |
+| First to Finish | Runs 2–5 branches at the same time and goes on with the one that finishes first, [below](#first-to-finish) |
+| Repeat Until | Checks again and again until a condition is met or time runs out, [below](#repeat-until) |
 | For Each | Repeats steps for every item of a list, [below](#for-each) |
 | Pause | Waits for a set time, from a second to a year |
 | Wait for an event | Waits until something happens, [below](#wait-for-an-event) |
@@ -200,6 +203,60 @@ Branches do not see each other's steps, because they run at the same time. One *
 
 If you delete the block, its steps stay in the scenario and run one after another.
 
+## First to Finish
+
+Runs from 2 to 5 branches at the same time and goes on with **the first one to reach its end**. The others are interrupted: their waits end, an unanswered question to people is withdrawn, and no new step starts.
+
+Use it when any of several things is enough:
+
+- the webhook of a broker **or** your own check every ten minutes;
+- a decision by a person **or** a deadline: put a **Pause** in a branch of its own.
+
+| What happens | What the scenario does |
+|---|---|
+| A branch reaches its end | Goes on with it. The steps of the other branches are marked **Interrupted** in the log |
+| A step in a branch fails, or the branch ends on **Not approved** or **Timed out** | That branch drops out. The others go on |
+| Every branch drops out | The steps after the block do not start |
+
+**Finished first** in the result is the number of the branch, so a **Several Branches** step can treat the outcomes differently. Data of steps inside the block is taken with a fallback: only the first branch is certain to have run in full.
+
+Transfers, drafts, payments and changes of the directory are not allowed inside, because an interrupted branch stops halfway. Place them after the block.
+
+## Repeat Until
+
+Runs the steps inside, looks at a condition, and if it is not met, waits and checks again. This is how a scenario polls a service that has no webhooks.
+
+| Setting | What it takes |
+|---|---|
+| What to check | The steps inside: a request, a balance, a table search, a question to AI |
+| Done when | A condition over the results of those steps |
+| Pause between checks | From 5 seconds. **Double it each time** makes every next pause twice as long, up to an hour |
+| Wait no longer than | The time limit, up to a year |
+| Maximum checks | Optional. By default, as many as fit into the time limit |
+
+Once the condition is met, the scenario goes on, and the steps below see the results of the **last** check. If time or checks run out, the run goes along the **Timed out** branch, and the steps after the block do not start.
+
+The list of steps has ready-made versions of it:
+
+| Version | What for |
+|---|---|
+| Poll a Service | The status of an order, a report that takes time to build |
+| Wait for a Balance | An address has collected the amount you need |
+| Wait for a Table Row | Another scenario has written its result |
+| Remind Until Done | A message to people every few hours until a payment request is decided |
+| Get a Good Answer from AI | Another try when the answer does not fit, up to 5 times: each one is paid |
+
+What counts as “not ready yet”:
+
+- no connection, an answer of 5xx or 429, or an answer that does not have the field yet. The scenario checks again;
+- access denied, not found and other refusals stop the run at once: waiting would not help.
+
+One run makes up to **500 checks**: up to 10 with **Ask AI** inside, up to 50 with a message to people inside. If the pause and the time limit give more than that, the step is marked in the editor.
+
+Only steps that are safe to repeat fit inside. Transfers, payments, questions to people and waits are placed after the block. The step cannot stand inside **For Each**.
+
+In the log the whole block is one line, such as “check 57, next: 14:05”, with the steps of the last check under it. A test run checks once, without a pause.
+
 ## Stop the Scenario
 
 Ends the run at this step, wherever it stands: on a branch of a condition, inside **For Each** or in a parallel branch.
@@ -241,6 +298,35 @@ The result has `status`, `headers` and `body`. The answer may be up to 64 KB; a 
 - Redirects are not followed.
 - Every request carries an `Idempotency-Key`. It is the same when the request is repeated: use it on your side to recognize a repeat.
 - Addresses inside private networks, IP addresses and addresses of V3 Finance itself are refused.
+
+### Load All Pages
+
+Many services return a long list in parts. Set **Pages** to **Load all**, or add **Load All Pages** from the list of steps, and the request repeats until the pages end. Only GET requests can do this.
+
+| How the service returns pages | What you fill in | When it ends |
+|---|---|---|
+| Page number | The query parameter, and the number of the first page if it is not 1 | A page has no records |
+| Offset | The query parameter that takes how many records to skip | A page has no records |
+| Next page cursor | The response field with the cursor and the query parameter that takes it back | The field is empty |
+| Next page link | The response field with the address of the next page | The field is empty |
+
+**Response field with the list** says where the records are, for example `data.items`. Leave it empty if the whole response is the list.
+
+The result has no `body` or `headers`. It has these fields instead:
+
+| Field | What it is |
+|---|---|
+| `items` | The records of all pages, as one list for **For Each**, **Filter** and the other list steps |
+| `count` | How many records |
+| `pages` | How many pages |
+| `complete` | `true` when everything is loaded, `false` when a limit has cut the list |
+
+- One step loads up to **20 pages** and up to **512 KB** of records. Each page may be up to 64 KB. Check `complete` when a missing record matters.
+- If a page fails, the step fails and names the page: a partial list is never passed off as a full one. **Retry on Failure** works for every page on its own, and pages already loaded are not requested again.
+- If the service returns the same page twice, the step fails: most likely the parameter has another name.
+- A next page link may lead only to the same host, so that access keys never go elsewhere.
+- **For Each** takes up to 100 items. Narrow a longer list down first.
+- A test run loads the first five pages.
 
 ## Switch a step off for a while
 

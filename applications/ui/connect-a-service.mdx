@@ -99,6 +99,8 @@ Nobody sees the value again, and runs show only the name of the header. A key go
 
 On your side, every request of a scenario carries an `Idempotency-Key` that stays the same when the request is repeated. Use it to recognize a repeat.
 
+If your API returns a long list in parts, choose [Load All Pages](/applications/scenarios/steps#load-all-pages). If the answer is not ready at once, [Repeat Until](/applications/scenarios/steps#repeat-until) asks again until it is.
+
 ## A complete example
 
 A shop starts the checkout scenario by a webhook and gets a payment address in the answer; the scenario calls the shop back when the order is paid, with a token from **Access keys**. The code of both sides is in [A shop with a checkout scenario](/applications/integrate/shop).
