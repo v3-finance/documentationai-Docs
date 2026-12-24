@@ -170,4 +170,15 @@ Webhooks that start scenarios have a few codes of their own: see [Scenario webho
 
 | Code | Status | What it means |
 |---|---|---|
-| `FILE_NOT_FOUND` | 404 | There is no file at this link, or the link has expired |
+| `FILE_NOT_FOUND` | 404 | There is no such file, or its storage period is over: upload it again |
+| `FILES_QUOTA_EXCEEDED` | 429 | The application has stored too many files within a day. Try again later |
+| `ATTACHMENT_NOT_FOUND` | 404 | There is no such file, or it is not open to the application |
+| `ATTACHMENT_TYPE_NOT_ALLOWED` | 400 | This is not a PDF. Send the bytes of the file as the request body, without a form or base64 |
+| `ATTACHMENT_TOO_LARGE` | 400 | The file is larger than 10 MB, or the files together are larger than 20 MB |
+| `ATTACHMENT_EMPTY` | 400 | The file is empty |
+| `ATTACHMENT_FILENAME_REQUIRED` | 400 | The filename parameter is required, up to 200 characters |
+| `ATTACHMENT_FILE_REQUIRED` | 400 | There are no files |
+| `ATTACHMENT_LIMIT_REACHED` | 409 | The payment already has as many files as it can hold |
+| `ATTACHMENT_QUOTA_EXCEEDED` | 409 | The vault has no room left for files. A vault administrator can remove old ones |
+| `ATTACHMENTS_DISABLED` | 409 | Files are not enabled in this vault |
+| `ATTACHMENT_STORAGE_UNAVAILABLE` | 502 | The file storage did not answer. Repeat with the same Idempotency-Key |

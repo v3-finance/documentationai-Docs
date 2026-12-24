@@ -43,6 +43,7 @@ You can do the same without leaving the editor: a new **Ask AI** step offers to 
 | Model | The models of the key. A stronger model costs more and takes longer |
 | Prompt | What to do, up to 10,000 characters. Drag data of earlier steps right into the text: an amount, a message or a whole list of operations |
 | System Prompt | Who the AI is and the rules it follows: its role, tone and language. Optional, up to 10,000 characters |
+| Files | Documents the AI should read: PDF, pictures or text from earlier steps, up to 5 files and 10 MB together |
 | Tools | What the AI can look up while it answers, [below](#let-the-ai-look-things-up) |
 | Make a File | Turns on when you name a format in the prompt, for example “make an Excel”. PDF, Excel, Word, PowerPoint, CSV, Markdown (`.md`) or a PNG picture, up to 5 files |
 | Answer Fields | Up to 20 fields to return: text, an amount, a choice, an address, a network, a token |
@@ -120,7 +121,8 @@ A tool that changes data in your system may be called more than once: an interru
 
 - A link works for **30 days** and needs no sign-in, so an outside service can download the file by it.
 - **Anyone who has the link can download the file.** Send it only where the document may go.
-- A file can be up to 20 MB. Making one usually takes a few minutes, and the run waits for it.
+- To attach the file to a payment or hand it to another step, choose it in the **Files** field: no need to download it by the link. See [Files](/applications/files).
+- A file can be up to 20 MB, and up to 10 MB to be attached. Making one usually takes a few minutes, and the run waits for it.
 
 ## Example: an Excel report sent to another system
 

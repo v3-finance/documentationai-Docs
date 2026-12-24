@@ -3,12 +3,13 @@ title: "HTTP API"
 description: "Use the Application API from any language: requests, answers, events and checking a webhook."
 ---
 
-The base address is `https://connect.v3.finance/v1`. Requests and answers are JSON. The machine-readable description is at [`/openapi.json`](https://connect.v3.finance/v1/openapi.json): most languages have a generator that makes a client out of it.
+The base address is `https://connect.v3.finance/v1`. Requests and answers are JSON, except an uploaded file. The machine-readable description is at [`/openapi.json`](https://connect.v3.finance/v1/openapi.json): most languages have a generator that makes a client out of it.
 
 | Request | What it does |
 |---|---|
 | `GET /me` | Whose key this is, which actions work, networks and tokens |
 | `POST /actions/{name}` | Any action: the name goes into the address, the input into the body |
+| `POST /files` | Uploads a PDF for a payment or a payment request: [Files](/applications/files) |
 | `GET /events` | Events in order |
 
 ## Who am I

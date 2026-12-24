@@ -109,6 +109,9 @@ curl https://connect.v3.finance/v1/actions/payment.create \
 <ParamField body="autoSettle" param-type="boolean" required="false">
   Link matching deposits and transfers automatically
 </ParamField>
+<ParamField body="files" param-type="array" required="false">
+  PDF files uploaded with `POST /files`, by their `fileId`: up to 5, up to 20 MB together
+</ParamField>
 
 ### Result
 
@@ -177,6 +180,25 @@ curl https://connect.v3.finance/v1/actions/payment.create \
   </ResponseField>
   <ResponseField name="externalAddress" field-type="string | null" required="true">
     The address on the other side
+  </ResponseField>
+  <ResponseField name="attachments" field-type="array" required="false">
+    Files of the payment or the request. The field is absent when there are none
+
+    <ResponseField name="attachmentId" field-type="string" required="true">
+      Id of the attached file
+    </ResponseField>
+    <ResponseField name="filename" field-type="string" required="true">
+      Name of the file
+    </ResponseField>
+    <ResponseField name="sizeBytes" field-type="number" required="true">
+      Size of the file in bytes
+    </ResponseField>
+    <ResponseField name="sha256" field-type="string" required="true">
+      SHA-256 of the content, lowercase hex
+    </ResponseField>
+    <ResponseField name="source" field-type="string" enum="application,person" required="false">
+      Who attached the file: `application` — this application, `person` — a person
+    </ResponseField>
   </ResponseField>
   <ResponseField name="unchanged" field-type="boolean" required="true">
     It was already so: nothing was written
@@ -310,6 +332,25 @@ curl https://connect.v3.finance/v1/actions/payment.get \
   </ResponseField>
   <ResponseField name="externalAddress" field-type="string | null" required="true">
     The address on the other side
+  </ResponseField>
+  <ResponseField name="attachments" field-type="array" required="false">
+    Files of the payment or the request. The field is absent when there are none
+
+    <ResponseField name="attachmentId" field-type="string" required="true">
+      Id of the attached file
+    </ResponseField>
+    <ResponseField name="filename" field-type="string" required="true">
+      Name of the file
+    </ResponseField>
+    <ResponseField name="sizeBytes" field-type="number" required="true">
+      Size of the file in bytes
+    </ResponseField>
+    <ResponseField name="sha256" field-type="string" required="true">
+      SHA-256 of the content, lowercase hex
+    </ResponseField>
+    <ResponseField name="source" field-type="string" enum="application,person" required="false">
+      Who attached the file: `application` — this application, `person` — a person
+    </ResponseField>
   </ResponseField>
 </Expandable>
 
@@ -767,6 +808,89 @@ curl https://connect.v3.finance/v1/actions/payment.close \
   </ResponseField>
   <ResponseField name="unchanged" field-type="boolean" required="true">
     It was already so: nothing was written
+  </ResponseField>
+</Expandable>
+
+## payment.attach
+
+Attach files to an expected payment this application created.
+
+`POST /actions/payment.attach` · scope `payments` · a change, needs an idempotency key
+
+<CodeGroup tabs="TypeScript,cURL,Answer">
+```typescript
+const result = await app.payment.attach({ paymentId: 'pay_31ab', files: { 0: 'file_a81d' } }, { idempotencyKey: 'invoice-1001-attach' })
+```
+
+```bash
+curl https://connect.v3.finance/v1/actions/payment.attach \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: invoice-1001-attach" \
+  -H "Content-Type: application/json" \
+  -d '{"paymentId":"pay_31ab","files":["file_a81d"]}'
+```
+
+```json
+{
+  "callId": "call_2f6a",
+  "state": "done",
+  "output": {
+    "paymentId": "pay_31ab",
+    "attachments": [
+      {
+        "attachmentId": "patt_64c2",
+        "filename": "invoice-1001.pdf",
+        "sizeBytes": 48213,
+        "sha256": "9f2c1d5be07a4c1d8e6f3b2a7c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f70819",
+        "source": "application"
+      }
+    ],
+    "unchanged": false
+  },
+  "requestId": null,
+  "links": [],
+  "replayed": false,
+  "test": false
+}
+```
+</CodeGroup>
+
+### Input
+
+<ParamField body="paymentId" param-type="string" required="true">
+  Id of the expected payment; up to 100 characters
+</ParamField>
+<ParamField body="files" param-type="array" required="true">
+  PDF files uploaded with `POST /files`, by their `fileId`: up to 5, up to 20 MB together
+</ParamField>
+
+### Result
+
+<Expandable title="Fields of the result" default-open="false">
+  <ResponseField name="paymentId" field-type="string" required="true">
+    Id of the expected payment
+  </ResponseField>
+  <ResponseField name="attachments" field-type="array" required="true">
+    The files attached by this call
+
+    <ResponseField name="attachmentId" field-type="string" required="true">
+      Id of the attached file
+    </ResponseField>
+    <ResponseField name="filename" field-type="string" required="true">
+      Name of the file
+    </ResponseField>
+    <ResponseField name="sizeBytes" field-type="number" required="true">
+      Size of the file in bytes
+    </ResponseField>
+    <ResponseField name="sha256" field-type="string" required="true">
+      SHA-256 of the content, lowercase hex
+    </ResponseField>
+    <ResponseField name="source" field-type="string" enum="application,person" required="false">
+      Who attached the file: `application` — this application, `person` — a person
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="unchanged" field-type="boolean" required="true">
+    These files were already attached by this very call
   </ResponseField>
 </Expandable>
 

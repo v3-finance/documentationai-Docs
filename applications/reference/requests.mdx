@@ -5,7 +5,7 @@ description: "Every request of the Application API with its headers, parameters,
 
 {/* Generated from the API description by npm run site in applications-sdk. Do not edit by hand. */}
 
-The base address is `https://connect.v3.finance/v1`. Only https, only JSON. The API has four requests, and the third one carries [every action](/applications/reference/actions).
+The base address is `https://connect.v3.finance/v1`. Only https. Requests and answers are JSON, except the file you upload. `POST /actions/{name}` carries [every action](/applications/reference/actions).
 
 ## Headers
 
@@ -13,10 +13,10 @@ The base address is `https://connect.v3.finance/v1`. Only https, only JSON. The 
   `Bearer` and the key: `Bearer v3app_live_…` or `Bearer v3app_test_…`. Needed everywhere except `GET /openapi.json`.
 </ParamField>
 <ParamField header="Idempotency-Key" param-type="string" required="false">
-  Required for an action that changes something: 8–100 letters, digits, `-` and `_`. See [Idempotency](/applications/idempotency).
+  Required for an upload and for an action that changes something: 8–100 letters, digits, `-` and `_`. See [Idempotency](/applications/idempotency).
 </ParamField>
 <ParamField header="Content-Type" param-type="string" required="false">
-  `application/json` for requests with a body.
+  `application/json` for an action, `application/pdf` for an upload.
 </ParamField>
 
 ## GET /me
@@ -209,6 +209,56 @@ The policy asks people to sign. The outcome comes as an [`approval.resolved`](/a
 </ResponseField>
 <ResponseField name="test" field-type="boolean" required="true">
   —
+</ResponseField>
+
+## POST /files
+
+Uploads a PDF for a payment or a payment request. Needs the `payments` or the `payment_requests` scope. The body is the bytes of the file, up to 10 MB: no form and no base64. Pass the `fileId` from the answer in the `files` field of an action. See [Files](/applications/files).
+
+```bash
+curl "https://connect.v3.finance/v1/files?filename=invoice-1001.pdf" \
+  -H "Authorization: Bearer $V3_API_KEY" \
+  -H "Idempotency-Key: invoice-1001-pdf" \
+  -H "Content-Type: application/pdf" \
+  --data-binary @invoice-1001.pdf
+```
+
+```json
+{
+  "fileId": "file_a81d",
+  "filename": "invoice-1001.pdf",
+  "sizeBytes": 48213,
+  "sha256": "9f2c1d5be07a4c1d8e6f3b2a7c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f70819",
+  "expiresAt": "2027-01-20T10:00:00.000Z",
+  "replayed": false,
+  "test": false
+}
+```
+
+<ParamField query="filename" param-type="string" required="true">
+  Name of the file, up to 200 characters: people will see it
+</ParamField>
+
+<ResponseField name="fileId" field-type="string" required="true">
+  Id of the file: pass it in the `files` field of an action
+</ResponseField>
+<ResponseField name="filename" field-type="string" required="true">
+  Name of the file as it will be shown to people
+</ResponseField>
+<ResponseField name="sizeBytes" field-type="number" required="true">
+  Size of the file in bytes
+</ResponseField>
+<ResponseField name="sha256" field-type="string" required="true">
+  SHA-256 of the content, lowercase hex: compare it with yours
+</ResponseField>
+<ResponseField name="expiresAt" field-type="string" required="true">
+  Until when the file can be attached; ISO 8601
+</ResponseField>
+<ResponseField name="replayed" field-type="boolean" required="true">
+  The same file was already uploaded with this idempotency key
+</ResponseField>
+<ResponseField name="test" field-type="boolean" required="true">
+  A test key: nothing was stored
 </ResponseField>
 
 ## GET /events
