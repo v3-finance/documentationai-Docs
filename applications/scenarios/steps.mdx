@@ -201,16 +201,39 @@ The field makes the step wait for **one** event, not for any event of the kind. 
 | Draft resolved | The draft (`draftId`) |
 | Payment request decided, Payment request updated | The request (`requestId`) or the number in your system (`reference`) |
 | Calendar payment settled | The payment (`paymentId`) |
+| Message to the bot, Message to the bot edited | The chat (`chatId`) or the person (`fromId`) |
+| Channel post, Channel post edited | The channel (`chatId`) |
+| Bot button pressed | The chat, the person or the button data (`buttonData`) |
+| @bot query | The person or the text of the query (`query`) |
+
+The last four rows are events of the [Telegram bot](/applications/ui/telegram#wait-for-a-message-or-a-button) of the application.
 
 On the canvas the step says what it waits for: “Payment Request from step 1”.
 
-An extra condition makes it wait for the right one, for example for a deposit of at least the expected amount. Events that do not fit are skipped, up to 20 of them.
+An extra condition makes it wait for the right one, for example for a deposit of at least the expected amount. Events that do not fit are skipped, and the scenario keeps waiting.
 
 The scenario goes on in both cases: the event has come, or the time is up. **Timed out** in the result says which, so a **Condition** usually comes next.
 
 An event that came while the scenario was on its way to this step is not lost. An event that an earlier wait of the same run has already taken is not taken again.
 
 **Payment Request Updated** comes on every movement: a reserve, a transfer started, a transfer sent. To wait until the request is paid in full, add the condition **Status = sent**, or wait for **Calendar payment settled** found by the payment from the decision.
+
+### Everything a scenario can wait for
+
+In the list of steps the section **Wait for an event** gathers all of them:
+
+| You are waiting for | Step |
+|---|---|
+| Money, a transfer, a decision on a request, a payment | **Wait for an event** |
+| An answer to your question in Telegram | [Ask and wait for an answer](/applications/ui/telegram#ask-and-wait-for-an-answer) |
+| A message, a file, a post or a button in Telegram | **Wait for an event** with an event of the bot |
+| A decision that people sign in the app | [Request a decision](#request-a-decision) |
+| A person who sends the transfer you prepared | [Prepare Transfer](#prepare-transfer) |
+| A request from another system | [Wait for Webhook](/applications/scenarios/webhooks#wait-for-a-request-in-the-middle) |
+| A state in a service that has no webhooks | [Repeat Until](#repeat-until): poll a service |
+| Enough money on an address, or a row in a table | [Repeat Until](#repeat-until): wait for a balance or a table row |
+| Whichever of several things comes first | [First to Finish](#first-to-finish) |
+| Time | **Pause** |
 
 ## Set Fields
 
