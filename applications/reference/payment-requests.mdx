@@ -22,7 +22,7 @@ const result = await app.paymentRequest.create({
   asset: 'usdt',
   recipientAddress: 'TExampleAddressOfTheRecipient',
   comment: 'Rate fixed until 18:00 UTC',
-  files: { 0: 'file_a81d' },
+  files: ['file_a81d'],
 }, { idempotencyKey: 'order-ORD-48213' })
 ```
 

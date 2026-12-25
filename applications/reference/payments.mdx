@@ -819,7 +819,7 @@ Attach files to an expected payment this application created.
 
 <CodeGroup tabs="TypeScript,cURL,Answer">
 ```typescript
-const result = await app.payment.attach({ paymentId: 'pay_31ab', files: { 0: 'file_a81d' } }, { idempotencyKey: 'invoice-1001-attach' })
+const result = await app.payment.attach({ paymentId: 'pay_31ab', files: ['file_a81d'] }, { idempotencyKey: 'invoice-1001-attach' })
 ```
 
 ```bash
