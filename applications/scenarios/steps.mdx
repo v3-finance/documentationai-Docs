@@ -52,6 +52,16 @@ When a policy asks people to sign a transfer, the step waits for them. Signed an
 | New Deal | Creates a deal: [`deal.create`](/applications/reference/payments#dealcreate) |
 | Edit deal | Title, counterparty and archive of a deal the application created: [`deal.update`](/applications/reference/payments#dealupdate) |
 
+## Payment requests
+
+| Step | What it does |
+|---|---|
+| Submit Payment Request | Asks the vault's people to pay: [`paymentRequest.create`](/applications/reference/payment-requests#paymentrequestcreate). With **Lock the submitted fields** they cannot change what the scenario filled in, neither in the request nor in the payment |
+| Payment Request Details | Where a request stands: [`paymentRequest.get`](/applications/reference/payment-requests#paymentrequestget) |
+| Withdraw Payment Request | Takes back a request nobody has decided on yet: [`paymentRequest.withdraw`](/applications/reference/payment-requests#paymentrequestwithdraw) |
+
+People decide on a request and pay it from their phones. See [Payment requests](/applications/payment-requests).
+
 ## Counterparties and groups
 
 | Step | What it does |
