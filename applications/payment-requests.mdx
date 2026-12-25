@@ -70,6 +70,8 @@ await app.paymentRequest.create(
 
 The lock holds in the request and in the payment created from it, for everyone, administrators included. People can still reject the request, pay it in parts, and close or cancel the payment.
 
+If the counterparty you sent is archived before the request is decided, people cannot accept a locked request: they reject it, or you withdraw it and submit a new one.
+
 It is one switch for the whole request: there is no list of fields to choose from. Every answer and event says whether the request is locked, in `lockFields`.
 
 <Callout kind="info">
