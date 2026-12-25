@@ -500,6 +500,11 @@
                 "icon": "sparkles"
               },
               {
+                "title": "Telegram bot",
+                "path": "applications/ui/telegram",
+                "icon": "send"
+              },
+              {
                 "title": "Share and import scenarios",
                 "path": "applications/ui/share-scenarios",
                 "icon": "share-2"
