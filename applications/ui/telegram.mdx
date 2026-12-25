@@ -1,0 +1,182 @@
+---
+title: "Telegram bot"
+description: "Connect your own Telegram bot: messages and buttons start scenarios, and scenarios write, send files, ask questions and wait for the answer."
+keywords: [Telegram, bot, chat, buttons, approval, inline, notification]
+---
+
+With a Telegram bot a scenario can talk to people where they already are: tell a chat about a deposit, collect an invoice from a supplier, or ask a question and go on with the answer.
+
+An application has **one bot**, and any number of its scenarios use it.
+
+## Connect the bot
+
+<Steps>
+  <Step title="Create a bot in Telegram">
+    Open [@BotFather](https://t.me/BotFather), send `/newbot` and follow the questions. It replies with a token that looks like `123456789:AA…`.
+  </Step>
+  <Step title="Paste the token">
+    A vault administrator opens **Access keys** on `applications.v3.finance`, finds **Telegram bot**, presses **Connect…** and pastes the token. It is stored encrypted, and nobody can see it later.
+  </Step>
+  <Step title="Let the bot into your chats">
+    Write to the bot yourself, or add it to a group. The chat then appears in the lists of the editor, so there is no need to look up its number.
+  </Step>
+</Steps>
+
+- **A bot can receive messages in one place only.** If it already works in another service, V3 Finance warns you: connected here, it stops receiving messages there. A separate bot is easier.
+- **A bot cannot write first.** A person has to write to it or press **Start** before a scenario can send them anything.
+- **In groups a bot sees commands and replies to it**, unless its owner turns privacy mode off with `/setprivacy` at @BotFather. In a channel it has to be an administrator.
+- After a change at @BotFather press **Check Connection** on the bot.
+
+## Start a scenario from Telegram
+
+Choose **Telegram** as the trigger and then what has to happen:
+
+| Trigger | When |
+|---|---|
+| Message to the bot | Someone wrote to the bot privately or in a group it is in |
+| Message to the bot edited | Someone edited such a message |
+| Channel post | A post was published in a channel |
+| Channel post edited | A post in a channel was edited |
+| Bot button pressed | Someone pressed a button under a message of the bot |
+| @bot query | Someone typed the name of the bot and some text in any chat, [below](#answer-queries-in-any-chat) |
+
+**From which chats** and **From whom** narrow it down. Leave them empty, and anyone who finds the bot can start the scenario. A vault administrator [confirms](/applications/scenarios/permissions) that when switching it on.
+
+A run condition does the rest. A message `/pay 100` arrives as `command` = `pay` and `commandText` = `100`, so the condition for a command is `event.command` equals `pay`.
+
+The useful fields of a message:
+
+| Field | What it is |
+|---|---|
+| `chatId`, `chatTitle` | Where it was written. Answer to the same `chatId` |
+| `fromId`, `fromName`, `fromUsername` | Who wrote it. A message to `fromId` goes to that person privately |
+| `text` | The message, or the caption of a file |
+| `command`, `commandText` | The command without `/`, and the text after it |
+| `telegramFileId`, `fileName` | The file that came with the message |
+| `update` | Everything Telegram sent, for the fields that are not listed here |
+
+Messages that no scenario is waiting for are not stored.
+
+## Write, edit and delete
+
+| Step | What it does |
+|---|---|
+| Send Message | Up to 4,096 characters, to a person, a group or a channel |
+| Send Long Message | Up to 32,768 characters, with headings, tables and collapsible blocks |
+| Edit Message, Delete Message | Change or remove a message of the bot |
+| Pin Message, Unpin Message | The message stays at the top of the chat. The bot needs the right to pin |
+| Send Chat Action | “typing…” under the name of the bot, for up to five seconds |
+| Show Message Draft, Show Long Message Draft | A preview of the answer being written, for up to 30 seconds, in private chats |
+
+**Formatting** is ordinary Markdown by default, so an answer of **Ask AI** can be sent as it is. Data dropped into a text is always plain text: a payer named `<b>` or a `_` in a reference does not break the message.
+
+In **Send Long Message** a table looks like this:
+
+```text
+# Payments today
+
+| Token | Received |
+|:------|---------:|
+| USDT  | 1,250.00 |
+| USDC  |   300.00 |
+```
+
+While **Ask AI** is working, put **Show Message Draft** before it with an empty text: the person sees “Thinking…”.
+
+## Buttons
+
+A message can have buttons under it. Each one does one thing: starts a scenario, opens a link or a mini app, copies a text, or inserts the name of the bot in a chat.
+
+A button that starts a scenario has **Button data**, up to 64 bytes. Make a second scenario with the trigger **Bot button pressed**: it receives `buttonData` and the chat. Its first step should be **Answer Button Press**, otherwise the button keeps showing that it is loading.
+
+When you need the answer in the **same** run, use the next step instead: it needs no second scenario.
+
+Buttons can also stand **instead of the keyboard**. They send their own text, the person's phone number or their location to the bot.
+
+## Ask and wait for an answer
+
+The step **Ask and wait for an answer** writes a question and holds the run until somebody answers.
+
+| Setting | What it takes |
+|---|---|
+| Chat | A person or a group |
+| Question | Text with data of the run |
+| How they answer | **With a button**, up to 10 of them, or **In words or with a file** |
+| Whose answer counts | The people you name. Leave it empty, and anyone in the chat can answer |
+| How long to wait | From a second to a year |
+
+- The first answer counts. The buttons then disappear, and the message shows who answered and what.
+- If someone else presses a button, the bot tells them that another person is expected to answer, and the scenario keeps waiting.
+- An answer in words is a **reply** to the question. In a private chat the next message is enough.
+- Out of time, the scenario goes along the **Timed out** branch.
+
+What happens next is up to a **Condition** or **Several Branches** on the field **Response**: the button that was pressed, or the words that were written.
+
+<Callout kind="alert">
+An answer in Telegram is **not a signature** in V3 Finance. It only moves the scenario on. A transfer after it still needs everything the [policies](/applications/manage/rights-and-policies) of the application ask for, including signatures on phones. For a decision that people sign in the app, use [Request a decision](/applications/scenarios/steps#request-a-decision).
+</Callout>
+
+## Files
+
+**Send Photo**, **Send Document**, **Send Video**, **Send Audio**, **Send Animation** and **Send Sticker** take one of three things: a file from an earlier step, an `https` link that leads right to a file, or a file that came to the bot. **Send Album** puts 2 to 10 of them into one message.
+
+**Get File from Chat** does the opposite: it saves what a person sent to the bot, up to 10 MB. After that it is a file like any other. **Ask AI** can read it, and a PDF can be attached to a payment.
+
+### Example: an invoice from a chat
+
+1. **Telegram → Message to the bot**. Condition: `event.fileName` ends with `.pdf`. **From whom**: your suppliers.
+2. **Get File from Chat**.
+3. **Ask AI** with the file and two answer fields: an amount and the number of the invoice.
+4. **Submit Payment Request** with the amount and the same file. Your people decide on it and pay from their phones.
+5. **Send Message** to `event.chatId`: “We have received your invoice”.
+
+The address to pay comes from your directory of counterparties, not from the document.
+
+## Answer queries in any chat
+
+People can use the bot without leaving their conversation: they type `@your_bot 48213`, choose one of the results, and it is sent to the chat from their name.
+
+<Steps>
+  <Step title="Turn the mode on">
+    The owner of the bot sends `/setinline` to @BotFather. Then an administrator presses **Check Connection** on the bot.
+  </Step>
+  <Step title="Trigger">
+    **Telegram → @bot query**. Name the people in **From whom** if the results are not for everyone.
+  </Step>
+  <Step title="Find the data">
+    For example, **Table → Find rows** by `event.query`, then [Aggregate](/applications/scenarios/lists-and-dates#aggregate) with **Several Fields** to give each row a `title` and a `text`.
+  </Step>
+  <Step title="Offer Results">
+    Type the results in or choose the list from the previous step. A result is a message or a picture with a title. The first 50 are offered.
+  </Step>
+</Steps>
+
+Telegram waits only a few seconds, so keep slow requests out of such a scenario. The results are shown only to the person who asked. Telegram does not say in which chat the name was typed, so there is no filter by chat here.
+
+## Learn about a chat, manage a chat
+
+**Get Chat**, **Get Chat Administrators** and **Get Chat Member** read the title of a chat, who runs it and whether a person is in it. **Set Chat Title**, **Set Chat Description** and **Leave Chat** change it. For that the bot has to be an administrator of the group.
+
+## Test it
+
+In a [test run](/applications/scenarios/testing) the bot sends nothing, and each step returns an example. For a question you choose what the person answers. An administrator can choose **For real** for a step, and then the message is really sent.
+
+## Use it safely
+
+- **Do not start money from an open bot.** Name the people in **From whom**, or put **Request a decision** before a transfer.
+- **What you send leaves V3 Finance.** Messages stay in Telegram, and everyone in the chat reads them. Do not write more than the chat needs to know.
+- **A message is not proof of who is behind it.** An account can be stolen. Keep decisions about money on phones with V3 Finance.
+- **A lost answer can mean a sent message.** If Telegram does not respond in time, the step fails, although the message may have arrived. **Retry on Failure** would then send it twice.
+
+## When it fails
+
+| Reason | What to do |
+|---|---|
+| The person has not written to the bot yet, or has stopped it | Ask them to open the bot and press **Start** |
+| The bot is not in this chat | Add it to the group again |
+| The bot does not have enough rights | Make it an administrator, with the right it lacks |
+| The button press or the query has expired | Answer at the beginning of the scenario, before slow steps |
+| Telegram could not open the link to the file | The link has to lead right to the file, without a sign-in |
+| Telegram does not accept the token | The token was changed at @BotFather. An administrator connects the bot again |
+
+All limits are in [Limits](/applications/reference/limits#telegram).

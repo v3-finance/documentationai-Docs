@@ -1,6 +1,6 @@
 ---
 title: "Steps"
-description: "Every step a scenario can have: money, people, payments, counterparties, data, lists, outside services and flow."
+description: "Every step a scenario can have: money, people, payments, counterparties, data, lists, Telegram, outside services and flow."
 ---
 
 Add a step with the **+** on the canvas. Each step has a name, settings and a result that the steps after it can use.
@@ -113,6 +113,23 @@ One step with four actions, [below](#file).
 | Step | What it does |
 |---|---|
 | Ask AI | Gives a prompt and data to Claude or ChatGPT and gets an answer, checked fields or a file. The AI can also look things up: on the web, in V3 and in your own systems. See [Ask AI](/applications/ui/ask-ai) |
+
+## Telegram
+
+These steps speak for the bot of the application. How to connect it, what each step takes and examples are in [Telegram bot](/applications/ui/telegram).
+
+| Step | What it does |
+|---|---|
+| Send Message, Send Long Message | A message to a person, a group or a channel, with buttons if needed |
+| Ask and wait for an answer | Holds the run until a person presses a button, or answers in words or with a file |
+| Edit Message, Delete Message, Pin Message, Unpin Message | Change what the bot has already sent |
+| Show Message Draft, Show Long Message Draft, Send Chat Action | Show that the bot is preparing an answer |
+| Answer Button Press | Clears the loading state of a pressed button and can show a short reply |
+| Offer Results | A list for whoever typed the name of the bot in any chat |
+| Send Photo, Send Document, Send Video, Send Audio, Send Animation, Send Sticker, Send Album, Send Location | Files, pictures and places |
+| Get File from Chat | Saves a file that a person sent to the bot |
+| Get Chat, Get Chat Administrators, Get Chat Member | Who and what is in a chat |
+| Set Chat Title, Set Chat Description, Leave Chat | Manage a group or a channel |
 
 ## External services
 

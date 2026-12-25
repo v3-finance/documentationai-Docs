@@ -104,6 +104,23 @@ description: "Every limit of applications in one place: the API, keys, subscript
 | Answer of a scenario to its caller | 20 seconds, 64 KB |
 | Access keys of an application | 50, up to 4,096 characters each |
 
+## Telegram
+
+| What | Limit |
+|---|---|
+| Bots of an application | 1 |
+| Runs started by messages, posts and buttons | 60 a minute. Telegram delivers the rest later |
+| `@bot` queries answered | 30 a minute. The rest get no answer |
+| Chats and people named in a trigger | 50 each |
+| **Send Message** | 4,096 characters, a caption 1,024 |
+| **Send Long Message** | 32,768 characters |
+| Buttons under a message | 20 rows, 8 in a row, 64 bytes of data each |
+| Buttons of a question | 10 |
+| Files of one message | 20 MB together, a photo up to 10 MB |
+| Files in an album | From 2 to 10 |
+| **Get File from Chat** | 10 MB |
+| Results of **Offer Results** | 50 |
+
 ## Ask AI
 
 | What | Limit |

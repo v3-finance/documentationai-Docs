@@ -1,7 +1,7 @@
 ---
 title: "Alert a chat about large deposits"
-description: "A scenario without code: when a large deposit arrives, post a message to Slack or to your own service, and tell the team on their phones."
-keywords: [Slack, notification, alert, no-code, automation]
+description: "A scenario without code: when a large deposit arrives, post a message to Telegram, Slack or your own service, and tell the team on their phones."
+keywords: [Telegram, Slack, notification, alert, no-code, automation]
 ---
 
 When a deposit of 10,000 USDT or more arrives, the team should know at once. This scenario takes five minutes and needs no code.
@@ -24,6 +24,24 @@ If the team uses the V3 Finance app, nothing outside is needed.
 </Steps>
 
 Switch the scenario on. Deposits below the threshold start nothing and leave no run.
+
+## A message to Telegram
+
+<Steps>
+  <Step title="Connect a bot" icon="send" title-type="h3">
+    A vault administrator connects it once for the application, and you add the bot to the group. See [Telegram bot](/applications/ui/telegram#connect-the-bot).
+  </Step>
+  <Step title="Trigger" icon="zap" title-type="h3">
+    The same as above.
+  </Step>
+  <Step title="Send Message" icon="message-square" title-type="h3">
+    Choose the group from the list. Text:
+
+    ```text
+    **{{ event.amountDecimal }} USDT** came to {{ event.address }}
+    ```
+  </Step>
+</Steps>
 
 ## A message to Slack
 
@@ -58,7 +76,7 @@ Switch the scenario on. Deposits below the threshold start nothing and leave no 
 </Steps>
 
 <Callout kind="info">
-  An access key goes only into a header or a password, never into an address. Services that put the token into the address, such as incoming webhooks of Slack or Telegram bots, cannot be called this way: use an API with a token in a header, or your own service in between.
+  An access key goes only into a header or a password, never into an address. Services that put the token into the address, such as incoming webhooks of Slack, cannot be called this way: use an API with a token in a header, or your own service in between.
 </Callout>
 
 A vault administrator [confirms](/applications/scenarios/permissions) the access key when the scenario is switched on for the first time.
