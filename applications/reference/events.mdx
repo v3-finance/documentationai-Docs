@@ -417,6 +417,7 @@ A payment request was decided: people created a payment or declined it, the appl
       "recipientAddress": "TExampleAddressOfTheRecipient",
       "dueAt": null,
       "comment": "Rate fixed until 18:00 UTC",
+      "lockFields": true,
       "createdAt": "2026-12-21T10:00:00.000Z",
       "expiresAt": "2027-01-20T10:00:00.000Z",
       "decidedAt": "2026-12-21T10:05:00.000Z",
@@ -492,6 +493,9 @@ A payment request was decided: people created a payment or declined it, the appl
     <ResponseField name="comment" field-type="string | null" required="true">
       Comment for the people who decide, up to 2000 characters
     </ResponseField>
+    <ResponseField name="lockFields" field-type="boolean" required="false">
+      People cannot change the submitted fields, neither in the request nor in the payment
+    </ResponseField>
     <ResponseField name="createdAt" field-type="string" required="true">
       When it happened
     </ResponseField>
@@ -505,7 +509,7 @@ A payment request was decided: people created a payment or declined it, the appl
       Why people declined it, in their words; null when it was not declined
     </ResponseField>
     <ResponseField name="payment" field-type="object | null" required="true">
-      The payment people created from the request; null — not accepted yet. Its fields may differ from the request: people may change them
+      The payment people created from the request; null — not accepted yet. Its fields may differ from the request: people may change them, except those that `lockFields` protects
 
       <ResponseField name="paymentId" field-type="string" required="true">
         Id of the expected payment
@@ -617,6 +621,7 @@ Something happened to the payment of an accepted request: money reserved, a tran
       "recipientAddress": "TExampleAddressOfTheRecipient",
       "dueAt": null,
       "comment": "Rate fixed until 18:00 UTC",
+      "lockFields": true,
       "createdAt": "2026-12-21T10:00:00.000Z",
       "expiresAt": "2027-01-20T10:00:00.000Z",
       "decidedAt": "2026-12-21T10:05:00.000Z",
@@ -705,6 +710,9 @@ Something happened to the payment of an accepted request: money reserved, a tran
     <ResponseField name="comment" field-type="string | null" required="true">
       Comment for the people who decide, up to 2000 characters
     </ResponseField>
+    <ResponseField name="lockFields" field-type="boolean" required="false">
+      People cannot change the submitted fields, neither in the request nor in the payment
+    </ResponseField>
     <ResponseField name="createdAt" field-type="string" required="true">
       When it happened
     </ResponseField>
@@ -718,7 +726,7 @@ Something happened to the payment of an accepted request: money reserved, a tran
       Why people declined it, in their words; null when it was not declined
     </ResponseField>
     <ResponseField name="payment" field-type="object | null" required="true">
-      The payment people created from the request; null — not accepted yet. Its fields may differ from the request: people may change them
+      The payment people created from the request; null — not accepted yet. Its fields may differ from the request: people may change them, except those that `lockFields` protects
 
       <ResponseField name="paymentId" field-type="string" required="true">
         Id of the expected payment

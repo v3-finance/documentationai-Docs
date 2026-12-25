@@ -22,6 +22,7 @@ const result = await app.paymentRequest.create({
   asset: 'usdt',
   recipientAddress: 'TExampleAddressOfTheRecipient',
   comment: 'Rate fixed until 18:00 UTC',
+  lockFields: true,
   files: ['file_a81d'],
 }, { idempotencyKey: 'order-ORD-48213' })
 ```
@@ -31,7 +32,7 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.create \
   -H "Authorization: Bearer $V3_API_KEY" \
   -H "Idempotency-Key: order-ORD-48213" \
   -H "Content-Type: application/json" \
-  -d '{"reference":"ORD-48213","title":"Order ORD-48213: payout to a client","amountDecimal":"2500","asset":"usdt","recipientAddress":"TExampleAddressOfTheRecipient","comment":"Rate fixed until 18:00 UTC","files":["file_a81d"]}'
+  -d '{"reference":"ORD-48213","title":"Order ORD-48213: payout to a client","amountDecimal":"2500","asset":"usdt","recipientAddress":"TExampleAddressOfTheRecipient","comment":"Rate fixed until 18:00 UTC","lockFields":true,"files":["file_a81d"]}'
 ```
 
 ```json
@@ -50,6 +51,7 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.create \
     "recipientAddress": "TExampleAddressOfTheRecipient",
     "dueAt": null,
     "comment": "Rate fixed until 18:00 UTC",
+    "lockFields": true,
     "createdAt": "2026-12-21T10:00:00.000Z",
     "expiresAt": "2027-01-20T10:00:00.000Z",
     "decidedAt": null,
@@ -100,6 +102,9 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.create \
 <ParamField body="counterpartyId" param-type="string" required="false">
   The counterparty that is paid. It must be opened to the application for payment requests; up to 100 characters
 </ParamField>
+<ParamField body="lockFields" param-type="boolean" required="false">
+  `true` — people cannot change what you submit here, neither in the request nor in the payment: the title, the amount, the token, the address, and the due date and the counterparty if you send them. What you leave empty they can fill in. `false` by default
+</ParamField>
 <ParamField body="files" param-type="array" required="false">
   PDF files uploaded with `POST /files`, by their `fileId`: up to 5, up to 20 MB together
 </ParamField>
@@ -140,6 +145,9 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.create \
   <ResponseField name="comment" field-type="string | null" required="true">
     Comment for the people who decide, up to 2000 characters
   </ResponseField>
+  <ResponseField name="lockFields" field-type="boolean" required="false">
+    People cannot change the submitted fields, neither in the request nor in the payment
+  </ResponseField>
   <ResponseField name="createdAt" field-type="string" required="true">
     When it happened
   </ResponseField>
@@ -153,7 +161,7 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.create \
     Why people declined it, in their words; null when it was not declined
   </ResponseField>
   <ResponseField name="payment" field-type="object | null" required="true">
-    The payment people created from the request; null — not accepted yet. Its fields may differ from the request: people may change them
+    The payment people created from the request; null — not accepted yet. Its fields may differ from the request: people may change them, except those that `lockFields` protects
 
     <ResponseField name="paymentId" field-type="string" required="true">
       Id of the expected payment
@@ -272,6 +280,7 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.get \
     "recipientAddress": "TExampleAddressOfTheRecipient",
     "dueAt": null,
     "comment": "Rate fixed until 18:00 UTC",
+    "lockFields": true,
     "createdAt": "2026-12-21T10:00:00.000Z",
     "expiresAt": "2027-01-20T10:00:00.000Z",
     "decidedAt": "2026-12-21T10:05:00.000Z",
@@ -354,6 +363,9 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.get \
   <ResponseField name="comment" field-type="string | null" required="true">
     Comment for the people who decide, up to 2000 characters
   </ResponseField>
+  <ResponseField name="lockFields" field-type="boolean" required="false">
+    People cannot change the submitted fields, neither in the request nor in the payment
+  </ResponseField>
   <ResponseField name="createdAt" field-type="string" required="true">
     When it happened
   </ResponseField>
@@ -367,7 +379,7 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.get \
     Why people declined it, in their words; null when it was not declined
   </ResponseField>
   <ResponseField name="payment" field-type="object | null" required="true">
-    The payment people created from the request; null — not accepted yet. Its fields may differ from the request: people may change them
+    The payment people created from the request; null — not accepted yet. Its fields may differ from the request: people may change them, except those that `lockFields` protects
 
     <ResponseField name="paymentId" field-type="string" required="true">
       Id of the expected payment
@@ -484,6 +496,7 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.withdraw \
     "recipientAddress": "TExampleAddressOfTheRecipient",
     "dueAt": null,
     "comment": "Rate fixed until 18:00 UTC",
+    "lockFields": true,
     "createdAt": "2026-12-21T10:00:00.000Z",
     "expiresAt": "2027-01-20T10:00:00.000Z",
     "decidedAt": "2026-12-21T10:03:00.000Z",
@@ -541,6 +554,9 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.withdraw \
   <ResponseField name="comment" field-type="string | null" required="true">
     Comment for the people who decide, up to 2000 characters
   </ResponseField>
+  <ResponseField name="lockFields" field-type="boolean" required="false">
+    People cannot change the submitted fields, neither in the request nor in the payment
+  </ResponseField>
   <ResponseField name="createdAt" field-type="string" required="true">
     When it happened
   </ResponseField>
@@ -554,7 +570,7 @@ curl https://connect.v3.finance/v1/actions/paymentRequest.withdraw \
     Why people declined it, in their words; null when it was not declined
   </ResponseField>
   <ResponseField name="payment" field-type="object | null" required="true">
-    The payment people created from the request; null — not accepted yet. Its fields may differ from the request: people may change them
+    The payment people created from the request; null — not accepted yet. Its fields may differ from the request: people may change them, except those that `lockFields` protects
 
     <ResponseField name="paymentId" field-type="string" required="true">
       Id of the expected payment

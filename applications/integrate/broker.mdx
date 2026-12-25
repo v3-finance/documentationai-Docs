@@ -60,11 +60,14 @@ export async function sendOrder(order: { id: string; client: string; address: st
       amountDecimal: order.amountDecimal,
       asset: 'usdt',
       recipientAddress: order.address,
+      lockFields: true,
     },
     { idempotencyKey: `order-${order.id}` },
   )
 }
 ```
+
+`lockFields` keeps the order as the broker sent it: people decide on it and pay it, but cannot change the amount or the address. Leave it out if they should be able to correct an order. See [Lock the submitted fields](/applications/payment-requests#lock-the-submitted-fields).
 
 To send the invoice with the order, upload the PDF first and pass its `fileId` in `files`: see [Files](/applications/files).
 

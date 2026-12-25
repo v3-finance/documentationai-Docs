@@ -40,13 +40,47 @@ const { requestId } = result.output
 - **`dueAt`** and **`comment`** are optional.
 - **`files`** attaches up to 5 PDF files, such as the invoice. Upload them first and pass their `fileId`: see [Files](/applications/files). A file cannot be added later.
 - **`counterpartyId`** says who is paid. The counterparty must be opened to the application for payment requests, and the address must be among its addresses, otherwise the answer is `RECIPIENT_NOT_OF_COUNTERPARTY`. Without a counterparty, or to an address the directory does not have, the application needs the right **Requests to any address**. The request itself never adds an address to the directory.
+- **`lockFields: true`** makes what you submitted final: people cannot change it. See [Lock the submitted fields](#lock-the-submitted-fields).
 - The **idempotency key** protects from a double request: a repeat with the same key returns the same request, a repeat with the same key and other fields is refused with `IDEMPOTENCY_KEY_REUSED`.
 
 Nothing here moves money and nothing needs a signature. A request waits for a decision for 30 days, then it expires.
 
+## Lock the submitted fields
+
+By default a person may correct the request before accepting it. When the order is already agreed on your side, pass `lockFields: true`:
+
+```typescript
+await app.paymentRequest.create(
+  {
+    reference: 'ORD-48213',
+    title: 'Order ORD-48213: payout to a client',
+    amountDecimal: '2500',
+    asset: 'usdt',
+    recipientAddress: 'TExampleAddressOfTheRecipient',
+    lockFields: true,
+  },
+  { idempotencyKey: 'order-ORD-48213' },
+)
+```
+
+| Locked | Still open to people |
+|---|---|
+| The title, the amount, the token and the recipient's address | The vault's address to pay from, the category, the deal and the note |
+| The due date and the counterparty, if you sent them | The due date and the counterparty, if you left them empty |
+
+The lock holds in the request and in the payment created from it, for everyone, administrators included. People can still reject the request, pay it in parts, and close or cancel the payment.
+
+It is one switch for the whole request: there is no list of fields to choose from. Every answer and event says whether the request is locked, in `lockFields`.
+
+<Callout kind="info">
+  Made a mistake in a locked request? [Withdraw](#withdraw) it and submit a new one with a new idempotency key. If people have already accepted it, ask them to cancel the payment first.
+</Callout>
+
+In a scenario it is the checkbox **Lock the submitted fields** of the **Submit Payment Request** step.
+
 ## What people see
 
-Everyone with a role in the application gets a push with the amount and the title. The request is in **Payments → Requests from Apps** in the web app, with the application's name and your reference. A person opens it, may correct the fields, chooses the vault's address to pay from and presses **Create Payment** or **Reject**.
+Everyone with a role in the application gets a push with the amount and the title. The request is in **Payments → Requests from Apps** in the web app, with the application's name and your reference. A person opens it, may correct the fields unless you [locked them](#lock-the-submitted-fields), chooses the vault's address to pay from and presses **Create Payment** or **Reject**.
 
 **Create Payment** makes an [expected payment](/applications/expected-payments). The money is then sent from a phone, as any transfer of the vault: in one transfer or in several.
 

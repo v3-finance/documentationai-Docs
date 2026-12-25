@@ -3,6 +3,13 @@ title: "Changelog"
 description: "What is new in V3 Custody, the apps and the Application API."
 ---
 
+<Update label="2026-12-25" description="Payment requests nobody can alter" tags={["Applications", "Scenarios", "API"]}>
+
+- **Lock the submitted fields.** An application may submit a payment request that people cannot change: they accept it as it is or reject it. See [Lock the submitted fields](/applications/payment-requests#lock-the-submitted-fields).
+- **API:** `lockFields` in `paymentRequest.create`, in the answers about payment requests and in their events. The SDK is updated in version 0.6.0.
+
+</Update>
+
 <Update label="2026-12-25" description="Invoices and other files" tags={["Applications", "Scenarios", "API"]}>
 
 - **PDF files in payments.** A service or a scenario attaches invoices and reports to payment requests and expected payments, and people see them next to the amount. See [Files](/applications/files).
