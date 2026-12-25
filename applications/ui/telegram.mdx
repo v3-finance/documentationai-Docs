@@ -116,6 +116,33 @@ What happens next is up to a **Condition** or **Several Branches** on the field 
 An answer in Telegram is **not a signature** in V3 Finance. It only moves the scenario on. A transfer after it still needs everything the [policies](/applications/manage/rights-and-policies) of the application ask for, including signatures on phones. For a decision that people sign in the app, use [Request a decision](/applications/scenarios/steps#request-a-decision).
 </Callout>
 
+## Wait for a message or a button
+
+A scenario that is already running can also wait for any event of the bot. Add **Wait for an event** and choose what has to happen: a message, an edited message, a channel post, a pressed button or an @bot query.
+
+| Setting | What it takes |
+|---|---|
+| Match event by field | The chat or the person. For a button also its data, for an @bot query also its text |
+| Wait no longer than | From a second to a year |
+| Extra Condition | What the event has to contain, for example **Content type = Document** |
+
+- **Only the right event wakes the run.** Other messages of the chat are skipped and are not stored.
+- **A message the run is waiting for does not start the same scenario again.** Other scenarios start as usual.
+- **An answer that came a moment too early is not lost**, if it was sent after the previous step of the run.
+- For a button under a message the scenario has just sent, the editor fills in the chat and the message by itself.
+- Out of time, the scenario goes on with **Timed out**, so put a **Condition** next.
+
+For your own question **Ask and wait for an answer** is simpler: it shows the buttons, names whose answer counts and recognizes the reply itself. Wait for an event when there is no question: a supplier has to drop a file into the chat, or a post has to appear in a channel.
+
+### Example: collect a file later
+
+1. **Send Message** to the supplier: “Please send the invoice here”.
+2. **Wait for an event → Message to the bot**, found by the chat, up to 3 days. Extra Condition: **Content type = Document**.
+3. **Condition** on **Timed out**: if yes, **Notification** to your people.
+4. **Get File from Chat** with the file from step 2, then **Ask AI** or **Submit Payment Request**.
+
+In a group the bot has to see ordinary messages for that: make it an administrator of the group, or turn privacy mode off.
+
 ## Files
 
 **Send Photo**, **Send Document**, **Send Video**, **Send Audio**, **Send Animation** and **Send Sticker** take one of three things: a file from an earlier step, an `https` link that leads right to a file, or a file that came to the bot. **Send Album** puts 2 to 10 of them into one message.
