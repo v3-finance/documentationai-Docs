@@ -69,7 +69,8 @@ Messages that no scenario is waiting for are not stored.
 |---|---|
 | Send Message | Up to 4,096 characters, to a person, a group or a channel |
 | Send Long Message | Up to 32,768 characters, with headings, tables and collapsible blocks |
-| Edit Message, Delete Message | Change or remove a message of the bot |
+| Edit Message, Edit Long Message | Change a message of the bot: its text, photo, file or buttons. See [Keep a dialog in one message](#keep-a-dialog-in-one-message) |
+| Delete Message, Delete Several Messages | Remove one message, or up to 100 at once, not older than 48 hours |
 | Pin Message, Unpin Message | The message stays at the top of the chat. The bot needs the right to pin |
 | Forward Message | Sends a message to another chat or topic and shows who wrote it |
 | Copy Message | Sends the same text, file or voice message as the bot, without its author |
@@ -140,11 +141,47 @@ When the question is resolved, someone closes the topic. **Telegram → Topic Cl
 
 A message can have buttons under it. Each one does one thing: starts a scenario, opens a link or a [Mini App](/applications/ui/telegram-mini-app), copies a text, inserts the name of the bot in a chat, or does nothing and is just a label.
 
-A button that starts a scenario has **Button data**, up to 64 bytes. Make a second scenario with the trigger **Bot button pressed**: it receives `buttonData` and the chat. Its first step should be **Answer Button Press**, otherwise the button keeps showing that it is loading.
+A button that starts a scenario has **Button data**, up to 64 bytes. Make a second scenario with the trigger **Bot button pressed**: it receives `buttonData` and the chat. Its first step should be **Answer Button Press**, otherwise the button keeps showing that it is loading. If the scenario edits the message whose button was pressed, you do not need this step: the button stops loading by itself.
 
 When you need the answer in the **same** run, use the next step instead: it needs no second scenario.
 
 Buttons can also stand **instead of the keyboard**. They send their own text, the person's phone number or their location to the bot.
+
+## Keep a dialog in one message
+
+A bot does not have to send a new message at every turn. **Edit Message** changes the one that is already in the chat, so a menu, an order or a status stays in one place.
+
+| What to change | What happens |
+|---|---|
+| Text | New text. For a photo or a file it is the caption |
+| Photo or file | Replaces the old one and its caption. A text message also turns into a photo or a file. The reverse is impossible: a photo or a file never becomes plain text |
+| Only the buttons | The text and the file stay as they are |
+
+- **Name the buttons every time.** Without them the old buttons disappear, which is just right for the last message of a dialog.
+- **The editor finds the message by itself**: the one whose button was pressed, or the last one the bot sent before this step.
+- The bot can edit only its own messages, not those of people.
+- For **Send Long Message** use **Edit Long Message**.
+
+### Example: a menu
+
+1. The first scenario: **Message to the bot** with the command `/menu` → **Send Message** “How can I help?” with the buttons **Balance** (`menu:balance`) and **Help** (`menu:help`).
+2. The second one: **Bot button pressed** → **Several Branches** on `event.buttonData`.
+3. In the branch `menu:balance`: **Address Balance** → **Edit Message** with the balance and the button **Back** (`menu:home`).
+4. In the branch `menu:home`: **Edit Message** with “How can I help?” and the first two buttons again.
+
+The chat has one message, and it changes with each press.
+
+### Example: a request in three steps
+
+One scenario is enough, because **Ask and wait for an answer** can also use an existing message:
+
+1. **Ask and wait for an answer** “Who do we pay?”, **After the answer → Change nothing**.
+2. **Ask and wait for an answer** “When?”, **Where to show the question → In an earlier message of the bot**, **After the answer → Change nothing**.
+3. **Edit Message** “Request accepted: Acme, today”.
+
+### A location that moves
+
+**Send Location** has the field **Live location**: for how long the pin can move, from 15 minutes to “until it is stopped”. **Move Live Location** puts the pin in a new place, and **Stop Live Location** ends it.
 
 ## Ask and wait for an answer
 
@@ -152,13 +189,15 @@ The step **Ask and wait for an answer** writes a question and holds the run unti
 
 | Setting | What it takes |
 |---|---|
+| Where to show the question | **In a new message**, or **In an earlier message of the bot**: its text and buttons turn into the question. If that message is gone, the question comes as a new one |
 | Chat | A person or a group |
 | Question | Text with data of the run |
 | How they answer | **With a button**, up to 10 of them, or **In words or with a file** |
+| After the answer | **Show who answered and what**, or **Change nothing**, when the next step edits the message |
 | Whose answer counts | The people you name. Leave it empty, and anyone in the chat can answer |
 | How long to wait | From a second to a year |
 
-- The first answer counts. The buttons then disappear, and the message shows who answered and what.
+- The first answer counts. The buttons then disappear, and the message shows who answered and what, unless you chose **Change nothing**.
 - If someone else presses a button, the bot tells them that another person is expected to answer, and the scenario keeps waiting.
 - An answer in words is a **reply** to the question. In a private chat the next message is enough.
 - Out of time, the scenario goes along the **Timed out** branch.
@@ -259,10 +298,10 @@ Telegram **never says in which chat** the result was sent. So the scenario answe
 |---|---|
 | Everyone in that chat | **Edit a Message Sent via @bot**: “Invoice 48213 · awaiting payment” becomes “Paid” |
 | The person who chose | **Send Message** to `event.fromId`, if they have started the bot |
-| The person who presses a button under the message | **Reply Only to the Person Who Pressed**, in the scenario that starts from **Bot button pressed**. Others in the chat do not see it |
+| The person who presses a button under the message | **Reply Only to the Person Who Pressed**, in the scenario that starts from **Bot button pressed**. Others in the chat do not see it. Later steps can edit or delete this reply |
 
 <Callout kind="info">
-A message can be edited later only if there is **a button under it**. If the button has nothing to do, choose **Nothing, just a label**.
+A message can be edited later only if there is **a button under it**. If the button has nothing to do, choose **Nothing, just a label**. You can change its text, its buttons or its photo, but a new file has to be a link or a file from Telegram.
 </Callout>
 
 ### Example: the status of an invoice in a chat with a customer
@@ -314,6 +353,8 @@ In a [test run](/applications/scenarios/testing) the bot sends nothing, and each
 | Topics are off in this group | Turn them on in the settings of the group |
 | There is no such topic | It was deleted, or the number is wrong. With a **Topic key** the next run creates it again |
 | The topic is closed | Reopen it with **Reopen Topic**, or make the bot an administrator |
+| The message cannot be edited or deleted | It was written by someone else, or it is older than 48 hours and cannot be deleted. Send a new one |
+| The location is no longer live | Its time ran out, or it was stopped. Send a new one |
 | The button press or the query has expired | Answer at the beginning of the scenario, before slow steps |
 | Telegram could not open the link to the file | The link has to lead right to the file, without a sign-in |
 | Telegram does not accept the token | The token was changed at @BotFather. An administrator connects the bot again |
