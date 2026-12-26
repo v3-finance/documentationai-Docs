@@ -157,6 +157,7 @@ These steps speak for the bot of the application. How to connect it, what each s
 | First to Finish | Runs 2–5 branches at the same time and goes on with the one that finishes first, [below](#first-to-finish) |
 | Repeat Until | Checks again and again until a condition is met or time runs out, [below](#repeat-until) |
 | For Each | Repeats steps for every item of a list, [below](#for-each) |
+| Go to Step | An arrow from the end of a branch to an earlier or a later step, [below](#go-to-step) |
 | Pause | Waits for a set time, from a second to a year |
 | Wait for an event | Waits until something happens, [below](#wait-for-an-event) |
 | Stop the Scenario | Ends the run right there, without an error or with a reason, [below](#stop-the-scenario) |
@@ -349,6 +350,38 @@ Takes a list, for example rows of a table or addresses with money, and runs the 
 - **What to collect** gathers one value per item into the list `results`.
 - A transfer inside has its own idempotency for every item. A repeat after a failure never pays twice.
 - Waiting for events, webhooks, decisions and drafts cannot be put inside, and neither can another **For Each**.
+
+## Go to Step
+
+An arrow from the end of a branch to any other step. It goes **back**, to ask again or try once more, or **ahead**, past the steps in between.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1798311148781-hmt0w7fww24-apps-canvas-go-to-step.webp?fm=auto&auto=compress%2Cformat" alt="A scenario with an arrow back to an earlier step and an arrow ahead to a later one" caption="**Fix** goes back and asks for the amount again, up to 10 times. **Cancel** goes straight to the last step" />
+
+**Draw an arrow.** Drag from the end of a branch, for example from the point next to **No**, or from the **+** at the end, and release over a step. Steps the arrow cannot lead to turn pale, and the reason is shown next to them. The same is in the list of steps, **Flow → Go to Step**, and in the menu of a step.
+
+**Change or remove it.** Drag the tip of the arrow to another step, or release it in an empty place to remove it. Point at the arrow to see its buttons: add a step before it, edit it or remove it. **Edit arrow** opens a window with the list of steps and the limit; on an arrow back its label, such as “up to 20 times”, opens the same window.
+
+What to know:
+
+- **An arrow back has a limit**: 20 returns in a run, or your number from 1 to 100. If more are needed, the run stops with an error and does not go round forever. Inside **For Each** returns are counted for each item.
+- **After a return the steps see the data of the latest round.** On the first round there is no such data yet, so give a value for that case. A counter of attempts is one field `n` in the step **Set Fields**, here `count`:
+
+```text
+ifEmpty(steps.count.output.n, 0) + 1
+```
+
+- **Steps that an arrow can skip** may not have run. Take their data with a fallback, `ifEmpty(…)`, as after branches.
+- **There must be a way out.** Lead one branch of a **Condition** back and leave the other going on.
+
+What an arrow back cannot do is run again a step that must happen only once: a transfer, a new address, a payment or a deal, a counterparty, a category of an operation, a draft, an answer to a webhook. Lead the arrow to a step after it. The exception is the [error branch](/applications/scenarios/errors#the-error-branch) of such a step: it has done nothing, so the scenario can go back and try again.
+
+An arrow does not lead into **For Each**, **Run in Parallel** or **Repeat Until**, or out of them. Between the steps inside one of them, except **Repeat Until**, arrows work as usual.
+
+In the log each return starts a new group of steps: “Round 2”, “Round 3”. A test run goes back only once.
+
+<Callout kind="tip">
+To poll a service until it is ready, take [Repeat Until](#repeat-until): it has a pause, a time limit and one line in the log. An arrow back is for going over several steps again, such as a dialog with a person.
+</Callout>
 
 ## HTTP Request
 

@@ -179,6 +179,17 @@ One scenario is enough, because **Ask and wait for an answer** can also use an e
 2. **Ask and wait for an answer** “When?”, **Where to show the question → In an earlier message of the bot**, **After the answer → Change nothing**.
 3. **Edit Message** “Request accepted: Acme, today”.
 
+### Example: fix the answer
+
+People make typing mistakes, so show what you understood and let them correct it:
+
+1. **Ask and wait for an answer** “How much, in USDT?”.
+2. **Ask and wait for an answer** “Send 100 USDT?” with the buttons **Yes**, **Fix** and **Cancel**.
+3. **Several Branches** on the pressed button.
+4. From the branch **Fix** draw an arrow back to step 1: the bot asks again, and step 2 shows the new amount. From **Cancel** draw an arrow ahead to the last message.
+
+See [Go to Step](/applications/scenarios/steps#go-to-step).
+
 ### A location that moves
 
 **Send Location** has the field **Live location**: for how long the pin can move, from 15 minutes to “until it is stopped”. **Move Live Location** puts the pin in a new place, and **Stop Live Location** ends it.
