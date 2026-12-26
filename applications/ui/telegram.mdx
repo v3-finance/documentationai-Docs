@@ -58,7 +58,9 @@ The useful fields of a message:
 | `fromId`, `fromName`, `fromUsername` | Who wrote it. A message to `fromId` goes to that person privately |
 | `text` | The message, or the caption of a file |
 | `command`, `commandText` | The command without `/`, and the text after it |
-| `telegramFileId`, `fileName` | The file that came with the message |
+| `telegramFileId`, `fileName` | The file that came with the message, or the first of several |
+| `files` | All files of the message: a photo, several photos, several PDFs |
+| `messageIds` | The numbers of all parts of the message, to copy or forward it as a whole |
 | `update` | Everything Telegram sent, for the fields that are not listed here |
 
 Messages that no scenario is waiting for are not stored.
@@ -74,6 +76,7 @@ Messages that no scenario is waiting for are not stored.
 | Pin Message, Unpin Message | The message stays at the top of the chat. The bot needs the right to pin |
 | Forward Message | Sends a message to another chat or topic and shows who wrote it |
 | Copy Message | Sends the same text, file or voice message as the bot, without its author |
+| Forward Several Messages, Copy Several Messages | The same for up to 100 messages of one chat at once. Captions and albums stay as they were |
 | Send Chat Action | “typing…” under the name of the bot, for up to five seconds |
 | Show Message Draft, Show Long Message Draft | A preview of the answer being written, for up to 30 seconds, in private chats |
 
@@ -203,17 +206,63 @@ The step **Ask and wait for an answer** writes a question and holds the run unti
 | Where to show the question | **In a new message**, or **In an earlier message of the bot**: its text and buttons turn into the question. If that message is gone, the question comes as a new one |
 | Chat | A person or a group |
 | Question | Text with data of the run |
-| How they answer | **With a button**, up to 10 of them, or **In words or with a file** |
+| How they answer | **With a button**, up to 10 of them, **With a message**, or **With a button or a message**: whichever comes first counts |
+| What fits | For an answer with a message: **Text**, **Photo**, **Documents**, and **Video, audio, stickers and the rest**. A new step takes the first three |
 | After the answer | **Show who answered and what**, or **Change nothing**, when the next step edits the message |
 | Whose answer counts | The people you name. Leave it empty, and anyone in the chat can answer |
 | How long to wait | From a second to a year |
 
 - The first answer counts. The buttons then disappear, and the message shows who answered and what, unless you chose **Change nothing**.
 - If someone else presses a button, the bot tells them that another person is expected to answer, and the scenario keeps waiting.
-- An answer in words is a **reply** to the question. In a private chat the next message is enough.
+- An answer with a message is a **reply** to the question. In a private chat the next message is enough.
+- If something else comes, such as a sticker, the bot says what to send, and the scenario keeps waiting.
 - Out of time, the scenario goes along the **Timed out** branch.
 
-What happens next is up to a **Condition** or **Several Branches** on the field **Response**: the button that was pressed, or the words that were written.
+The result of the step:
+
+| Field | What it is |
+|---|---|
+| Button pressed | Which button it was. Empty if they answered with a message |
+| Answer text | The words, or the caption of a file |
+| Files | All files of the answer, with their names, types and sizes |
+| First file | The first of them, for **Get File from Chat** |
+| Answer messages | The numbers of the messages, for **Copy Several Messages** |
+
+What happens next is up to a **Condition** or **Several Branches** on **Button pressed** or **Answer text**.
+
+### When you do not know what they will send
+
+Ask for a payment confirmation, and one person sends a screenshot, another a PDF, a third two PDFs with a reference in the caption. All of these are one answer: the text is in **Answer text**, and every file is in **Files**, however many there are.
+
+<Callout kind="info">
+Telegram sends a photo and a PDF as two separate messages, unless the photo is attached as a file. To accept both, let people send more, as in the next example.
+</Callout>
+
+### Example: collect a payment confirmation
+
+The bot asks for a confirmation, takes everything the customer sends, and passes it to your group for review.
+
+<Steps>
+  <Step title="Ask for the confirmation">
+    **Ask and wait for an answer** “Please send your payment confirmation”, **How they answer → With a message**.
+  </Step>
+  <Step title="Collect what was sent">
+    **Add to List** with **Answer messages** of step 1.
+  </Step>
+  <Step title="Ask whether that is all">
+    **Ask and wait for an answer** “Is that all? If not, send more”, **How they answer → With a button or a message**, with one button, **Yes, that is all**.
+  </Step>
+  <Step title="Go back for more">
+    **Condition**: **Button pressed** is empty. That means they sent something else, so draw an arrow from **Yes** back to step 2. The answer of step 3 is added to **Add to List** by itself.
+  </Step>
+  <Step title="Pass everything on">
+    **Copy Several Messages** to your group, with the list from step 2. The texts, screenshots and PDFs arrive together, in the order they were sent.
+  </Step>
+</Steps>
+
+The person does not have to press anything to add a file: one more message is enough. [Add to List](/applications/scenarios/lists-and-dates#add-to-list) keeps what came in every round, so there is nothing to count.
+
+To decide right in the group, add one more **Ask and wait for an answer** there, with the buttons **Accept** and **Reject**.
 
 <Callout kind="alert">
 An answer in Telegram is **not a signature** in V3 Finance. It only moves the scenario on. A transfer after it still needs everything the [policies](/applications/manage/rights-and-policies) of the application ask for, including signatures on phones. For a decision that people sign in the app, use [Request a decision](/applications/scenarios/steps#request-a-decision).
@@ -228,7 +277,8 @@ A scenario that is already running can also wait for any event of the bot. Add *
 | Match event by field | The chat or the person. For a button also its data, for an @bot query also its text, for a chosen result also its value, for a group with topics also the topic key |
 | Group topic | Appears when the chat has topics. Leave it empty to wait in any of them |
 | Wait no longer than | From a second to a year |
-| Extra Condition | What the event has to contain, for example **Content type = Document** |
+| What fits | For a message: **Text**, **Photo**, **Documents**, and **Video, audio, stickers and the rest**. In a private chat the bot says what to send if something else comes. In a group it stays silent |
+| Extra Condition | What the event has to contain, for example **Text contains INV-** |
 
 - **Only the right event wakes the run.** Other messages of the chat are skipped and are not stored.
 - **A message the run is waiting for does not start the same scenario again.** Other scenarios start as usual.
@@ -241,7 +291,7 @@ For your own question **Ask and wait for an answer** is simpler: it shows the bu
 ### Example: collect a file later
 
 1. **Send Message** to the supplier: “Please send the invoice here”.
-2. **Wait for an event → Message to the bot**, found by the chat, up to 3 days. Extra Condition: **Content type = Document**.
+2. **Wait for an event → Message to the bot**, found by the chat, up to 3 days. **What fits → Documents**.
 3. **Condition** on **Timed out**: if yes, **Notification** to your people.
 4. **Get File from Chat** with the file from step 2, then **Ask AI** or **Submit Payment Request**.
 
