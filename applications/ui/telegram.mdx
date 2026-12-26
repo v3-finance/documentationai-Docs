@@ -1,7 +1,7 @@
 ---
 title: "Telegram bot"
 description: "Connect your own Telegram bot: messages and buttons start scenarios, and scenarios write, send files, ask questions and wait for the answer."
-keywords: [Telegram, bot, chat, buttons, approval, inline, notification]
+keywords: [Telegram, bot, chat, buttons, approval, inline, notification, topics, forum, support]
 ---
 
 With a Telegram bot a scenario can talk to people where they already are: tell a chat about a deposit, collect an invoice from a supplier, or ask a question and go on with the answer.
@@ -43,8 +43,9 @@ Choose **Telegram** as the trigger and then what has to happen:
 | Result Chosen | Someone sent one of the suggested results to a chat, [below](#2-go-on-after-the-choice) |
 | Mini App Data | A page opened from the bot sent an order, a form or a choice. See [Telegram Mini App](/applications/ui/telegram-mini-app) |
 | Bot Called in Another Chat | Someone asked the bot in a chat it is not in, [below](#reply-where-the-bot-is-absent) |
+| Topic Created, Topic Edited, Topic Closed, Topic Reopened | Something happened to a topic of a group, [below](#topics-in-a-group) |
 
-**From which chats** and **From whom** narrow it down. Leave them empty, and anyone who finds the bot can start the scenario. A vault administrator [confirms](/applications/scenarios/permissions) that when switching it on.
+**From which chats** and **From whom** narrow it down. If a chosen group has topics, **From which topics** appears under it. Leave them empty, and anyone who finds the bot can start the scenario. A vault administrator [confirms](/applications/scenarios/permissions) that when switching it on.
 
 A run condition does the rest. A message `/pay 100` arrives as `command` = `pay` and `commandText` = `100`, so the condition for a command is `event.command` equals `pay`.
 
@@ -53,6 +54,7 @@ The useful fields of a message:
 | Field | What it is |
 |---|---|
 | `chatId`, `chatTitle` | Where it was written. Answer to the same `chatId` |
+| `threadId`, `threadTitle`, `threadKey` | The topic of the group and its key. Empty in a chat without topics |
 | `fromId`, `fromName`, `fromUsername` | Who wrote it. A message to `fromId` goes to that person privately |
 | `text` | The message, or the caption of a file |
 | `command`, `commandText` | The command without `/`, and the text after it |
@@ -69,6 +71,8 @@ Messages that no scenario is waiting for are not stored.
 | Send Long Message | Up to 32,768 characters, with headings, tables and collapsible blocks |
 | Edit Message, Delete Message | Change or remove a message of the bot |
 | Pin Message, Unpin Message | The message stays at the top of the chat. The bot needs the right to pin |
+| Forward Message | Sends a message to another chat or topic and shows who wrote it |
+| Copy Message | Sends the same text, file or voice message as the bot, without its author |
 | Send Chat Action | “typing…” under the name of the bot, for up to five seconds |
 | Show Message Draft, Show Long Message Draft | A preview of the answer being written, for up to 30 seconds, in private chats |
 
@@ -86,6 +90,51 @@ In **Send Long Message** a table looks like this:
 ```
 
 While **Ask AI** is working, put **Show Message Draft** before it with an empty text: the person sees “Thinking…”.
+
+## Topics in a group
+
+A group in Telegram can be split into topics: one for each customer, order or payment. Turn them on in the settings of the group and make the bot an administrator with the **Manage Topics** right.
+
+**Answers go where the question came from.** When a step takes the chat from the message that started the scenario, it takes the topic too. The same goes for **Ask and wait for an answer** and **Wait for an event**: a message in the next topic does not wake the run. Without a topic a message goes to General.
+
+To write to a certain topic, choose the group and then **Group topic**. Telegram gives bots no list of topics, so the editor shows the ones the bot has seen: a topic appears after someone writes in it. For any other topic paste its link, copied in Telegram.
+
+| Step | What it does |
+|---|---|
+| Create Topic | A new topic with a title, an icon and a **Topic key**. Gives the topic and a link to it |
+| Edit Topic | A new title or icon: “Awaiting payment” becomes “Paid” |
+| Close Topic, Reopen Topic | Only administrators can write in a closed topic, and its history stays |
+| Unpin All in Topic | Removes all pins of the topic |
+| Delete Topic | Removes the topic with all its messages for good. The bot needs the right to delete messages |
+
+**Topic key** is a number you already have: of a customer, an order or a payment. If the group has a topic with this key, **Create Topic** takes it instead of making a second one, and **Topic is new** says which it was. The key then comes with every message from the topic as `event.threadKey`.
+
+### Example: a support desk
+
+Customers write to the bot privately, and your team answers in one group, with a topic for each customer. It takes two scenarios.
+
+**From a customer to the team**
+
+1. **Telegram → Message to the bot**. Run condition: **Chat type = Private chat**.
+2. **Create Topic** in the group of your team. Title: `event.fromName`. Topic key: `event.fromId`.
+3. **Copy Message** to the topic from step 2.
+
+**From the team to the customer**
+
+1. **Telegram → Message to the bot**. **From which chats**: the group. Run condition: `event.threadKey` exists.
+2. **Copy Message** to the chat `event.threadKey`.
+
+The key of the topic is the number of the customer, so the second scenario knows whom to answer. Two messages in a row do not make two topics.
+
+When the question is resolved, someone closes the topic. **Telegram → Topic Closed** can then thank the customer or write a row to a [table](/applications/scenarios/tables).
+
+### Example: a topic for each order
+
+1. Your system sends an order to a [webhook](/applications/scenarios/webhooks), and **Create Address** makes an address for it.
+2. **Create Topic** with the title “Order 48213” and the number of the order as the key.
+3. **Send Message** there: the amount, the address and what to do next.
+4. **Wait for an event → Deposit credited**, found by the address.
+5. **Edit Topic**: “Order 48213 · paid”, then **Close Topic**.
 
 ## Buttons
 
@@ -122,11 +171,12 @@ An answer in Telegram is **not a signature** in V3 Finance. It only moves the sc
 
 ## Wait for a message or a button
 
-A scenario that is already running can also wait for any event of the bot. Add **Wait for an event** and choose what has to happen: a message, an edited message, a channel post, a pressed button, an @bot query, a chosen result, data from a Mini App or a call in another chat.
+A scenario that is already running can also wait for any event of the bot. Add **Wait for an event** and choose what has to happen: a message, an edited message, a channel post, a pressed button, an @bot query, a chosen result, data from a Mini App, a call in another chat or a change of a topic.
 
 | Setting | What it takes |
 |---|---|
-| Match event by field | The chat or the person. For a button also its data, for an @bot query also its text, for a chosen result also its value |
+| Match event by field | The chat or the person. For a button also its data, for an @bot query also its text, for a chosen result also its value, for a group with topics also the topic key |
+| Group topic | Appears when the chat has topics. Leave it empty to wait in any of them |
 | Wait no longer than | From a second to a year |
 | Extra Condition | What the event has to contain, for example **Content type = Document** |
 
@@ -261,6 +311,9 @@ In a [test run](/applications/scenarios/testing) the bot sends nothing, and each
 | The person has not written to the bot yet, or has stopped it | Ask them to open the bot and press **Start** |
 | The bot is not in this chat | Add it to the group again |
 | The bot does not have enough rights | Make it an administrator, with the right it lacks |
+| Topics are off in this group | Turn them on in the settings of the group |
+| There is no such topic | It was deleted, or the number is wrong. With a **Topic key** the next run creates it again |
+| The topic is closed | Reopen it with **Reopen Topic**, or make the bot an administrator |
 | The button press or the query has expired | Answer at the beginning of the scenario, before slow steps |
 | Telegram could not open the link to the file | The link has to lead right to the file, without a sign-in |
 | Telegram does not accept the token | The token was changed at @BotFather. An administrator connects the bot again |
