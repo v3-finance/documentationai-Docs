@@ -87,6 +87,7 @@ These steps work on a list from an earlier step: [Lists and dates](/applications
 
 | Step | What it does |
 |---|---|
+| Add to List | Collects data round by round when the scenario goes back |
 | Filter | Keeps the items that match a condition |
 | Sort | Orders a list by one or more fields |
 | Limit | Keeps the first or the last items |
@@ -121,7 +122,7 @@ These steps speak for the bot of the application. How to connect it, what each s
 | Step | What it does |
 |---|---|
 | Send Message, Send Long Message | A message to a person, a group or a channel, with buttons if needed |
-| Ask and wait for an answer | Holds the run until a person presses a button, or answers in words or with a file. The question can take the place of an earlier message |
+| Ask and wait for an answer | Holds the run until a person presses a button or sends a message: words, photos, documents. The question can take the place of an earlier message |
 | Edit Message, Edit Long Message | New text, photo, file or buttons. [Keep a dialog in one message](/applications/ui/telegram#keep-a-dialog-in-one-message) |
 | Delete Message, Delete Several Messages, Pin Message, Unpin Message | Remove or pin what the bot has already sent |
 | Show Message Draft, Show Long Message Draft, Send Chat Action | Show that the bot is preparing an answer |
@@ -133,7 +134,7 @@ These steps speak for the bot of the application. How to connect it, what each s
 | Send Photo, Send Document, Send Video, Send Audio, Send Animation, Send Sticker, Send Album, Send Location | Files, pictures and places |
 | Move Live Location, Stop Live Location | Move the pin of a live location, or end it |
 | Get File from Chat | Saves a file that a person sent to the bot |
-| Forward Message, Copy Message | Send an existing message to another chat or topic, with its author or as the bot |
+| Forward Message, Copy Message | Send an existing message to another chat or topic, with its author or as the bot. **Several Messages** in the name means up to 100 at once |
 | Create Topic, Edit Topic, Close Topic, Reopen Topic, Unpin All in Topic, Delete Topic | [Topics of a group](/applications/ui/telegram#topics-in-a-group): one for each customer, order or payment |
 | Get Chat, Get Chat Administrators, Get Chat Member | Who and what is in a chat |
 | Set Chat Title, Set Chat Description, Leave Chat | Manage a group or a channel |
@@ -370,6 +371,7 @@ What to know:
 ifEmpty(steps.count.output.n, 0) + 1
 ```
 
+- **To keep the data of every round**, put [Add to List](/applications/scenarios/lists-and-dates#add-to-list) on the way: it adds to what it has already collected.
 - **Steps that an arrow can skip** may not have run. Take their data with a fallback, `ifEmpty(…)`, as after branches.
 - **There must be a way out.** Lead one branch of a **Condition** back and leave the other going on.
 

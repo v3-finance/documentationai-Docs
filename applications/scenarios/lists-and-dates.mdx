@@ -7,6 +7,7 @@ Many steps return a list: operations, payments, rows of a table, orders from a w
 
 | Step | What it does |
 |---|---|
+| [Add to List](#add-to-list) | Collects data round by round |
 | [Filter](#filter) | Keeps the items that match a condition |
 | [Sort](#sort) | Orders a list by up to 5 fields |
 | [Limit](#limit) | Keeps the first or the last items |
@@ -34,6 +35,17 @@ Many steps return a list: operations, payments, rows of a table, orders from a w
 <Callout kind="info">
 A list may have up to 1,000 items. A longer list stops the step: a total over a part of the list would look like a real one. The [error branch](/applications/scenarios/errors) works here as in other steps.
 </Callout>
+
+## Add to List
+
+When a scenario [goes back](/applications/scenarios/steps#go-to-step), its steps see the data of the latest round only. **Add to List** keeps the data of all rounds: each time the scenario passes it, new items are added to what is already there.
+
+- **What to add** is one or several values. A list adds its items, and an empty value adds nothing.
+- **Several sources** are normal. In the first round the data comes from one question, and in the next ones from another. When you draw an arrow back, the editor adds the second source by itself.
+- **Nothing is taken twice.** A source is read again only if its step has run again.
+- Inside **For Each** every item has its own list. One common list is collected by **What to collect** of **For Each**.
+
+`items` is everything collected so far, and `count` is how many items there are. See an example with messages and files: [collect a payment confirmation](/applications/ui/telegram#example-collect-a-payment-confirmation).
 
 ## Filter
 
