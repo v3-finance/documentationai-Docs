@@ -25,6 +25,7 @@ An application has **one bot**, and any number of its scenarios use it.
 - **A bot can receive messages in one place only.** If it already works in another service, V3 Finance warns you: connected here, it stops receiving messages there. A separate bot is easier.
 - **A bot cannot write first.** A person has to write to it or press **Start** before a scenario can send them anything.
 - **In groups a bot sees commands and replies to it**, unless its owner turns privacy mode off with `/setprivacy` at @BotFather. In a channel it has to be an administrator.
+- **@bot queries and replies in other chats** are off at first. A vault administrator turns them on with **Switch On**, and the owner of the bot turns them off at @BotFather.
 - After a change at @BotFather press **Check Connection** on the bot.
 
 ## Start a scenario from Telegram
@@ -39,6 +40,9 @@ Choose **Telegram** as the trigger and then what has to happen:
 | Channel post edited | A post in a channel was edited |
 | Bot button pressed | Someone pressed a button under a message of the bot |
 | @bot query | Someone typed the name of the bot and some text in any chat, [below](#answer-queries-in-any-chat) |
+| Result Chosen | Someone sent one of the suggested results to a chat, [below](#2-go-on-after-the-choice) |
+| Mini App Data | A page opened from the bot sent an order, a form or a choice. See [Telegram Mini App](/applications/ui/telegram-mini-app) |
+| Bot Called in Another Chat | Someone asked the bot in a chat it is not in, [below](#reply-where-the-bot-is-absent) |
 
 **From which chats** and **From whom** narrow it down. Leave them empty, and anyone who finds the bot can start the scenario. A vault administrator [confirms](/applications/scenarios/permissions) that when switching it on.
 
@@ -85,7 +89,7 @@ While **Ask AI** is working, put **Show Message Draft** before it with an empty 
 
 ## Buttons
 
-A message can have buttons under it. Each one does one thing: starts a scenario, opens a link or a mini app, copies a text, or inserts the name of the bot in a chat.
+A message can have buttons under it. Each one does one thing: starts a scenario, opens a link or a [Mini App](/applications/ui/telegram-mini-app), copies a text, inserts the name of the bot in a chat, or does nothing and is just a label.
 
 A button that starts a scenario has **Button data**, up to 64 bytes. Make a second scenario with the trigger **Bot button pressed**: it receives `buttonData` and the chat. Its first step should be **Answer Button Press**, otherwise the button keeps showing that it is loading.
 
@@ -118,11 +122,11 @@ An answer in Telegram is **not a signature** in V3 Finance. It only moves the sc
 
 ## Wait for a message or a button
 
-A scenario that is already running can also wait for any event of the bot. Add **Wait for an event** and choose what has to happen: a message, an edited message, a channel post, a pressed button or an @bot query.
+A scenario that is already running can also wait for any event of the bot. Add **Wait for an event** and choose what has to happen: a message, an edited message, a channel post, a pressed button, an @bot query, a chosen result, data from a Mini App or a call in another chat.
 
 | Setting | What it takes |
 |---|---|
-| Match event by field | The chat or the person. For a button also its data, for an @bot query also its text |
+| Match event by field | The chat or the person. For a button also its data, for an @bot query also its text, for a chosen result also its value |
 | Wait no longer than | From a second to a year |
 | Extra Condition | What the event has to contain, for example **Content type = Document** |
 
@@ -163,22 +167,76 @@ The address to pay comes from your directory of counterparties, not from the doc
 
 People can use the bot without leaving their conversation: they type `@your_bot 48213`, choose one of the results, and it is sent to the chat from their name.
 
+It takes **two scenarios**. The first one only suggests results: it runs on every pause in typing, so it has to be quick and must not change anything. The second one does the work after a result is chosen.
+
+### 1. Suggest results
+
 <Steps>
-  <Step title="Turn the mode on">
-    The owner of the bot sends `/setinline` to @BotFather. Then an administrator presses **Check Connection** on the bot.
-  </Step>
   <Step title="Trigger">
     **Telegram → @bot query**. Name the people in **From whom** if the results are not for everyone.
   </Step>
+  <Step title="Turn the mode on">
+    The window of the trigger says when the mode is off. A vault administrator presses **Switch On** there, or on the bot in **Access keys**.
+  </Step>
   <Step title="Find the data">
-    For example, **Table → Find rows** by `event.query`, then [Aggregate](/applications/scenarios/lists-and-dates#aggregate) with **Several Fields** to give each row a `title` and a `text`.
+    For example, **Table → Find rows** by `event.query`, then [Aggregate](/applications/scenarios/lists-and-dates#aggregate) with **Several Fields** to give each row a `title`, a `text` and a `value`.
   </Step>
   <Step title="Offer Results">
     Type the results in or choose the list from the previous step. A result is a message or a picture with a title. The first 50 are offered.
   </Step>
 </Steps>
 
-Telegram waits only a few seconds, so keep slow requests out of such a scenario. The results are shown only to the person who asked. Telegram does not say in which chat the name was typed, so there is no filter by chat here.
+- **Value** says what the result means for you, for example the number of an invoice, up to 64 bytes. The second scenario receives it. Without it, the second scenario receives the number of the result: 1, 2, 3.
+- **Buttons** appear under every result. The scenario that starts from a press also receives the value, so one button “Status” works for any invoice. The data of a button and the value together take up to 64 bytes.
+- **Button above the list** opens a private chat with the bot, for example “Open the bot”. The bot can write to a person only after that.
+
+Telegram waits only a few seconds, so keep slow requests out of such a scenario. The results are shown only to the person who asked.
+
+### 2. Go on after the choice
+
+Make another scenario with the trigger **Telegram → Result Chosen**. It runs when a person has sent one of the results to a chat.
+
+| Field | What it is |
+|---|---|
+| `value` | The value of the chosen result |
+| `query` | What was typed after the name of the bot |
+| `fromId`, `fromName`, `fromUsername` | Who chose it |
+| `inlineMessageId` | The message that was sent. It is empty if there was no button under it |
+
+Telegram **never says in which chat** the result was sent. So the scenario answers in one of three ways:
+
+| Who has to see it | Step |
+|---|---|
+| Everyone in that chat | **Edit a Message Sent via @bot**: “Invoice 48213 · awaiting payment” becomes “Paid” |
+| The person who chose | **Send Message** to `event.fromId`, if they have started the bot |
+| The person who presses a button under the message | **Reply Only to the Person Who Pressed**, in the scenario that starts from **Bot button pressed**. Others in the chat do not see it |
+
+<Callout kind="info">
+A message can be edited later only if there is **a button under it**. If the button has nothing to do, choose **Nothing, just a label**.
+</Callout>
+
+### Example: the status of an invoice in a chat with a customer
+
+1. The first scenario: **@bot query** → **Table → Find rows** by the number → **Offer Results** “Invoice 48213 · awaiting payment” with the value `48213` and the button **Awaiting payment**, which is just a label.
+2. The second one: **Result Chosen** → **Wait for an event → Calendar payment settled**, found by the payment of this invoice.
+3. Then **Edit a Message Sent via @bot** with `event.inlineMessageId`: “Invoice 48213 · paid”.
+
+The customer sees the message change in their own chat.
+
+## Reply where the bot is absent
+
+People can also ask the bot in a chat it is not in: “@your_bot what about invoice 48213?”. It is different from a query: nothing has to be chosen, and the bot replies with a message of its own.
+
+1. **Telegram → Bot Called in Another Chat**. A vault administrator presses **Switch On** in the same window, once for the bot.
+2. Find the answer: a table, a request to your system, **Ask AI**.
+3. **Reply in Another Chat** with `event.guestQueryId`. The bot can reply **once**.
+4. To change the reply later, use **Edit a Message Sent via @bot** with the `inlineMessageId` from step 3.
+
+The scenario receives `text` without the name of the bot, `fromId`, the title of the chat, and `replyToText`: the message the person was replying to. Name the people in **From whom**, otherwise anyone in any chat can ask.
+
+## Orders and forms on a page
+
+When buttons are not enough, open a page inside Telegram. It sends an order or a form to a scenario with no key, because Telegram confirms who sent it. The code of such a page and the setup are in [Telegram Mini App](/applications/ui/telegram-mini-app).
 
 ## Learn about a chat, manage a chat
 
@@ -192,6 +250,7 @@ In a [test run](/applications/scenarios/testing) the bot sends nothing, and each
 
 - **Do not start money from an open bot.** Name the people in **From whom**, or put **Request a decision** before a transfer.
 - **What you send leaves V3 Finance.** Messages stay in Telegram, and everyone in the chat reads them. Do not write more than the chat needs to know.
+- **A chosen result, a pressed button or data from a page is not a signature.** Policies still decide on transfers.
 - **A message is not proof of who is behind it.** An account can be stolen. Keep decisions about money on phones with V3 Finance.
 - **A lost answer can mean a sent message.** If Telegram does not respond in time, the step fails, although the message may have arrived. **Retry on Failure** would then send it twice.
 
