@@ -3,6 +3,16 @@ title: "Changelog"
 description: "What is new in V3 Custody, the apps and the Application API."
 ---
 
+<Update label="2026-12-26" description="More functions for data in expressions" tags={["Applications", "Scenarios"]}>
+
+- **Data by key.** `get` takes a field whose name comes from data, `findByKey` finds it at any depth, `parseJson` reads JSON sent as text. See [Data by key](/applications/scenarios/data#data-by-key).
+- **Search in lists.** `find` by a condition, `lookup` and `where` by the value of a field, plus averages, unique items and joined lists. See [Lists](/applications/scenarios/data#lists).
+- **Search in text.** `textBetween`, `match` with a regular expression, `split` and others. See [Search in text](/applications/scenarios/data#search-in-text).
+- **Dates and numbers for people:** `formatDate`, `parseDate`, `daysBetween`, `formatNumber`.
+- **Editor.** Every field has a list of functions with a search, and inserted data goes where the cursor is.
+
+</Update>
+
 <Update label="2026-12-26" description="Telegram: chosen results, Mini Apps and other chats" tags={["Applications", "Scenarios"]}>
 
 - **After the choice.** The new trigger **Result Chosen** starts a scenario when a person sends one of the results of an `@bot` query. The scenario can edit that message later: “awaiting payment” becomes “paid”. See [Answer queries in any chat](/applications/ui/telegram#answer-queries-in-any-chat).

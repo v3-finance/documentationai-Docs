@@ -9,7 +9,7 @@ Any field of a step takes either a fixed value or an **expression**: text with d
 Payment for order {{ event.orderId }} received: {{ steps.paid.output.event.amountDecimal }} USDT
 ```
 
-You rarely type these by hand: **Insert Data** lists everything available at this point, with values of the last run next to the names.
+You rarely type these by hand: **Insert Data** lists everything available at this point, with values of the last run next to the names, and **Insert a function** next to it finds a function by what it does. Both put it where the cursor is. The result on the data of the last run appears under the field at once.
 
 ## What data there is
 
@@ -50,7 +50,7 @@ A formula computes a value from data:
 
 **There is no “now”.** A formula gives the same result whenever it is computed. For the current time add the [Date & Time](/applications/scenarios/lists-and-dates#dates) step, or take the time from data: `createdAt` of a table row, `decidedAt` of an answer, a date that came with the trigger.
 
-Joining text with `+` is not supported. Write the parts next to each other: `Order {{ event.orderId }}`.
+Joining text with `+` is not supported. Write the parts next to each other: `Order {{ event.orderId }}`, or use `concat` inside a formula.
 
 ## Functions
 
@@ -65,8 +65,9 @@ Joining text with `+` is not supported. Write the parts next to each other: `Ord
 | `min(a, b, …)` | `min(3, 1, 2)` | `1` |
 | `max(a, b, …)` | `max(3, 1, 2)` | `3` |
 | `number(value)` | `number("12.50")` | `12.5` |
+| `formatNumber(number, digits?, separator?)` | `formatNumber(1250.5, 2)` | `"1 250.50"` |
 
-`round` takes a half away from zero. Without `digits` all three round to a whole number. `min` and `max` take from 2 to 20 numbers.
+`round` takes a half away from zero. Without `digits` all three round to a whole number. `min` and `max` take from 2 to 20 numbers. `formatNumber` makes text for people; the third argument is another separator: `formatNumber(1250.5, 2, ",")` is `"1,250.50"`.
 
 ### Text
 
@@ -82,8 +83,29 @@ Joining text with `+` is not supported. Write the parts next to each other: `Ord
 | `endsWith(text, part)` | `endsWith("INV-7", "7")` | `true` |
 | `replace(text, find, with)` | `replace("1-2-3", "-", "/")` | `"1/2/3"` |
 | `slice(text, start, end?)` | `slice("INV-1001", 4)` | `"1001"` |
+| `concat(value, …)` | `concat("Order ", event.itemId)` | `"Order A-2"` |
+| `indexOf(textOrList, value)` | `indexOf("INV-7", "-")` | `3` |
+| `padStart(value, length, fill?)` | `padStart(7, 4)` | `"0007"` |
+| `urlEncode(value)` | `urlEncode("A & B")` | `"A%20%26%20B"` |
 
-`slice` counts from 0, and `end` itself is not included: `slice("INV-1001", 0, 3)` is `"INV"`. Negative numbers count from the end. `replace` changes every occurrence. Letters matter in `contains`, `startsWith` and `endsWith`: compare `lower(…)` with `lower(…)` to ignore case.
+`slice` counts from 0, and `end` itself is not included: `slice("INV-1001", 0, 3)` is `"INV"`. Negative numbers count from the end. `replace` changes every occurrence. Letters matter in `contains`, `startsWith` and `endsWith`: compare `lower(…)` with `lower(…)` to ignore case. `concat` joins from 2 to 50 values and skips the empty ones.
+
+### Search in text
+
+In the examples `event.note` is `Order #1001, total: 125.50 USDT` and `event.email` is `anna@example.com`.
+
+| Function | Example | Result |
+|---|---|---|
+| `split(text, separator)` | `split("USDT, USDC", ",")` | `["USDT", "USDC"]` |
+| `textBefore(text, part)` | `textBefore(event.email, "@")` | `"anna"` |
+| `textAfter(text, part)` | `textAfter(event.note, "total: ")` | `"125.50 USDT"` |
+| `textBetween(text, start, end)` | `textBetween(event.note, "#", ",")` | `"1001"` |
+| `match(text, pattern, ignoreCase?)` | `match(event.note, "#(\d+)")` | `"1001"` |
+| `matchAll(text, pattern, ignoreCase?)` | `matchAll(event.note, "\d+")` | `["1001", "125", "50"]` |
+
+- The result has no spaces at the edges. To compute with it, wrap it in `number(…)`: `number(textBetween(event.note, "total:", "USDT")) * 2`.
+- `match` returns what the parentheses of the pattern hold, or the whole match if there are none. `match(text, pattern, true)` ignores case.
+- A pattern is written in the formula itself, in quotes. It cannot come from data, and a repeat inside a repeat, such as `(a+)+`, is refused: on a long text it would never end.
 
 ### Logic
 
@@ -92,8 +114,35 @@ Joining text with `+` is not supported. Write the parts next to each other: `Ord
 | `if(condition, then, else)` | `if(2 > 1, "yes", "no")` | `"yes"` |
 | `ifEmpty(value, fallback)` | `ifEmpty("", "none")` | `"none"` |
 | `isEmpty(value)` | `isEmpty("")` | `true` |
+| `isNumber(value)` | `isNumber("12.50")` | `true` |
 
 Empty means absent, `null`, an empty text, an empty list or an empty object. `if`, `and` and `or` do not compute the side they do not need, so `if(x == 0, 0, a / x)` never divides by zero.
+
+### Data by key
+
+`event.rates.EUR` takes a field whose name you know. These functions help when the name itself is in the data, or when you do not know how deep the field is. In the examples `event.rates` is `{ "USD": "1", "EUR": "1.08" }`, `event.currency` is `EUR`, `event.body` is the text `{"order":{"id":"ord_7"}}`, and `event.items` is the list described in [Lists](#lists).
+
+| Function | Example | Result |
+|---|---|---|
+| `get(data, key, fallback?)` | `get(event.rates, event.currency)` | `"1.08"` |
+| `get(data, key, fallback?)` | `get(event.rates, "GBP", 0)` | `"0"` |
+| `has(data, key)` | `has(event.rates, "USD")` | `true` |
+| `findByKey(data, key)` | `findByKey(event.items, "amount")` | `"10"` |
+| `findAllByKey(data, key)` | `findAllByKey(event.items, "amount")` | `["10", "2.5"]` |
+| `keys(object)` | `keys(event.rates)` | `["USD", "EUR"]` |
+| `values(object)` | `values(event.rates)` | `["1", "1.08"]` |
+| `entries(object)` | `first(entries(event.rates))` | `{"key":"USD", "value":"1"}` |
+| `pick(object, key, …)` | `pick(event.rates, "USD")` | `{"USD":"1"}` |
+| `omit(object, key, …)` | `omit(event.rates, "USD")` | `{"EUR":"1.08"}` |
+| `merge(object, …)` | `merge(event.rates, pick(first(event.items), "id"))` | `{"USD":"1", "EUR":"1.08", "id":"A-1"}` |
+| `toObject(list, key, value?)` | `toObject(event.items, item.id, item.amount)` | `{"A-1":"10", "A-2":"2.5"}` |
+| `parseJson(text)` | `parseJson(event.body).order.id` | `"ord_7"` |
+| `toJson(value)` | `toJson(pick(event.rates, "USD"))` | `"{\"USD\":\"1\"}"` |
+
+- A key may be a path: `get(event.customer, "contacts.0.email")`. The number of an item works too: `get(event.items, 0)`.
+- `findByKey` looks at the nearest level first and skips empty values.
+- `merge` takes the value of the last object when several have the same field. An empty argument is ignored.
+- `parseJson` accepts data that is already parsed, so you need not know how the server sent it. Amounts keep every digit.
 
 ### Dates
 
@@ -106,15 +155,24 @@ In the examples `event.at` is `2026-12-20T09:00:00Z` and `event.due` is a day la
 | `addMinutes(time, amount)` | `addMinutes(event.at, 30)` gives `"2026-12-20T09:30:00.000Z"` |
 | `addHours(time, amount)` | `addHours(event.at, 2)` gives `"2026-12-20T11:00:00.000Z"` |
 | `addDays(time, amount)` | `addDays(event.at, 7)` gives `"2026-12-27T09:00:00.000Z"` |
+| `parseDate(value, zone?)` | `parseDate("23.12.2026 10:00", "Europe/Berlin")` gives `"2026-12-23T09:00:00.000Z"` |
+| `formatDate(time, format, zone?, language?)` | `formatDate(event.at, "d MMMM yyyy, HH:mm", "Europe/Berlin")` gives `"20 December 2026, 10:00"` |
+| `minutesBetween(from, to)` | `minutesBetween(event.at, event.due)` gives `1440` |
+| `daysBetween(from, to, zone?)` | `daysBetween(event.at, event.due)` gives `1` |
 
-A negative amount goes back in time. Dates are written in ISO 8601.
+A negative amount goes back in time. Dates are written in ISO 8601. `parseDate` turns other forms into it: `23.12.2026 10:00`, `2026-12-23` and Unix time.
+
+`minutesBetween` and `daysBetween` count full minutes and days, with a minus if the second date is earlier. Without a time zone everything is in UTC. `formatDate` writes months in English; add `"ru"` as the fourth argument for Russian.
 
 ### Lists
 
-Some functions look at every item: inside them `item` is the current item and `index` is its number. In the examples `event.items` is a list of two orders: `{ "name": "A", "amount": "10", "paid": true }` and `{ "name": "B", "amount": "2.5", "paid": false }`.
+Some functions look at every item: inside them `item` is the current item and `index` is its number. In the examples `event.items` is a list of two orders: `{ "id": "A-1", "name": "A", "amount": "10", "paid": true }` and `{ "id": "A-2", "name": "B", "amount": "2.5", "paid": false }`; `event.itemId` is `A-2`.
 
 | Function | Example | Result |
 |---|---|---|
+| `find(list, condition)` | `find(event.items, item.amount > 5).name` | `"A"` |
+| `lookup(list, key, value, result?)` | `lookup(event.items, "id", event.itemId, "name")` | `"B"` |
+| `where(list, key, value)` | `len(where(event.items, "paid", true))` | `1` |
 | `count(list, condition?)` | `count(event.items, item.paid)` | `1` |
 | `sum(list, value?)` | `sum(event.items, item.amount)` | `12.5` |
 | `filter(list, condition)` | `len(filter(event.items, item.paid))` | `1` |
@@ -125,14 +183,40 @@ Some functions look at every item: inside them `item` is the current item and `i
 | `all(list, condition)` | `all(event.items, item.paid)` | `false` |
 | `sort(list, key?, order?)` | `first(sort(event.items, item.amount, "desc")).name` | `"A"` |
 | `join(list, separator?)` | `join(map(event.items, item.name), " / ")` | `"A / B"` |
+| `take(list, count)` | `len(take(event.items, 1))` | `1` |
+| `skip(list, count)` | `first(skip(event.items, 1)).name` | `"B"` |
+| `avg(list, value?)` | `avg(event.items, item.amount)` | `6.25` |
+| `largest(list, value?)` | `largest(event.items, item.amount)` | `10` |
+| `smallest(list, value?)` | `smallest(event.items, item.amount)` | `2.5` |
+| `unique(list, value?)` | `unique(split("a,b,a", ","))` | `["a", "b"]` |
+| `reverse(list)` | `first(reverse(event.items)).name` | `"B"` |
+| `flatten(list)` | `flatten(list(list("a", "b"), "c"))` | `["a", "b", "c"]` |
+| `list(value, …)` | `list("usdt", "usdc")` | `["usdt", "usdc"]` |
+| `combine(list, …)` | `combine(list("a"), list("b"))` | `["a", "b"]` |
 
 - `first` and `last` of an empty list give `null`; follow them with `ifEmpty`. `count` and `sum` give `0`, `all` gives `true`, `any` gives `false`.
 - `sort` goes up unless the order is `"desc"`. Numbers are compared as numbers, text by characters; a mix of both is an error.
 - `join` puts a comma and a space between items by default.
-- `contains` also looks for a value in a list.
+- `contains` also looks for a value in a list: `contains(list("usdt", "usdc"), event.asset)`.
+- `lookup` finds a row by the value of a field, and with the fourth argument returns one field of it. `where` returns all such rows. A number and the same number written as text match, but `"007"` and `"7"` do not. An empty value never matches anything.
+- `take(event.items, -2)` gives the last two items.
+
+**Join two lists.** Inside `sum`, `map` or **For Each**, `lookup` still sees the current `item`. The total of an order, with prices from another list:
+
+```text
+{{ sum(event.items, item.qty * lookup(event.prices, "sku", item.sku, "price")) }}
+```
+
+### When nothing is found
+
+`find`, `lookup`, `get`, `findByKey`, `match`, `indexOf`, `textBefore`, `textAfter` and `textBetween` give `null` when there is nothing to return. A field of `null` is an error, so add a fallback:
+
+```text
+{{ ifEmpty(find(event.items, item.amount > 1000).name, "none") }}
+```
 
 The steps **Filter**, **Sort**, **Merge**, **Summarize** and others do the same without formulas and show the result in the log: [Lists and dates](/applications/scenarios/lists-and-dates).
 
 ### Limits of a formula
 
-A formula may have up to 2,000 characters and up to 32 levels of nesting. A list may have up to 1,000 items, and one formula may go through up to 10,000 items in all.
+A formula may have up to 2,000 characters and up to 32 levels of nesting. A list may have up to 1,000 items, and one formula may go through up to 10,000 items in all. A pattern of `match` may have up to 200 characters, and the text it reads up to 10,000.
