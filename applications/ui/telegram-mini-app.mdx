@@ -1,0 +1,167 @@
+---
+title: "Telegram Mini App"
+description: "A page inside Telegram sends an order or a form to a scenario. Telegram confirms who sent it, so the page needs no key."
+keywords: [Telegram, Mini App, Web App, initData, form, order, page]
+---
+
+A Mini App is an ordinary web page that opens inside Telegram: an order form, a catalog, a calculator. Your developers make the page and host it anywhere. A scenario receives what a person entered, can answer the page, and can write to the person in Telegram.
+
+Use it when a few buttons in a chat are not enough. For a single question [Ask and wait for an answer](/applications/ui/telegram#ask-and-wait-for-an-answer) needs no page at all.
+
+## Why not a webhook
+
+A [scenario webhook](/applications/scenarios/webhooks) is protected by a key, and anyone can read the code of a page together with the key in it. A Mini App has a better proof: Telegram signs who opened the page, and V3 Finance checks that signature with the token of your bot. So there is **no key in the page**.
+
+## Set it up
+
+<Steps>
+  <Step title="Connect the bot">
+    A vault administrator connects it once for the application: [Connect the bot](/applications/ui/telegram#connect-the-bot).
+  </Step>
+  <Step title="Make the scenario">
+    Choose the trigger **Telegram → Mini App Data**. Its window shows the address for the page under **Where the Page Sends Data**. Copy it.
+  </Step>
+  <Step title="Describe the fields">
+    Add **Data Fields**, for example `order` as text and `amount` as an amount. Missing, wrong and extra fields are then refused before the scenario starts.
+  </Step>
+  <Step title="Publish the page">
+    Put the address into the [code below](#the-page) and host the page at an `https` address.
+  </Step>
+  <Step title="Give people a way to open it">
+    See [Open the page](#open-the-page).
+  </Step>
+</Steps>
+
+## The page
+
+A complete page. Replace the address with yours.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>New order</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  </head>
+  <body>
+    <form id="order-form">
+      <label>Order number <input name="order" required /></label>
+      <label>Amount, USDT <input name="amount" inputmode="decimal" required /></label>
+      <button>Send</button>
+    </form>
+    <p id="result"></p>
+
+    <script>
+      const ADDRESS = "https://connect.v3.finance/web-app/1234567890";
+
+      const form = document.getElementById("order-form");
+      const result = document.getElementById("result");
+
+      // One key for one order: pressing Send twice does not create two.
+      let key = crypto.randomUUID();
+      form.addEventListener("input", () => { key = crypto.randomUUID(); });
+
+      Telegram.WebApp.ready();
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        result.textContent = "Sending…";
+        try {
+          const response = await fetch(ADDRESS, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Idempotency-Key": key },
+            body: JSON.stringify({
+              initData: Telegram.WebApp.initData,
+              data: Object.fromEntries(new FormData(form)),
+            }),
+          });
+          const answer = await response.json();
+          result.textContent = response.ok ? "Your order is accepted" : answer.error?.message ?? "Something went wrong";
+        } catch {
+          result.textContent = "No connection. Press Send again.";
+        }
+      });
+    </script>
+  </body>
+</html>
+```
+
+- `initData` is a string that Telegram gives to the page. Send it **as it is**: a changed one does not pass the check. It works for 24 hours after the page was opened.
+- `data` is any JSON, up to 16 KB.
+- Send amounts as text, `"125.50"`, not as numbers. A number may lose its last digits.
+- In an ordinary browser `initData` is empty, so the request is refused with `401`. Test the page inside Telegram, opened in one of the [ways that work](#open-the-page).
+
+## What the scenario receives
+
+| Field | What it is |
+|---|---|
+| `data` | What the page sent. With described fields: `event.data.order`, `event.data.amount` |
+| `fromId`, `fromName`, `fromUsername`, `fromLanguage` | Who sent it, confirmed by Telegram |
+| `startParam` | The parameter of the link that opened the page |
+| `buttonText` | The button that opened the page, if the data came [through the chat](#through-the-chat) |
+
+**From whom** and **Run Condition** narrow it down, as with other Telegram triggers. To write to the person, use **Send Message** with `event.fromId`. The bot can do it only if the person has started it.
+
+A running scenario can also wait for the page: **Wait for an event → Mini App Data**, found by the person.
+
+## Answer the page
+
+Put **Respond to webhook** into the scenario, and the page receives that body and status in the same request, for example the number of the order or an address to pay to. The step has to run within 20 seconds, so put it before pauses, signatures and waits.
+
+Without this step, or when it does not make it in time, the page receives:
+
+```json
+{ "accepted": true }
+```
+
+with status `202`. Repeat the request with the same `Idempotency-Key` to pick the answer up later: the scenario does not run a second time.
+
+## When the request is refused
+
+The body is always `{ "error": { "code", "message" } }`, in English.
+
+| Status | Code | What it means |
+|---|---|---|
+| 400 | `BODY_INVALID` | The body has to be a JSON object with `initData` and `data` |
+| 400 | `WEB_APP_DATA_INVALID` | The data does not match the fields of the trigger. The field is in `details.field` |
+| 400 | `WEB_APP_BODY_TOO_LARGE` | More than 16 KB of data |
+| 400 | `IDEMPOTENCY_KEY_INVALID` | From 8 to 100 characters: letters, digits, `-` and `_` |
+| 401 | `WEB_APP_SIGNATURE_INVALID` | `initData` is empty, changed or belongs to another bot |
+| 401 | `WEB_APP_SIGNATURE_EXPIRED` | The page was opened more than 24 hours ago. Ask the person to open it again |
+| 409 | `WEB_APP_NOT_AWAITED` | No scenario that is switched on expects this data |
+| 429 | `TELEGRAM_RATE_LIMITED` | More than 60 runs a minute. Try again later |
+| 500 | `WEB_APP_RUN_FAILED` | The scenario failed before it answered. The reason is in the run and is not shown outside |
+
+## Open the page
+
+Telegram tells the page who opened it in some cases only. It depends on the button, so choose one that fits:
+
+| Way | How the page sends data | Where to set it |
+|---|---|---|
+| A button under a message of the bot, in a private chat with it | A request, as above | **Send Message**, a button with **On press → Open a Mini App** |
+| The button next to the message field | A request, as above | The owner of the bot, at @BotFather: **Bot Settings → Menu Button** |
+| A link `t.me/your_bot/app?startapp=48213` | A request, as above. The scenario receives `48213` as `startParam` | The owner of the bot, `/newapp` at @BotFather |
+| A button instead of the keyboard | Through the chat, [below](#through-the-chat) | **Send Message**, **Buttons → Instead of the keyboard**, a button that **Opens a Mini App** |
+| The button above the results of an `@bot` query | It cannot: use such a page only to show something | **Offer Results**, the field **Mini App of the button** |
+
+### Through the chat
+
+A page opened by a button **instead of the keyboard** has an empty `initData`. It sends its data through the chat, and no address is needed:
+
+```js
+Telegram.WebApp.sendData(JSON.stringify({ order: "48213", amount: "125.50" }));
+```
+
+The page closes, and the same trigger **Mini App Data** runs. This way takes up to 4,096 bytes, and the scenario cannot answer the page: it answers the person in the chat. For the pages opened in other ways `sendData` does not work.
+
+## Use it safely
+
+<Callout kind="alert">
+The signature confirms **the person, not the data**. Anyone can open the page and change the amount or the order number before sending. Compare them with your own records: a [table](/applications/scenarios/data) or a request to your system.
+</Callout>
+
+- **Data from a page is not a signature** in V3 Finance. A transfer after it still needs everything the [policies](/applications/manage/rights-and-policies) of the application ask for.
+- **Do not take the address of a recipient from the page.** Take it from your directory of counterparties.
+- **Put no keys into the page.** It does not need any, and everyone can read them.

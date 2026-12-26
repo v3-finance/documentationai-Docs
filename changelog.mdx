@@ -3,6 +3,17 @@ title: "Changelog"
 description: "What is new in V3 Custody, the apps and the Application API."
 ---
 
+<Update label="2026-12-26" description="Telegram: chosen results, Mini Apps and other chats" tags={["Applications", "Scenarios"]}>
+
+- **After the choice.** The new trigger **Result Chosen** starts a scenario when a person sends one of the results of an `@bot` query. The scenario can edit that message later: “awaiting payment” becomes “paid”. See [Answer queries in any chat](/applications/ui/telegram#answer-queries-in-any-chat).
+- **Results with a value and buttons.** Give each result its own value, and the scenario knows which invoice was chosen or whose button was pressed.
+- **Telegram Mini Apps.** A page inside Telegram sends an order or a form to a scenario and gets an answer, with no key in the page. Sample code is in [Telegram Mini App](/applications/ui/telegram-mini-app).
+- **Replies in other chats.** The bot can answer a question in a chat it is not in. See [Reply where the bot is absent](/applications/ui/telegram#reply-where-the-bot-is-absent).
+- **Private replies.** A message in a group that only the person who pressed the button sees.
+- **Switch On.** An administrator turns these modes on in V3, without @BotFather.
+
+</Update>
+
 <Update label="2026-12-25" description="Telegram in scenarios" tags={["Applications", "Scenarios"]}>
 
 - **Your own Telegram bot.** Connect one to an application, and its scenarios start from messages, channel posts and buttons, and write in the name of the bot. See [Telegram bot](/applications/ui/telegram).

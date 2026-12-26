@@ -505,6 +505,11 @@
                 "icon": "send"
               },
               {
+                "title": "Telegram Mini App",
+                "path": "applications/ui/telegram-mini-app",
+                "icon": "app-window"
+              },
+              {
                 "title": "Share and import scenarios",
                 "path": "applications/ui/share-scenarios",
                 "icon": "share-2"
