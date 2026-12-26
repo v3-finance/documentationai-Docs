@@ -131,6 +131,8 @@ These steps speak for the bot of the application. How to connect it, what each s
 | Reply in Another Chat | One reply where the bot is absent but was asked |
 | Send Photo, Send Document, Send Video, Send Audio, Send Animation, Send Sticker, Send Album, Send Location | Files, pictures and places |
 | Get File from Chat | Saves a file that a person sent to the bot |
+| Forward Message, Copy Message | Send an existing message to another chat or topic, with its author or as the bot |
+| Create Topic, Edit Topic, Close Topic, Reopen Topic, Unpin All in Topic, Delete Topic | [Topics of a group](/applications/ui/telegram#topics-in-a-group): one for each customer, order or payment |
 | Get Chat, Get Chat Administrators, Get Chat Member | Who and what is in a chat |
 | Set Chat Title, Set Chat Description, Leave Chat | Manage a group or a channel |
 
@@ -210,8 +212,9 @@ The field makes the step wait for **one** event, not for any event of the kind. 
 | @bot query | The person or the text of the query (`query`) |
 | Result Chosen | The person or the value of the result (`value`) |
 | Mini App Data, Bot Called in Another Chat | The person (`fromId`) |
+| Topic Created, Topic Edited, Topic Closed, Topic Reopened | The group (`chatId`), the person or the topic key (`threadKey`) |
 
-The last six rows are events of the [Telegram bot](/applications/ui/telegram#wait-for-a-message-or-a-button) of the application.
+The last seven rows are events of the [Telegram bot](/applications/ui/telegram#wait-for-a-message-or-a-button) of the application.
 
 On the canvas the step says what it waits for: “Payment Request from step 1”.
 
@@ -231,7 +234,7 @@ In the list of steps the section **Wait for an event** gathers all of them:
 |---|---|
 | Money, a transfer, a decision on a request, a payment | **Wait for an event** |
 | An answer to your question in Telegram | [Ask and wait for an answer](/applications/ui/telegram#ask-and-wait-for-an-answer) |
-| A message, a file, a post, a button, a chosen result or Mini App data in Telegram | **Wait for an event** with an event of the bot |
+| A message, a file, a post, a button, a chosen result, Mini App data or a closed topic in Telegram | **Wait for an event** with an event of the bot |
 | A decision that people sign in the app | [Request a decision](#request-a-decision) |
 | A person who sends the transfer you prepared | [Prepare Transfer](#prepare-transfer) |
 | A request from another system | [Wait for Webhook](/applications/scenarios/webhooks#wait-for-a-request-in-the-middle) |
