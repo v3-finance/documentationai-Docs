@@ -1,0 +1,102 @@
+---
+title: "Timers and deadlines"
+description: "Give a scenario a deadline: a timer that works on any step, waits until an exact moment, and date math without formulas."
+---
+
+An exchange rate is held for 20 minutes. An invoice is valid until Friday. A manager gets a reminder in an hour. All of these are one question: what happens when time is up, whatever step the scenario is on.
+
+| You need | Use |
+|---|---|
+| Stop or change course when time is up, on any step | [Set Timer](#set-timer) |
+| Do something at a set time while the scenario goes on | [Set Timer](#set-timer), *Don't interrupt* |
+| Wait for one event, but not forever | *Wait no longer than* in the [waiting step](/applications/scenarios/steps#wait-for-an-event) |
+| Wait and then go on | **Pause**, for a time or [until a moment](#until-a-moment) |
+| Compute a date | [Date & Time](/applications/scenarios/lists-and-dates#dates) or [functions](/applications/scenarios/data#dates) |
+
+## Set Timer
+
+The step starts a countdown, and the scenario goes on at once. When time is up, the scenario takes the **Time is up** branch.
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1798363163013-lzq2ck9teyk-apps-ui-timer-step.jpg?fm=auto&auto=compress%2Cformat" alt="The Set Timer step" caption="20 minutes, and what happens to the rest of the scenario" />
+
+| Field | What it means |
+|---|---|
+| When time is up | **After a while**: from a second to a year, counted from this step. **At a moment**: a date from the data, for example from the request of a customer. If it has already passed, the timer goes off at once |
+| Interrupt | The scenario drops the step it is on and takes the **Time is up** branch. The steps after it do not run. If the branch is empty, the scenario simply ends |
+| Don't interrupt | The branch runs next to the scenario, which continues. This is how reminders work |
+
+The step gives the next steps **When time is up**: the exact moment, to write into a table or show to a customer.
+
+**Cancel Timer** stops the countdown. Put it where the scenario has made it in time. If the timer has already gone off, or was never set, nothing happens.
+
+## Example: a rate held for 20 minutes
+
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1798363160108-gqn27gz99f-apps-ui-timer-canvas.jpg?fm=auto&auto=compress%2Cformat" alt="A scenario with a timer" caption="The main path waits for the payment, and the Time is up branch closes the deal" />
+
+<Steps>
+  <Step title="Give the deal a number">
+    **Generate ID**, digits only, with the prefix `OTC-`. See [Generate ID](/applications/scenarios/steps#generate-id).
+  </Step>
+  <Step title="Start the clock">
+    **Set Timer**, 20 minutes, **Interrupt**.
+  </Step>
+  <Step title="Wait for the payment">
+    **Wait for Webhook** or **Deposit credited**. The wait may be longer than the timer: the timer comes first.
+  </Step>
+  <Step title="Paid in time">
+    **Cancel Timer**, and then everything that follows a payment.
+  </Step>
+  <Step title="Time is up">
+    In the **Time is up** branch check what has come. Nothing: close the deal. A part: write it to a [table](/applications/scenarios/tables) for a person to review, and end with an **Outcome**.
+  </Step>
+</Steps>
+
+If the money comes in parts, lead an [arrow](/applications/scenarios/steps#go-to-step) back to the wait. The timer keeps counting: the arrow restarts it only if it leads to **Set Timer** or to a step before it.
+
+A payment may also come after the deal is closed. The run is over by then, so catch it with a separate scenario: the **Deposit credited** trigger, then a search for the deal in the table.
+
+## What the Time is up branch knows
+
+The branch sees the results of every step the scenario managed to complete, even inside other branches. A step after the timer may not have run, so take its data with a fallback:
+
+```text
+ifEmpty(steps.payment.output.amount, "0")
+```
+
+If the payment and the deadline fall in the same second, only one of them wins: whichever was recorded first. A payment recorded before the deadline is not lost.
+
+## Money and timers
+
+A timer never cuts a transfer in half. If an interrupting timer could go off during a transfer, a draft or a change to counterparties, the editor asks for **Cancel Timer** before that step, and the scenario cannot be switched on without it. Cancel the timer on **every** branch that leads there.
+
+Inside the **Time is up** branch, the timer has already gone off, so transfers there are fine.
+
+## Where a timer can be
+
+On the main path of the scenario and in the branches of its conditions. It cannot be inside **For Each**, **Run in Parallel**, **Repeat Until** or another **Time is up** branch. It does interrupt all of them from the outside.
+
+A scenario may have several timers, for example a reminder in 15 minutes and the end in 20. **Respond to webhook** cannot be in a **Time is up** branch: the other system does not wait that long.
+
+## Until a moment
+
+**Pause** and every waiting step can take a moment instead of a length of time. Switch the field from **Time** to **Until a moment** and choose a date from the data, such as **When time is up** of a timer or a column of a table.
+
+- Several steps can share one deadline, and each waits only for what is left.
+- If the moment has passed, a pause goes on at once, and a wait takes the **Timed out** branch.
+- A moment more than a year away stops the step with an error: check the date.
+
+## Add 10 minutes without a formula
+
+Under every field with a time there are three buttons: **+10 minutes**, **+1 hour** and **+1 day**. They add to what is in the field, and to the current time if it is empty. Press twice for 20 minutes. The formula appears in the field, and you can edit it:
+
+```text
+addMinutes(now(), 20)
+```
+
+To tell a customer how much time is left, put `timeLeft(steps.lock.output.until)` into a message: “12 min”.
+
+## In a test run and in the log
+
+A test run does not wait. By default the timer does not go off; to check the other branch, choose **Time is up** as the answer of the timer.
+
+In the log the timer says how it ended: went off, was cancelled or did not go off. A step that was dropped is marked **Interrupted**, and the steps of the branch stand under the heading “Time is up”.

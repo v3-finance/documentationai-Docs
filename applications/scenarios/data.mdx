@@ -150,19 +150,30 @@ In the examples `event.at` is `2026-12-20T09:00:00Z` and `event.due` is a day la
 
 | Function | Example |
 |---|---|
+| `now()` | `now()` gives the moment the step began |
+| `timeLeft(time, language?)` | `timeLeft(event.due)` gives `"12 min"`, `"3 h 20 min"` or `"1 d"` |
 | `isBefore(time, other)` | `isBefore(event.at, event.due)` gives `true` |
 | `isAfter(time, other)` | `isAfter(event.at, event.due)` gives `false` |
+| `addSeconds(time, amount)` | `addSeconds(event.at, 45)` gives `"2026-12-20T09:00:45.000Z"` |
 | `addMinutes(time, amount)` | `addMinutes(event.at, 30)` gives `"2026-12-20T09:30:00.000Z"` |
 | `addHours(time, amount)` | `addHours(event.at, 2)` gives `"2026-12-20T11:00:00.000Z"` |
 | `addDays(time, amount)` | `addDays(event.at, 7)` gives `"2026-12-27T09:00:00.000Z"` |
+| `addMonths(time, amount, zone?)` | `addMonths(event.at, 1)` gives `"2027-01-20T09:00:00.000Z"` |
+| `startOf(time, period, zone?)` | `startOf(event.at, "month")` gives `"2026-12-01T00:00:00.000Z"` |
+| `endOf(time, period, zone?)` | `endOf(event.at, "day", "Europe/Berlin")` gives `"2026-12-20T22:59:59.999Z"` |
+| `weekday(time, zone?)` | `weekday(event.at)` gives `7`: 1 is Monday, 7 is Sunday |
 | `parseDate(value, zone?)` | `parseDate("23.12.2026 10:00", "Europe/Berlin")` gives `"2026-12-23T09:00:00.000Z"` |
 | `formatDate(time, format, zone?, language?)` | `formatDate(event.at, "d MMMM yyyy, HH:mm", "Europe/Berlin")` gives `"20 December 2026, 10:00"` |
+| `secondsBetween(from, to)` | `secondsBetween(event.at, event.due)` gives `86400` |
 | `minutesBetween(from, to)` | `minutesBetween(event.at, event.due)` gives `1440` |
+| `hoursBetween(from, to)` | `hoursBetween(event.at, event.due)` gives `24` |
 | `daysBetween(from, to, zone?)` | `daysBetween(event.at, event.due)` gives `1` |
 
 A negative amount goes back in time. Dates are written in ISO 8601. `parseDate` turns other forms into it: `23.12.2026 10:00`, `2026-12-23` and Unix time.
 
-`minutesBetween` and `daysBetween` count full minutes and days, with a minus if the second date is earlier. Without a time zone everything is in UTC. `formatDate` writes months in English; add `"ru"` as the fourth argument for Russian.
+Functions that end in `Between` count full units, with a minus if the second date is earlier. A month after January 31 is February 28. A period is `"hour"`, `"day"`, `"week"`, `"month"` or `"year"`, and a week starts on Monday. Without a time zone everything is in UTC. `formatDate` writes months in English; add `"ru"` as the fourth argument for Russian. `timeLeft` takes the language as its second argument.
+
+To stop a scenario when a moment comes, use a [timer](/applications/scenarios/timers).
 
 ### Lists
 

@@ -114,7 +114,7 @@ Up to 10 totals at once, for the whole list or by up to 5 fields. Every total ha
 | Operation | What it returns |
 |---|---|
 | Get current date & time | `time`: the moment the scenario reached this step |
-| Add or subtract time | `time`, moved by minutes, hours, days, weeks, months or years |
+| Add or subtract time | `time`, moved by seconds, minutes, hours, days, weeks, months or years |
 | Get time between dates | `value`: how many full units have passed. It is negative if the second date is earlier |
 | Start or end of a period | `time`: the start or the end of the hour, day, week, month or year. A week starts on Monday |
 | Format a date | `text`: `23.12.2026`, `23 December 2026` or your own format, with names in English or Russian |
@@ -125,6 +125,8 @@ Up to 10 totals at once, for the whole list or by up to 5 fields. Every total ha
 **The time zone** decides where a day begins and what hour is written. A new step takes the zone of your browser. Without a zone it is UTC. `time` itself is always in UTC, so it can go into any other step.
 
 **Your own format** is made of `yyyy`, `MM`, `dd`, `HH`, `mm`, `ss`, `d`, `MMM`, `MMMM`, `EEE` and `EEEE`. Put words in single quotes: `d MMMM 'at' HH:mm`.
+
+To act when a moment comes, whatever step the scenario is on, use a [timer](/applications/scenarios/timers).
 
 ## Example: a weekly summary for the team
 

@@ -79,6 +79,7 @@ The application's policy may ask people to sign a new counterparty or address. T
 | Step | What it does |
 |---|---|
 | Set Fields | Computes values with formulas and passes them on, [below](#set-fields) |
+| Generate ID | Makes a new unique ID for a deal, a request or an address label, [below](#generate-id) |
 | Table | Inserts, finds or updates rows of a table of the application: [Tables](/applications/scenarios/tables) |
 
 ## Lists and dates
@@ -159,7 +160,8 @@ These steps speak for the bot of the application. How to connect it, what each s
 | Repeat Until | Checks again and again until a condition is met or time runs out, [below](#repeat-until) |
 | For Each | Repeats steps for every item of a list, [below](#for-each) |
 | Go to Step | An arrow from the end of a branch to an earlier or a later step, [below](#go-to-step) |
-| Pause | Waits for a set time, from a second to a year |
+| Set Timer, Cancel Timer | A deadline that works on any step: [Timers and deadlines](/applications/scenarios/timers) |
+| Pause | Waits for a set time, from a second to a year, or [until a moment](/applications/scenarios/timers#until-a-moment) |
 | Wait for an event | Waits until something happens, [below](#wait-for-an-event) |
 | Stop the Scenario | Ends the run right there, without an error or with a reason, [below](#stop-the-scenario) |
 | Outcome | Says how the run ended, as the log will show it: a label of up to 200 characters, and whether it is a success, needs attention, is a failure or neutral |
@@ -224,6 +226,8 @@ On the canvas the step says what it waits for: “Payment Request from step 1”
 
 An extra condition makes it wait for the right one, for example for a deposit of at least the expected amount. Events that do not fit are skipped, and the scenario keeps waiting.
 
+Instead of a length of time, a wait can have [an exact moment](/applications/scenarios/timers#until-a-moment).
+
 The scenario goes on in both cases: the event has come, or the time is up. **Timed out** in the result says which, so a **Condition** usually comes next.
 
 An event that came while the scenario was on its way to this step is not lost. An event that an earlier wait of the same run has already taken is not taken again.
@@ -245,13 +249,25 @@ In the list of steps the section **Wait for an event** gathers all of them:
 | A state in a service that has no webhooks | [Repeat Until](#repeat-until): poll a service |
 | Enough money on an address, or a row in a table | [Repeat Until](#repeat-until): wait for a balance or a table row |
 | Whichever of several things comes first | [First to Finish](#first-to-finish) |
-| Time | **Pause** |
+| Time | **Pause**, or a [timer](/applications/scenarios/timers) next to everything else |
 
 ## Set Fields
 
 Gives names to values, so that the steps after it can use them. Up to 20 fields, or a whole JSON object with data inside.
 
 A field may have a type: the value is then checked and brought to it. An amount becomes a decimal string, a date becomes ISO 8601. A value that does not fit fails the step instead of going further.
+
+## Generate ID
+
+Makes a random value that has not been used in this application before. Use it as the number of a deal, as a `reference` of a payment request or as the label of an address.
+
+| Made of | Example |
+|---|---|
+| Letters and digits | `OTC-K7M4XQ2P`, without look-alikes: 0 and O, 1, I and L |
+| Digits only | `48150926`, never starts with zero |
+| UUID | `3f2b8c1e-5a47-4c0d-9e21-7b6f0d8a4c53` |
+
+The length is from 4 to 32 characters, 8 by default, and the prefix is up to 40. The same ID never comes twice within an application. If you choose very short IDs and almost all of them are taken, the step asks for a longer one.
 
 ## Run in Parallel
 
@@ -285,6 +301,8 @@ Use it when any of several things is enough:
 
 - the webhook of a broker **or** your own check every ten minutes;
 - a decision by a person **or** a deadline: put a **Pause** in a branch of its own.
+
+For a deadline over many steps at once, use a [timer](/applications/scenarios/timers).
 
 | What happens | What the scenario does |
 |---|---|

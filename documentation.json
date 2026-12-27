@@ -546,6 +546,11 @@
                 "icon": "filter"
               },
               {
+                "title": "Timers and deadlines",
+                "path": "applications/scenarios/timers",
+                "icon": "alarm-clock"
+              },
+              {
                 "title": "Data and formulas",
                 "path": "applications/scenarios/data",
                 "icon": "braces"
