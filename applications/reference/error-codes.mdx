@@ -110,6 +110,8 @@ Webhooks that start scenarios have a few codes of their own: see [Scenario webho
 | `CATEGORY_NOT_ALLOWED` | 409 | An administrator has not opened this category to the application |
 | `CATEGORY_ARCHIVED` | 409 | The category is archived |
 | `CATEGORY_APPLIES_TO` | 409 | The category is not for this kind of operation |
+| `CATEGORY_VALUES_WITHOUT_CATEGORY` | 409 | Field values come only with a category |
+| `CATEGORY_VALUES_NEED_APPROVAL` | 409 | Changes of this category need signatures: its fields are filled on operations only |
 | `CATEGORY_FIELD_ARCHIVED` | 409 | A field of the category is archived |
 | `CATEGORY_FIELD_LINK` | 409 | A currency field needs its currency |
 | `CATEGORY_FIELD_OPTION` | 409 | A value is not among the options of its field |

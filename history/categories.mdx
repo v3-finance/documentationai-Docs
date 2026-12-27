@@ -26,6 +26,12 @@ Open the operation, press **Add Category**, fill in the fields and save. You may
 
 The history of each change is kept: who changed what and when.
 
+## Put a category on a payment
+
+An [expected payment](/payments/manage) can have a category with its fields too. This suits a deal paid in several parts: you write the rate and the amount once, in the payment, and not in every transfer.
+
+Required fields have to be filled in when a person creates a payment with the category, puts the category on it or changes its fields. An application may leave some of them empty for a person to complete.
+
 ## Who can see and change
 
 Each category has its own rules: whether only the people dealing with the operation see its values or everybody in the vault; who may put it on; and whether a change needs signatures, for example for fields that affect the books.
@@ -33,6 +39,8 @@ Each category has its own rules: whether only the people dealing with the operat
 ## Reports by categories
 
 Filter history and reports by a category and by the values of its fields, for example “Sale, payment method: bank”. A money field is summed per currency.
+
+A report by a category counts payments as well as operations. A payment is counted **once**, on the day it was paid in full or closed, however many transfers it took. Its operations are not counted for the same category again. In the history, a filter by the category also finds the operations of such payments.
 
 ## Who creates categories
 

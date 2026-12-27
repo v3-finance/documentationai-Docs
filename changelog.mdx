@@ -3,6 +3,27 @@ title: "Changelog"
 description: "What is new in V3 Custody, the apps and the Application API."
 ---
 
+<Update label="2026-12-27" description="Categories in payments and payment requests" tags={["Payments", "Applications", "API"]}>
+
+- **A category with its fields on a payment.** The rate, the amount in another currency or the number of a contract is written once, in the payment, and not in every transfer. See [Put a category on a payment](/history/categories#put-a-category-on-a-payment).
+- **Required fields.** A payment is not created until a person has filled them in.
+- **Reports.** A report by a category counts payments too, each of them once.
+- **Who sent the request.** The history of a payment names the person or the application whose payment request it came from.
+- **For applications.** A scenario or your service puts a category on a payment and on a payment request, fills in its fields and can lock them. See [Category and its fields](/applications/payment-requests#category-and-its-fields). The SDK is updated in version 0.7.0.
+- **UAE dirhams.** Estimates in the apps and rates in scenarios can be in dirhams.
+
+</Update>
+
+<Update label="2026-12-27" description="Longer scenarios, optional data and mixed messages" tags={["Applications", "Scenarios"]}>
+
+- **100 steps** in one scenario instead of 50.
+- **Skip a step without data.** When there is no message to edit or no file to attach, the scenario can skip the step instead of failing. See [When there is no data for a step](/applications/scenarios/errors#when-there-is-no-data-for-a-step).
+- **Text, a file and buttons.** One Telegram message can have all three, and **Edit Message** attaches or removes the file. See [Keep a dialog in one message](/applications/ui/telegram#keep-a-dialog-in-one-message).
+- **PNG and JPEG.** Pictures work in steps with files, and not only PDF. Payments and payment requests still take PDF only.
+- **Applications on the phone.** Create an application and change its access and policies in **Settings → Vault Applications**.
+
+</Update>
+
 <Update label="2026-12-27" description="Timers, deadlines and unique IDs" tags={["Applications", "Scenarios"]}>
 
 - **Set Timer.** A deadline that works on any step: hold a rate for 20 minutes, then interrupt the scenario or run a branch next to it. **Cancel Timer** stops it. See [Timers and deadlines](/applications/scenarios/timers).
@@ -83,6 +104,13 @@ description: "What is new in V3 Custody, the apps and the Application API."
 
 </Update>
 
+<Update label="2026-12-25" description="Documents in payments and payment requests" tags={["Payments", "Payment requests"]}>
+
+- **Attach a PDF to a payment:** an invoice, a contract or an act, up to 20 files. See [Attach documents](/payments/manage#attach-documents).
+- **Files in a payment request.** The sender adds up to 5 PDF files in the form, and they move to the payment when it is accepted.
+
+</Update>
+
 <Update label="2026-12-25" description="Payment requests nobody can alter" tags={["Applications", "Scenarios", "API"]}>
 
 - **Lock the submitted fields.** An application may submit a payment request that people cannot change: they accept it as it is or reject it. See [Lock the submitted fields](/applications/payment-requests#lock-the-submitted-fields).
@@ -97,6 +125,13 @@ description: "What is new in V3 Custody, the apps and the Application API."
 - **Files for Ask AI.** The step reads PDF, pictures and text from earlier steps, and an **HTTP Request** can save its response as a file.
 - **Employee files.** An administrator may let an application see the files that people attached. A key needs the new scope `payment_files` for that.
 - **API:** `POST /files`, `payment.attach`, `attachment.get`, `files` and `attachments`. The SDK is updated in version 0.5.0.
+
+</Update>
+
+<Update label="2026-12-24" description="Payments made elsewhere" tags={["Payments"]}>
+
+- **Paid outside the platform.** Mark a payment as paid from an exchange or another wallet by its transaction hash. The service checks the transaction in the network. See [Paid outside the platform](/payments/manage#paid-outside-the-platform).
+- **Link by hash.** An operation that is not in the list can be linked by its transaction hash.
 
 </Update>
 
@@ -198,6 +233,13 @@ description: "What is new in V3 Custody, the apps and the Application API."
 - **Share a scenario with a link.** Anyone signed in to V3 can open it and import the scenario. A link is a snapshot; revoke it at any time.
 - **Before importing**, you see what the scenario needs here: access keys, tables, webhook keys. The imported scenario is new and switched off. See [Share and import scenarios](/applications/ui/share-scenarios).
 - **Waits take each event once.** A later **Wait for Event** in the same run no longer reacts to an event an earlier wait has already taken.
+
+</Update>
+
+<Update label="2026-12-21" description="Several vaults and sub-vaults" tags={["Vault"]}>
+
+- **Several vaults with one account.** Switch between them on the phone, on the web and in the desktop app. See [Work in several vaults](/vault/overview#work-in-several-vaults).
+- **Sub-vaults.** A separate vault for a branch or a team that administrators of the main vault oversee. See [Sub-vaults](/vault/overview#sub-vaults).
 
 </Update>
 

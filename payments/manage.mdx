@@ -1,6 +1,6 @@
 ---
 title: "Create and settle payments"
-description: "Create an expected payment, pay it or receive it, set money aside and close it."
+description: "Create an expected payment, attach documents, pay it or receive it, mark what was paid elsewhere and close it."
 ---
 
 ## Create a payment
@@ -18,9 +18,18 @@ Press **+** in Payments, or **New Payment** in the card of a counterparty.
 | **Counterparty** | Who pays or receives |
 | **Their address** | Where to pay, or where the money will come from |
 | **Our address** | Which of your addresses receives or pays |
-| **Category**, **Deal**, **Note** | For the books |
+| **Category** | For the books. The fields of the [category](/history/categories) appear below it; the required ones have to be filled in |
+| **Deal**, **Note** | For the books |
 
 If you name the recipient's address, the payment can be paid only to it. If you name your address, it can be paid only from it.
+
+The values of a category belong to the payment. They are not copied to the operations linked to it, so an amount paid in three parts is not counted three times in reports.
+
+## Attach documents
+
+**Attach File** in the card of a payment adds an invoice, a contract or an act: PDF, up to 10 MB each and up to 20 files per payment. Everyone who sees the payment sees them.
+
+Files that came with a [payment request](/payment-requests/overview) are there too, marked **from the payment request**. They cannot be deleted: they are what the sender said. The author of the payment or an administrator adds and deletes the rest.
 
 ## Let it settle by itself
 
@@ -34,6 +43,25 @@ Open the payment and press **Pay** on the phone, or **Prepare Transfer** on a co
 
 If money has come or gone without the payment, link it by hand: **Link an Operation**. One operation can be split between several payments, and one payment can be settled by several operations. Unlinking moves no money.
 
+If the operation is not in the list, paste its **transaction hash**, the 64 characters you see in a blockchain explorer.
+
+## Paid outside the platform
+
+Sometimes a payment is made from an exchange or from another wallet. Its author or an administrator can still mark it as paid: open **Link an Operation** in a payment **to pay** and paste the transaction hash. V3 Custody then checks the transaction in the network:
+
+- it is confirmed and has not failed;
+- it moved the asset of the payment;
+- the recipient is an address of the payment's counterparty in this network, or the address named in the payment;
+- it was not sent from an address of this vault: such an operation is linked as usual.
+
+The amount is taken from the network, so a smaller transfer settles the payment in part. In the card it says **paid outside the platform**, with the hash. Balances and the ledger do not change, because the money was never in your vault, and the mark can be taken off like any other link.
+
+<Callout kind="info">
+  **“The transaction's recipient isn't the counterparty's address”** means that the address is missing in your directory. Add it to the counterparty and try again.
+</Callout>
+
+This works for payments to pay. A payment to receive is settled only by money that came to an address of the vault.
+
 ## Set money aside
 
 **Set Money Aside** reserves money on your address for a payment you will make. Other transfers cannot spend it, so the money is there on the due date. **Change the Reserve** and **Take the Reserve Off…** adjust it. A hold by an AML rule is stronger than a reserve.
@@ -44,4 +72,4 @@ If money has come or gone without the payment, link it by hand: **Link an Operat
 - **Cancel Payment…** when it was a mistake. Possible only while no operations are linked.
 - **Open Again** reopens it.
 
-Its author or an administrator can change a payment.
+Its author or an administrator can change a payment. The history in its card says who created it, who sent the payment request it came from, and what has changed since.

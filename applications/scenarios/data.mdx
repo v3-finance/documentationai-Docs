@@ -25,7 +25,7 @@ Go deeper with a dot and a number: `steps.find.output.items.0.paymentId` is the 
 
 A step sees what has happened before it. After the branches of a condition join, a step from a branch may not have run: take its data with a fallback, `ifEmpty(steps.created.output.counterpartyId, steps.found.output.counterpartyId)`. See [Steps](/applications/scenarios/steps).
 
-**Missing data is an error**, not an empty value. A typo or an absent field stops the step instead of sending money to an empty address. For fields that may be absent use `isEmpty` and `ifEmpty`.
+**Missing data is an error**, not an empty value. A typo or an absent field stops the step instead of sending money to an empty address. For fields that may be absent use `isEmpty` and `ifEmpty`, or let the step [be skipped](/applications/scenarios/errors#when-there-is-no-data-for-a-step).
 
 ## Types
 

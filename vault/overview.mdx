@@ -3,14 +3,14 @@ title: "Vaults"
 description: "A vault is the boundary of people, addresses, rules and books. When one is enough and when you need several."
 ---
 
-A **vault** holds everything that belongs together: the people, the addresses, the rules, the counterparties, the plans and the books. Nothing passes from one vault to another: a member of one vault knows nothing about the others, and reports never mix them.
+A **vault** holds everything that belongs together: the people, the addresses, the rules, the counterparties, the plans and the books. Nothing passes from one vault to another: members of one vault do not see another unless they are members of it too, and reports never mix them.
 
 ## One vault or several
 
 | Take one vault when | Take several when |
 |---|---|
 | It is one company with one set of books | There are several legal entities with separate books |
-| Teams need different rights but share counterparties | Teams must not know about each other |
+| Teams need different rights but share counterparties | Teams must not know about each other. If one of them has to oversee the other, make it a [sub-vault](#sub-vaults) |
 | You want one report on everything | Separate reports are exactly what you need |
 
 <Callout kind="alert">
@@ -18,6 +18,37 @@ A **vault** holds everything that belongs together: the people, the addresses, t
 </Callout>
 
 Inside one vault, departments are told apart by [groups](/vault/groups), [folders](/addresses/folders) and access to addresses. That is usually enough.
+
+## Work in several vaults
+
+One account can be a member of several vaults, with its own role, groups and addresses in each. You work in one vault at a time:
+
+| Where | How to switch |
+|---|---|
+| **Phone** | **Settings → Vault** |
+| **Web** | The vault icon at the top of the menu → **Switch Vault** |
+| **Desktop** | Your picture in the menu → **Switch Vault** |
+
+The choice is there when you have two vaults or more. On each device the app remembers the last one. A notification from another vault opens that vault by itself.
+
+## Sub-vaults
+
+A vault can have **sub-vaults**: for a branch, a subsidiary or a team whose money is kept apart. A sub-vault is a full vault with its own people, addresses, groups, policies, counterparties and books. Nothing is copied into it from the main vault.
+
+There is one difference. **Administrators of the main vault oversee its sub-vaults** without being members of them:
+
+| An administrator of the main vault can | They cannot |
+|---|---|
+| See everything in the sub-vault: addresses, operations, requests, reports | Send money from it, or sign its transfers |
+| Make its AML rules and the policies of its applications stricter | Loosen them |
+| Pause an application and take its access back | Give an application more access, or resume a paused one |
+
+- Members of the main vault who are not its administrators do not see the sub-vault.
+- Members of the sub-vault do not see the main vault, and their list of members does not show the administrators above them.
+- When somebody stops being an administrator of the main vault, their access to the sub-vaults ends at once.
+- A sub-vault cannot have sub-vaults of its own.
+
+Sub-vaults are created by the platform administrator. An existing vault can become a sub-vault, move under another main vault or become independent again. Only who oversees it changes, not its people, money or history.
 
 ## What is set for a vault
 

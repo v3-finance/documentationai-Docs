@@ -496,6 +496,31 @@ A payment request was decided: people created a payment or declined it, the appl
     <ResponseField name="lockFields" field-type="boolean" required="false">
       People cannot change the submitted fields, neither in the request nor in the payment
     </ResponseField>
+    <ResponseField name="category" field-type="object | null" required="false">
+      The category with its fields; null — there is none, or it is not opened to the application, see `categoryHidden`
+
+      <ResponseField name="categoryId" field-type="string" required="true">
+        Id of the category. Only categories opened to the application
+      </ResponseField>
+      <ResponseField name="key" field-type="string" required="true">
+        Key of the category
+      </ResponseField>
+      <ResponseField name="name" field-type="string" required="true">
+        Name
+      </ResponseField>
+      <ResponseField name="values" field-type="object" required="true">
+        Values of the category's fields by their keys; empty fields are not listed. For a field with options — the code of the option
+      </ResponseField>
+      <ResponseField name="optionLabels" field-type="object" required="true">
+        Labels of the chosen options, by the keys of the fields
+      </ResponseField>
+      <ResponseField name="missingFields" field-type="array" required="true">
+        Keys of the required fields that are still empty
+      </ResponseField>
+    </ResponseField>
+    <ResponseField name="categoryHidden" field-type="boolean" required="false">
+      There is a category, but it is not opened to the application
+    </ResponseField>
     <ResponseField name="createdAt" field-type="string" required="true">
       When it happened
     </ResponseField>
@@ -552,6 +577,31 @@ A payment request was decided: people created a payment or declined it, the appl
       </ResponseField>
       <ResponseField name="closed" field-type="boolean" required="true">
         The payment is closed or cancelled
+      </ResponseField>
+      <ResponseField name="category" field-type="object | null" required="false">
+        The category with its fields; null — there is none, or it is not opened to the application, see `categoryHidden`
+
+        <ResponseField name="categoryId" field-type="string" required="true">
+          Id of the category. Only categories opened to the application
+        </ResponseField>
+        <ResponseField name="key" field-type="string" required="true">
+          Key of the category
+        </ResponseField>
+        <ResponseField name="name" field-type="string" required="true">
+          Name
+        </ResponseField>
+        <ResponseField name="values" field-type="object" required="true">
+          Values of the category's fields by their keys; empty fields are not listed. For a field with options — the code of the option
+        </ResponseField>
+        <ResponseField name="optionLabels" field-type="object" required="true">
+          Labels of the chosen options, by the keys of the fields
+        </ResponseField>
+        <ResponseField name="missingFields" field-type="array" required="true">
+          Keys of the required fields that are still empty
+        </ResponseField>
+      </ResponseField>
+      <ResponseField name="categoryHidden" field-type="boolean" required="false">
+        There is a category, but it is not opened to the application
       </ResponseField>
       <ResponseField name="transfers" field-type="array" required="true">
         Transfers sent for the payment
@@ -713,6 +763,31 @@ Something happened to the payment of an accepted request: money reserved, a tran
     <ResponseField name="lockFields" field-type="boolean" required="false">
       People cannot change the submitted fields, neither in the request nor in the payment
     </ResponseField>
+    <ResponseField name="category" field-type="object | null" required="false">
+      The category with its fields; null — there is none, or it is not opened to the application, see `categoryHidden`
+
+      <ResponseField name="categoryId" field-type="string" required="true">
+        Id of the category. Only categories opened to the application
+      </ResponseField>
+      <ResponseField name="key" field-type="string" required="true">
+        Key of the category
+      </ResponseField>
+      <ResponseField name="name" field-type="string" required="true">
+        Name
+      </ResponseField>
+      <ResponseField name="values" field-type="object" required="true">
+        Values of the category's fields by their keys; empty fields are not listed. For a field with options — the code of the option
+      </ResponseField>
+      <ResponseField name="optionLabels" field-type="object" required="true">
+        Labels of the chosen options, by the keys of the fields
+      </ResponseField>
+      <ResponseField name="missingFields" field-type="array" required="true">
+        Keys of the required fields that are still empty
+      </ResponseField>
+    </ResponseField>
+    <ResponseField name="categoryHidden" field-type="boolean" required="false">
+      There is a category, but it is not opened to the application
+    </ResponseField>
     <ResponseField name="createdAt" field-type="string" required="true">
       When it happened
     </ResponseField>
@@ -769,6 +844,31 @@ Something happened to the payment of an accepted request: money reserved, a tran
       </ResponseField>
       <ResponseField name="closed" field-type="boolean" required="true">
         The payment is closed or cancelled
+      </ResponseField>
+      <ResponseField name="category" field-type="object | null" required="false">
+        The category with its fields; null — there is none, or it is not opened to the application, see `categoryHidden`
+
+        <ResponseField name="categoryId" field-type="string" required="true">
+          Id of the category. Only categories opened to the application
+        </ResponseField>
+        <ResponseField name="key" field-type="string" required="true">
+          Key of the category
+        </ResponseField>
+        <ResponseField name="name" field-type="string" required="true">
+          Name
+        </ResponseField>
+        <ResponseField name="values" field-type="object" required="true">
+          Values of the category's fields by their keys; empty fields are not listed. For a field with options — the code of the option
+        </ResponseField>
+        <ResponseField name="optionLabels" field-type="object" required="true">
+          Labels of the chosen options, by the keys of the fields
+        </ResponseField>
+        <ResponseField name="missingFields" field-type="array" required="true">
+          Keys of the required fields that are still empty
+        </ResponseField>
+      </ResponseField>
+      <ResponseField name="categoryHidden" field-type="boolean" required="false">
+        There is a category, but it is not opened to the application
       </ResponseField>
       <ResponseField name="transfers" field-type="array" required="true">
         Transfers sent for the payment

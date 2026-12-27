@@ -20,6 +20,23 @@ const created = await app.payment.create(
 
 Attach the invoice right away with the `files` field, or later with `payment.attach`: see [Files](/applications/files).
 
+## Category and its fields
+
+`categoryId` and `values` keep the details of the payment in a [category](/history/categories): the number of a contract, a rate, a department. They work in `payment.create` and in `payment.update`:
+
+```typescript
+await app.payment.update(
+  { paymentId, categoryId, values: { contract: 'C-118', department: 'Sales' } },
+  { idempotencyKey: 'invoice-1001-category' },
+)
+```
+
+- In an update `values` changes only the fields you name, and `null` clears a field. A different category starts with empty fields.
+- Required fields may stay empty for now: `category.missingFields` names them.
+- The category has to be [opened to the application](/applications/manage/data-access#payments-deals-and-categories).
+
+The values belong to the payment. They are not copied to the operations linked to it, so an amount paid in three parts is not counted three times in reports.
+
 ## Link what has come
 
 When a deposit comes to an address of the application, link it to the payment. Without an amount, as much as fits is linked:

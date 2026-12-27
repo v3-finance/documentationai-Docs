@@ -106,6 +106,9 @@ curl https://connect.v3.finance/v1/actions/payment.create \
 <ParamField body="categoryId" param-type="string" required="false">
   Id of the category. Only categories opened to the application; up to 100 characters
 </ParamField>
+<ParamField body="values" param-type="object" required="false">
+  Values of the category's fields by their keys, all or some of them. For a field with options — the code of an option or its label
+</ParamField>
 <ParamField body="autoSettle" param-type="boolean" required="false">
   Link matching deposits and transfers automatically
 </ParamField>
@@ -180,6 +183,31 @@ curl https://connect.v3.finance/v1/actions/payment.create \
   </ResponseField>
   <ResponseField name="externalAddress" field-type="string | null" required="true">
     The address on the other side
+  </ResponseField>
+  <ResponseField name="category" field-type="object | null" required="false">
+    The category with its fields; null — there is none, or it is not opened to the application, see `categoryHidden`
+
+    <ResponseField name="categoryId" field-type="string" required="true">
+      Id of the category. Only categories opened to the application
+    </ResponseField>
+    <ResponseField name="key" field-type="string" required="true">
+      Key of the category
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+    <ResponseField name="values" field-type="object" required="true">
+      Values of the category's fields by their keys; empty fields are not listed. For a field with options — the code of the option
+    </ResponseField>
+    <ResponseField name="optionLabels" field-type="object" required="true">
+      Labels of the chosen options, by the keys of the fields
+    </ResponseField>
+    <ResponseField name="missingFields" field-type="array" required="true">
+      Keys of the required fields that are still empty
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="categoryHidden" field-type="boolean" required="false">
+    There is a category, but it is not opened to the application
   </ResponseField>
   <ResponseField name="attachments" field-type="array" required="false">
     Files of the payment or the request. The field is absent when there are none
@@ -332,6 +360,31 @@ curl https://connect.v3.finance/v1/actions/payment.get \
   </ResponseField>
   <ResponseField name="externalAddress" field-type="string | null" required="true">
     The address on the other side
+  </ResponseField>
+  <ResponseField name="category" field-type="object | null" required="false">
+    The category with its fields; null — there is none, or it is not opened to the application, see `categoryHidden`
+
+    <ResponseField name="categoryId" field-type="string" required="true">
+      Id of the category. Only categories opened to the application
+    </ResponseField>
+    <ResponseField name="key" field-type="string" required="true">
+      Key of the category
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+    <ResponseField name="values" field-type="object" required="true">
+      Values of the category's fields by their keys; empty fields are not listed. For a field with options — the code of the option
+    </ResponseField>
+    <ResponseField name="optionLabels" field-type="object" required="true">
+      Labels of the chosen options, by the keys of the fields
+    </ResponseField>
+    <ResponseField name="missingFields" field-type="array" required="true">
+      Keys of the required fields that are still empty
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="categoryHidden" field-type="boolean" required="false">
+    There is a category, but it is not opened to the application
   </ResponseField>
   <ResponseField name="attachments" field-type="array" required="false">
     Files of the payment or the request. The field is absent when there are none
@@ -506,6 +559,31 @@ curl https://connect.v3.finance/v1/actions/payment.find \
     <ResponseField name="externalAddress" field-type="string | null" required="true">
       The address on the other side
     </ResponseField>
+    <ResponseField name="category" field-type="object | null" required="false">
+      The category with its fields; null — there is none, or it is not opened to the application, see `categoryHidden`
+
+      <ResponseField name="categoryId" field-type="string" required="true">
+        Id of the category. Only categories opened to the application
+      </ResponseField>
+      <ResponseField name="key" field-type="string" required="true">
+        Key of the category
+      </ResponseField>
+      <ResponseField name="name" field-type="string" required="true">
+        Name
+      </ResponseField>
+      <ResponseField name="values" field-type="object" required="true">
+        Values of the category's fields by their keys; empty fields are not listed. For a field with options — the code of the option
+      </ResponseField>
+      <ResponseField name="optionLabels" field-type="object" required="true">
+        Labels of the chosen options, by the keys of the fields
+      </ResponseField>
+      <ResponseField name="missingFields" field-type="array" required="true">
+        Keys of the required fields that are still empty
+      </ResponseField>
+    </ResponseField>
+    <ResponseField name="categoryHidden" field-type="boolean" required="false">
+      There is a category, but it is not opened to the application
+    </ResponseField>
   </ResponseField>
 </Expandable>
 
@@ -596,6 +674,9 @@ curl https://connect.v3.finance/v1/actions/payment.update \
 <ParamField body="categoryId" param-type="string | null" required="false">
   Id of the category. Only categories opened to the application; up to 100 characters
 </ParamField>
+<ParamField body="values" param-type="object" required="false">
+  Values of the category's fields by their keys, added to the current ones; null clears a field. For a field with options — the code of an option or its label
+</ParamField>
 <ParamField body="autoSettle" param-type="boolean" required="false">
   Link matching deposits and transfers automatically
 </ParamField>
@@ -667,6 +748,31 @@ curl https://connect.v3.finance/v1/actions/payment.update \
   </ResponseField>
   <ResponseField name="externalAddress" field-type="string | null" required="true">
     The address on the other side
+  </ResponseField>
+  <ResponseField name="category" field-type="object | null" required="false">
+    The category with its fields; null — there is none, or it is not opened to the application, see `categoryHidden`
+
+    <ResponseField name="categoryId" field-type="string" required="true">
+      Id of the category. Only categories opened to the application
+    </ResponseField>
+    <ResponseField name="key" field-type="string" required="true">
+      Key of the category
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+    <ResponseField name="values" field-type="object" required="true">
+      Values of the category's fields by their keys; empty fields are not listed. For a field with options — the code of the option
+    </ResponseField>
+    <ResponseField name="optionLabels" field-type="object" required="true">
+      Labels of the chosen options, by the keys of the fields
+    </ResponseField>
+    <ResponseField name="missingFields" field-type="array" required="true">
+      Keys of the required fields that are still empty
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="categoryHidden" field-type="boolean" required="false">
+    There is a category, but it is not opened to the application
   </ResponseField>
 </Expandable>
 
@@ -805,6 +911,31 @@ curl https://connect.v3.finance/v1/actions/payment.close \
   </ResponseField>
   <ResponseField name="externalAddress" field-type="string | null" required="true">
     The address on the other side
+  </ResponseField>
+  <ResponseField name="category" field-type="object | null" required="false">
+    The category with its fields; null — there is none, or it is not opened to the application, see `categoryHidden`
+
+    <ResponseField name="categoryId" field-type="string" required="true">
+      Id of the category. Only categories opened to the application
+    </ResponseField>
+    <ResponseField name="key" field-type="string" required="true">
+      Key of the category
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+    <ResponseField name="values" field-type="object" required="true">
+      Values of the category's fields by their keys; empty fields are not listed. For a field with options — the code of the option
+    </ResponseField>
+    <ResponseField name="optionLabels" field-type="object" required="true">
+      Labels of the chosen options, by the keys of the fields
+    </ResponseField>
+    <ResponseField name="missingFields" field-type="array" required="true">
+      Keys of the required fields that are still empty
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="categoryHidden" field-type="boolean" required="false">
+    There is a category, but it is not opened to the application
   </ResponseField>
   <ResponseField name="unchanged" field-type="boolean" required="true">
     It was already so: nothing was written
@@ -1039,6 +1170,31 @@ curl https://connect.v3.finance/v1/actions/payment.allocate \
   </ResponseField>
   <ResponseField name="externalAddress" field-type="string | null" required="true">
     The address on the other side
+  </ResponseField>
+  <ResponseField name="category" field-type="object | null" required="false">
+    The category with its fields; null — there is none, or it is not opened to the application, see `categoryHidden`
+
+    <ResponseField name="categoryId" field-type="string" required="true">
+      Id of the category. Only categories opened to the application
+    </ResponseField>
+    <ResponseField name="key" field-type="string" required="true">
+      Key of the category
+    </ResponseField>
+    <ResponseField name="name" field-type="string" required="true">
+      Name
+    </ResponseField>
+    <ResponseField name="values" field-type="object" required="true">
+      Values of the category's fields by their keys; empty fields are not listed. For a field with options — the code of the option
+    </ResponseField>
+    <ResponseField name="optionLabels" field-type="object" required="true">
+      Labels of the chosen options, by the keys of the fields
+    </ResponseField>
+    <ResponseField name="missingFields" field-type="array" required="true">
+      Keys of the required fields that are still empty
+    </ResponseField>
+  </ResponseField>
+  <ResponseField name="categoryHidden" field-type="boolean" required="false">
+    There is a category, but it is not opened to the application
   </ResponseField>
   <ResponseField name="allocationId" field-type="string" required="true">
     Id of the link between the operation and the payment

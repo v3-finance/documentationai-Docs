@@ -15,6 +15,7 @@ A transfer can stop in two places. **Before it is created**, the rules refuse it
 | **The transfer is blocked by your group's policy** | A policy forbids exactly this, for example this asset or this amount | The card of the refusal names the policy |
 | **The recipient is not on the policy whitelist** | Your vault pays only known recipients | Add the address to a counterparty in the allowed group, which may need a signature, and try again |
 | Over a limit | The amount, or the sum for the period, is above the limit | Send less, wait for the period to end, or ask for a signature if the policy allows it |
+| Another transfer was created at the same moment | Several transfers were sent at once, and together they are over a limit. Nothing was sent | Check the history and try again |
 | **The transfer is blocked by an AML rule** | The recipient's address is too risky for your vault | Talk to your AML officer |
 | **No one can sign this transfer** | The policy wants more signers than there are, not counting you | Ask the administrator to add signers |
 | **You Can't Send from This Address** | You have only the View level on it | Ask the owner for Manage |
