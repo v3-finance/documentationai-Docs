@@ -11,7 +11,7 @@ A step may fail: a policy refuses, the balance is too low, an outside server ans
 | Continue | The run goes on. The result of the step has `error` instead of the usual fields, and a **Condition** can check it |
 | Continue on the Error Branch | Steps of the error branch run instead of the rest of the scenario |
 
-The choice exists for actions, HTTP requests, tables and **Set Fields**. Branches, waits and loops do not have it: their errors are mistakes in the scenario itself.
+The choice exists for actions, HTTP requests, Telegram, **Ask AI**, files, tables, lists, dates and **Set Fields**. Branches, waits and loops do not have it: their errors are mistakes in the scenario itself.
 
 ## The error branch
 
@@ -22,6 +22,22 @@ Inside **For Each** the branch ends the current item, and the loop goes on to th
 To end the run as failed yourself, with your own reason, use [Stop the Scenario](/applications/scenarios/steps#stop-the-scenario).
 
 The codes are the same as in the API: see [Error codes](/applications/reference/error-codes).
+
+## When there is no data for a step
+
+Some steps have nothing to do in some runs: the message to delete was never sent, the event did not come, the branch that found the counterparty was not taken. By default such a step fails, because missing data is usually a mistake. **If there is no data** in the settings of the step, the same steps that have **On Error**, changes that:
+
+| If there is no data | What happens |
+|---|---|
+| Fail the step | **On Error** decides what is next. This is the default |
+| Skip the step | The step does not run, the log marks it **Skipped**, and the scenario goes on |
+
+- A step is skipped when a value it takes is not there or a required field turns out empty.
+- **A skipped step has no result.** A later step that uses it needs a fallback: `ifEmpty(steps.found.output.counterpartyId, …)`.
+- For a Telegram step that works with a message, the same choice is next to the message: **If there is no message**. It also covers a message that has been deleted from the chat.
+- A transfer can be skipped too. No money moves then.
+
+Skip a step that is useless without its data, such as deleting a message. If there is a sensible replacement, use `ifEmpty` instead.
 
 ## An unclear transfer always stops
 

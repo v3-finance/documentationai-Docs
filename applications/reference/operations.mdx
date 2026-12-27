@@ -410,7 +410,7 @@ curl https://connect.v3.finance/v1/actions/operation.markup \
   Id of the category. Only categories opened to the application; up to 100 characters
 </ParamField>
 <ParamField body="values" param-type="object" required="false">
-  Values of the category's fields by their keys, added to the current ones; null clears a field
+  Values of the category's fields by their keys, added to the current ones; null clears a field. For a field with options — the code of an option or its label
 </ParamField>
 <ParamField body="counterpartyId" param-type="string | null" required="false">
   The counterparty of the operation; null — there is none; up to 100 characters
@@ -523,7 +523,7 @@ curl https://connect.v3.finance/v1/actions/aml.check \
 
 ## rate.get
 
-The market rate of a token in dollars or euros, and an amount converted by it. An estimate at the moment of the call, not a deal price.
+The market rate of a token in dollars, euros or dirhams, and an amount converted by it. An estimate at the moment of the call, not a deal price.
 
 `POST /actions/rate.get` · scope `operations` · a read
 
@@ -565,7 +565,7 @@ curl https://connect.v3.finance/v1/actions/rate.get \
 <ParamField body="asset" param-type="string" required="true">
   Token code from `GET /me`, e.g. `usdt`; up to 40 characters
 </ParamField>
-<ParamField body="currency" param-type="string" enum="USD,EUR" required="true">
+<ParamField body="currency" param-type="string" enum="USD,EUR,AED" required="true">
   Currency of the estimate
 </ParamField>
 <ParamField body="amountDecimal" param-type="string" required="false">

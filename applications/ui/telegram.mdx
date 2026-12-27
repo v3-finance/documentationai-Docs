@@ -69,7 +69,7 @@ Messages that no scenario is waiting for are not stored.
 
 | Step | What it does |
 |---|---|
-| Send Message | Up to 4,096 characters, to a person, a group or a channel |
+| Send Message | Up to 4,096 characters, to a person, a group or a channel, with a photo or a file and buttons if you need them. With a file the text is up to 1,024 characters |
 | Send Long Message | Up to 32,768 characters, with headings, tables and collapsible blocks |
 | Edit Message, Edit Long Message | Change a message of the bot: its text, photo, file or buttons. See [Keep a dialog in one message](#keep-a-dialog-in-one-message) |
 | Delete Message, Delete Several Messages | Remove one message, or up to 100 at once, not older than 48 hours |
@@ -156,13 +156,15 @@ A bot does not have to send a new message at every turn. **Edit Message** change
 
 | What to change | What happens |
 |---|---|
-| Text | New text. For a photo or a file it is the caption |
-| Photo or file | Replaces the old one and its caption. A text message also turns into a photo or a file. The reverse is impossible: a photo or a file never becomes plain text |
+| Text | New text. In a message with a photo or a file it is the caption, up to 1,024 characters |
+| Photo or file: **Attach** | Takes the place of the old one, or is added to a message that had only text. The old text is lost, so write it again |
+| Photo or file: **Remove** | Only the text stays. Telegram cannot take a file out in place, so the bot sends the message anew: it becomes the last one in the chat and gets a new `messageId` |
 | Only the buttons | The text and the file stay as they are |
 
 - **Name the buttons every time.** Without them the old buttons disappear, which is just right for the last message of a dialog.
 - **The editor finds the message by itself**: the one whose button was pressed, or the last one the bot sent before this step.
 - The bot can edit only its own messages, not those of people.
+- **If there is no message → Skip the step** lets the scenario go on when the message has been deleted or was never sent. By default the step fails.
 - For **Send Long Message** use **Edit Long Message**.
 
 ### Example: a menu

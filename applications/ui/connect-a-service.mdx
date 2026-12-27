@@ -93,7 +93,7 @@ A scenario reaches your system with an **HTTP Request** step. If your API needs 
 1. A vault administrator opens **Access keys** and adds a key: a name such as `SHOP_TOKEN`, the only host it may be sent to, and the value.
 2. In the HTTP Request, put it in a header: `Authorization: Bearer {{ secret("SHOP_TOKEN") }}`.
 
-<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1797806010478-go9u24yrf5t-apps-ui-access-keys.webp?fm=auto&auto=compress%2Cformat" alt="Access keys of an application" caption="Three access keys, each bound to the one host it may be sent to" />
+<Image src="https://blob-cdn.documentation.ai/org-d2e27a9d-54ff-45b8-ac98-9de3db003aff/doc-7de4f680-89cc-4ee0-b524-b4ae02276d60/1798404423328-1281ittt9mul-apps-ui-access-keys-2.webp?fm=auto&auto=compress%2Cformat" alt="Access keys of an application" caption="Three access keys, each bound to the one host it may be sent to. Below them are an MCP server and the Telegram bot" />
 
 Nobody sees the value again, and runs show only the name of the header. A key goes only to its own host: a request elsewhere is refused when the scenario is saved and again when it runs. See [Access keys](/applications/scenarios/access-keys).
 
