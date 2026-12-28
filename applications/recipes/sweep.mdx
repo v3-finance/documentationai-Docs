@@ -105,7 +105,7 @@ export async function catchUp(asset: string): Promise<void> {
 `openOrCreate` must return the **same** key and amount while a catch-up of the address is not closed. Close it when the answer is `done` or `awaiting_approval`, or when an error carries `closedTransferId`. Handle errors as in [Send transfers](/applications/send-transfers#every-answer-and-what-to-do).
 
 <Callout kind="tip">
-  `minAmountDecimal` skips dust that is not worth a transfer. On Ethereum a transfer costs a fee in ETH, so set it higher there.
+  `minAmountDecimal` skips dust that is not worth a transfer.
 </Callout>
 
 ## Without code

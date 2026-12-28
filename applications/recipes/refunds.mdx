@@ -53,7 +53,7 @@ export async function sendRefund(refund: Refund): Promise<'sent' | 'waiting' | '
 
 - **An overpayment**: the difference between what came and what was due. Count it with a decimal library or in the smallest units with `BigInt`, never with `number`.
 - **A cancelled order**: what came, all of it.
-- **The fee**: on Tron the platform pays it, so the customer gets the whole amount. On Ethereum the fee is paid by the address in ETH, on top of the amount.
+- **The fee**: the platform pays it, so the customer gets the whole amount.
 
 ## Let people sign refunds
 
