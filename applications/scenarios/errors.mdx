@@ -21,7 +21,7 @@ Inside **For Each** the branch ends the current item, and the loop goes on to th
 
 To end the run as failed yourself, with your own reason, use [Stop the Scenario](/applications/scenarios/steps#stop-the-scenario).
 
-The codes are the same as in the API: see [Error codes](/applications/reference/error-codes).
+To act differently on different failures, compare `error.code`: see [Error codes of steps](#error-codes-of-steps).
 
 ## When there is no data for a step
 
@@ -51,9 +51,97 @@ The same rule holds when the vault does not answer at all.
 
 ## Retry on Failure
 
-Two steps may be tried again, because repeating them harms nobody:
+Four kinds of steps can be tried again:
 
-- **HTTP Request** — when there is no answer, or the server answers 5xx or 429;
-- **AML Check** — when the provider did not answer.
+| Step | When it is tried again |
+|---|---|
+| **HTTP Request**, **Download File** | There is no answer, or the server answers 5xx or 429 |
+| **AML Check** | The provider did not answer |
+| **Telegram** steps, except questions | Telegram did not answer, or asked to write less often |
+
+**A Telegram message may arrive twice.** If the answer was lost on the way, the message may have been sent already, and the next attempt sends it again. Leave the retry off where a second copy would do harm.
+
+**Ask AI** is never tried again by itself, because every request is paid. Steps that move money or create something in the vault do not have this setting either.
 
 Set 2 or 3 attempts in all and a pause of 1–60 seconds between them. Every attempt of a request carries the same `Idempotency-Key`.
+
+## Error codes of steps
+
+On the error branch, or after a step with **Continue**, compare the code in a **Condition** or **Several Branches**. For example, when **Send Message** fails with `TELEGRAM_BLOCKED`, ask a colleague to call the client. On any other code, use **Stop the Scenario** with your own reason.
+
+Steps that work with the vault, such as a transfer, a counterparty or a payment, fail with the codes of the API: see [Error codes](/applications/reference/error-codes). The other steps have codes of their own. The tables below list the ones you are most likely to meet. New codes appear over time, so always leave a branch for the rest.
+
+### Signatures and the vault
+
+| Code | What happened |
+|---|---|
+| `APPROVAL_REJECTED` | A person rejected the request for signatures. No money has moved |
+| `APPROVAL_CANCELLED` | The request for signatures was withdrawn. No money has moved |
+| `CUSTODY_UNREACHABLE` | The vault did not answer a step that only reads data or notifies people. For a transfer the run [stops for a person](#an-unclear-transfer-always-stops) instead |
+
+### HTTP Request and Download File
+
+| Code | What happened |
+|---|---|
+| `HTTP_STATUS` | The server answered with a code other than 2xx. To look at `status` yourself, accept any answer in the step |
+| `HTTP_TIMEOUT` | There was no answer in the time set in the step |
+| `HTTP_UNREACHABLE` | The address did not answer, or the answer broke off |
+| `HTTP_RESPONSE_TOO_LARGE` | The answer is larger than 64 KB, or a file is larger than 10 MB |
+| `HTTP_URL_INVALID`, `HTTP_URL_FORBIDDEN` | The address does not begin with `https://`, or it leads to an IP address, a private network or V3 Finance itself |
+| `SECRET_NOT_FOUND`, `SECRET_HOST_MISMATCH` | The application has no such [access key](/applications/scenarios/access-keys), or the key may not be sent to this host |
+
+### Telegram
+
+| Code | What happened |
+|---|---|
+| `TELEGRAM_BLOCKED` | The person has stopped the bot. Until they start it again, the bot cannot write to them |
+| `TELEGRAM_NOT_STARTED` | The person has never written to the bot. They have to be the first |
+| `TELEGRAM_CHAT_NOT_FOUND`, `TELEGRAM_NOT_IN_CHAT` | There is no such chat, or the bot is not in it |
+| `TELEGRAM_NO_RIGHTS` | The bot lacks a right in this chat |
+| `TELEGRAM_MESSAGE_NOT_FOUND` | The message has been deleted from the chat |
+| `TELEGRAM_MESSAGE_LOCKED` | The message cannot be edited or deleted: someone else wrote it, or it is older than 48 hours |
+| `TELEGRAM_TOPIC_NOT_FOUND`, `TELEGRAM_TOPIC_CLOSED` | The topic was deleted or is closed |
+| `TELEGRAM_TEXT_TOO_LONG`, `TELEGRAM_CAPTION_TOO_LONG` | A message is longer than 4,096 characters, or a caption is longer than 1,024 |
+| `TELEGRAM_FILE_TOO_LARGE`, `TELEGRAM_FILE_NOT_FOUND` | Telegram does not take a file this large, or the bot has no such file |
+| `TELEGRAM_TIMEOUT` | Telegram did not answer in time. The message may have been sent |
+| `TELEGRAM_UNREACHABLE`, `TELEGRAM_UNAVAILABLE` | There is no connection to Telegram, or it is out of order |
+| `TELEGRAM_LIMIT` | Telegram asks the bot to write less often |
+| `TELEGRAM_BOT_NOT_CONNECTED`, `TELEGRAM_TOKEN_REJECTED` | No bot is connected, or its token has been changed. Connect the bot again |
+
+### Ask AI
+
+| Code | What happened |
+|---|---|
+| `AI_REFUSED` | The model declined the request |
+| `AI_FIELDS_INVALID` | The answer does not have the fields you asked for |
+| `AI_FILE_MISSING` | The model answered but did not make the file |
+| `AI_INPUT_TOO_LARGE`, `AI_ANSWER_TOO_LONG` | There is too much data for one request, or the answer did not fit |
+| `AI_TOOLS_LIMIT` | The model kept calling tools and gave no answer |
+| `AI_TIMEOUT`, `AI_UNREACHABLE`, `AI_PROVIDER_ERROR` | The provider did not answer in time, is unreachable or has a failure of its own |
+| `AI_PROVIDER_LIMIT` | The provider's limit is reached, or the money on its account has run out |
+| `AI_RATE_LIMITED` | The application has made 200 requests within an hour |
+| `AI_KEY_REJECTED`, `AI_KEY_RESTRICTED` | The provider did not accept the key, or the key lacks rights |
+
+### Files, tables, lists and dates
+
+| Code | What happened |
+|---|---|
+| `FILE_NOT_FOUND` | There is no such file in this application, or its 30 days are over |
+| `FILE_TOO_LARGE`, `FILE_EMPTY` | The file is larger than allowed or has nothing in it |
+| `FILES_QUOTA_EXCEEDED` | The application has saved more than 1 GB within a day |
+| `ATTACHMENT_TYPE_NOT_ALLOWED` | A file of this kind cannot be attached to a payment |
+| `TABLE_FULL` | The table already has 10,000 rows |
+| `TABLE_VALUE_TYPE_MISMATCH` | The value does not fit the type of the column |
+| `TABLE_UPDATE_TOO_MANY` | More than 100 rows fit the conditions. Nothing has been changed |
+| `LIST_NOT_A_LIST`, `LIST_TOO_LONG` | The step received something other than a list, or a list of more than 1,000 items |
+| `LIST_MIXED_TOKENS` | The amounts are in different tokens and cannot be added up. Group them by token |
+| `DATE_INVALID` | The value is not a date |
+
+### Data and formulas
+
+| Code | What happened |
+|---|---|
+| `REFERENCE_UNRESOLVED`, `FORMULA_FIELD_MISSING` | The value does not exist in this run: see [When there is no data for a step](#when-there-is-no-data-for-a-step) |
+| `INPUT_INVALID` | A required field is empty, or its value does not fit |
+| `FORMULA_NOT_A_NUMBER`, `FORMULA_TYPE_MISMATCH` | A formula expected a number or another type of value |
+| `FORMULA_DIVISION_BY_ZERO` | A formula divides by zero |
