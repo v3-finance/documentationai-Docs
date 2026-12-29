@@ -208,7 +208,7 @@ The step **Ask and wait for an answer** writes a question and holds the run unti
 | Where to show the question | **In a new message**, or **In an earlier message of the bot**: its text and buttons turn into the question. If that message is gone, the question comes as a new one |
 | Chat | A person or a group |
 | Question | Text with data of the run |
-| How they answer | **With a button**, up to 10 of them, **With a message**, or **With a button or a message**: whichever comes first counts |
+| How they answer | **With a button**, up to 10 of them and up to 50 more [from a list](#buttons-from-a-list), **With a message**, or **With a button or a message**: whichever comes first counts |
 | What fits | For an answer with a message: **Text**, **Photo**, **Documents**, and **Video, audio, stickers and the rest**. A new step takes the first three |
 | After the answer | **Show who answered and what**, or **Change nothing**, when the next step edits the message |
 | Whose answer counts | The people you name. Leave it empty, and anyone in the chat can answer |
@@ -224,13 +224,54 @@ The result of the step:
 
 | Field | What it is |
 |---|---|
-| Button pressed | Which button it was. Empty if they answered with a message |
+| Button pressed | Which button it was. Empty if they answered with a message or chose an item of a list |
+| Chosen from the list | The item behind the button, with all its fields. Empty if they answered in another way |
 | Answer text | The words, or the caption of a file |
 | Files | All files of the answer, with their names, types and sizes |
 | First file | The first of them, for **Get File from Chat** |
 | Answer messages | The numbers of the messages, for **Copy Several Messages** |
 
 What happens next is up to a **Condition** or **Several Branches** on **Button pressed** or **Answer text**.
+
+### Buttons from a list
+
+Sometimes the choices are data: the companies of a customer, the accounts of a company, the open invoices. Click **Buttons from a list** in the step, and the question gets one button for each item of a list, for example for each row that a **Table** step has found.
+
+| Field | What it takes |
+|---|---|
+| List | The rows of a table, the items of an API response, any list of the run |
+| Button label | A text with the fields of **Current Item**, for example the name of the bank and the currency |
+
+- **The list is read when the question is asked.** Add a row to the table, and the next question already has a button for it. The scenario stays as it is.
+- The next steps get the whole item in **Chosen from the list**. The label of the button can be short, and the scenario still knows the full details.
+- Your own buttons, such as **Back** and **Cancel**, stand under the list.
+- A list has up to 50 buttons, each in its own row.
+- If the list is empty and there is no other way to answer, the step fails with `ASK_LIST_EMPTY`. Check the list with a **Condition** first and tell the person what to do.
+
+### Example: choose a company, then its account
+
+A customer has several companies, and each company has accounts in several banks. Keep them in one [table](/applications/scenarios/tables), one row for each account, with the columns `chat`, `company`, `bank`, `account` and `active`.
+
+<Steps>
+  <Step title="Find the accounts of the customer">
+    **Table → Find rows** where `chat` is the chat of the event and `active` is true.
+  </Step>
+  <Step title="Ask for the company">
+    Leave one row for each company with [Remove Duplicates](/applications/scenarios/lists-and-dates#remove-duplicates), then **Ask and wait for an answer** “Which company will you pay from?” with **Buttons from a list** and the company as the button label.
+  </Step>
+  <Step title="Ask for the account">
+    Keep only the rows of the chosen company with [Filter](/applications/scenarios/lists-and-dates#filter) and ask again, now with the bank as the button label.
+  </Step>
+  <Step title="Use the choice">
+    **Chosen from the list** has the company, the bank and the account number for your next messages.
+  </Step>
+</Steps>
+
+To add a customer, a company or an account, add a row. To stop offering an account, set `active` to false.
+
+<Callout kind="alert">
+Everyone who can edit the tables of the application can change where customers pay. Check who has this [level of access](/applications/manage/people) before you keep payment details in a table.
+</Callout>
 
 ### When you do not know what they will send
 
